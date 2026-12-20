@@ -385,6 +385,12 @@ public final class Keyboard {
         return setCurrentPresetIndex(7, false);
     }
 
+    /** Global hue (0xFC/0x07, byte 2; 0..255). */
+    public static synchronized int getHue() {
+        byte[] r = checked(0xFC, 0x07, null);
+        return (r != null && r.length >= 3) ? (r[2] & 0xFF) : 255;
+    }
+
     /** Raw 9-byte preset configuration (idx, flags, effect LE16, speed, fixed_hue, startup, hue, sat) or null. */
     public static synchronized byte[] getPresetRaw(int idx) {
         byte[] r = checked(0xFC, 0x05, new byte[]{(byte) idx});

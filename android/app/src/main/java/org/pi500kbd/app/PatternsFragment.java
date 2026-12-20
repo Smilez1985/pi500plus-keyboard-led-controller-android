@@ -1,12 +1,18 @@
 package org.pi500kbd.app;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.List;
+import java.util.Locale;
 
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -37,10 +43,29 @@ public class PatternsFragment extends Fragment {
     private boolean customColor = false;
     private int customHue = 0;
     private String customColorName = "";
-    private static final int[][] COLOR_CHOICES = {
-            {0, "White"}, {0, "Red"}, {16, "Orange"}, {32, "Yellow"}, {64, "Lime"}, {85, "Green"},
-            {128, "Cyan"}, {170, "Blue"}, {191, "Violet"}, {213, "Magenta"}, {235, "Pink"}
+    private KeyboardView keyboardView;
+    private List<Keyboard.Led> ledList;
+    private int previewBaseHue = 255;
+    private boolean previewFullRange = true;
+    private boolean animating;
+    private long previewStart;
+    private final Handler animHandler = new Handler(Looper.getMainLooper());
+    private final Runnable animTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!animating || !previewActive || keyboardView == null || ledList == null) {
+                animating = false;
+                return;
+            }
+            long t = SystemClock.elapsedRealtime() - previewStart;
+            keyboardView.setHsvState(EffectPreview.render(currentEffectId, ledList, t,
+                    previewBaseHue, previewFullRange));
+            animHandler.postDelayed(this, 50);
+        }
     };
+    private static final int[] COLOR_HUES = {0, 0, 16, 32, 64, 85, 128, 170, 191, 213, 235};
+    private static final String[] COLOR_NAMES = {"White", "Red", "Orange", "Yellow", "Lime",
+            "Green", "Cyan", "Blue", "Violet", "Magenta", "Pink"};
 
     @Nullable
     @Override
@@ -49,6 +74,7 @@ public class PatternsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_patterns, container, false);
         list = view.findViewById(R.id.patterns_list);
         caption = view.findViewById(R.id.patterns_caption);
+        keyboardView = view.findViewById(R.id.patterns_keyboard);
         keepButton = view.findViewById(R.id.patterns_keep_button);
         revertButton = view.findViewById(R.id.patterns_revert_button);
         keepButton.setOnClickListener(v -> keepPreview());
@@ -56,6 +82,68 @@ public class PatternsFragment extends Fragment {
         buildColorRow();
         buildList();
         return view;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        loadKeyboard();
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        stopAnimation();
+    }
+
+    /** Shows the current direct-LED colours in the preview until an effect is tested. */
+    private void loadKeyboard() {
+        new Thread(() -> {
+            List<Keyboard.Led> leds = Keyboard.getLeds();
+            if (leds == null || leds.isEmpty()) {
+                if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
+                    Keyboard.detect();
+                    leds = Keyboard.getLeds();
+                }
+            }
+            if (leds == null || leds.isEmpty() || getActivity() == null) {
+                return;
+            }
+            final List<Keyboard.Led> finalLeds = leds;
+            final int[] direct = Keyboard.readDirectLeds();
+            final int[] kcs = Keyboard.getKeycodes();
+            final boolean german = Locale.getDefault().getLanguage().equals("de");
+            getActivity().runOnUiThread(() -> {
+                if (keyboardView == null) {
+                    return;
+                }
+                ledList = finalLeds;
+                keyboardView.setLeds(finalLeds);
+                if (!previewActive && direct != null) {
+                    keyboardView.setHsvState(direct);
+                }
+                String[] labels = new String[finalLeds.size()];
+                for (int i = 0; i < finalLeds.size(); i++) {
+                    int kc = (kcs != null && i < kcs.length) ? kcs[i] : 0;
+                    labels[i] = KeyLabels.label(kc, german);
+                }
+                keyboardView.setLabels(labels);
+            });
+        }).start();
+    }
+
+    private void startAnimation() {
+        if (animating) {
+            return;
+        }
+        animating = true;
+        previewStart = SystemClock.elapsedRealtime();
+        animHandler.post(animTick);
+    }
+
+    private void stopAnimation() {
+        animating = false;
+        animHandler.removeCallbacks(animTick);
     }
 
     private void buildList() {
@@ -93,7 +181,7 @@ public class PatternsFragment extends Fragment {
         std.setAllCaps(false);
         std.setOnClickListener(v -> selectColor(false, 0, ""));
         row.addView(std);
-        for (int[] c : COLOR_CHOICES) {
+        for (int k = 0; k < COLOR_HUES.length; k++) {
             View v = new View(requireContext());
             int size = 40 * dp;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
@@ -101,11 +189,11 @@ public class PatternsFragment extends Fragment {
             v.setLayoutParams(lp);
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(4 * dp);
-            g.setColor(Color.HSVToColor(new float[]{c[0] * 360f / 255f, 1f, 1f}));
+            g.setColor(Color.HSVToColor(new float[]{COLOR_HUES[k] * 360f / 255f, 1f, 1f}));
             g.setStroke(dp, 0x55FFFFFF);
             v.setBackground(g);
-            final int hue = c[0];
-            final String name = c[1];
+            final int hue = COLOR_HUES[k];
+            final String name = COLOR_NAMES[k];
             v.setOnClickListener(x -> selectColor(true, hue, name));
             row.addView(v);
         }
@@ -132,6 +220,8 @@ public class PatternsFragment extends Fragment {
                 savedIndex = Keyboard.currentIndex();
                 savedPreset7 = Keyboard.getPresetRaw(7);
             }
+            final int baseHue = customColor ? customHue : Keyboard.getHue();
+            final boolean fullRange = !customColor;
             boolean ok = Keyboard.applyEffect(effectId, 255, customColor, customHue, 255);
             if (getActivity() == null) {
                 return;
@@ -143,9 +233,12 @@ public class PatternsFragment extends Fragment {
                 }
                 previewActive = true;
                 previewName = name;
+                previewBaseHue = baseHue;
+                previewFullRange = fullRange;
                 caption.setText(getString(R.string.patterns_preview, name));
                 keepButton.setEnabled(true);
                 revertButton.setEnabled(true);
+                startAnimation();
             });
         }).start();
     }
@@ -163,6 +256,7 @@ public class PatternsFragment extends Fragment {
                     return;
                 }
                 previewActive = false;
+                stopAnimation();
                 keepButton.setEnabled(false);
                 revertButton.setEnabled(false);
                 caption.setText(getString(R.string.patterns_kept, name));
@@ -183,8 +277,13 @@ public class PatternsFragment extends Fragment {
             if (getActivity() == null) {
                 return;
             }
+            final int[] direct = result ? Keyboard.readDirectLeds() : null;
             getActivity().runOnUiThread(() -> {
                 previewActive = false;
+                stopAnimation();
+                if (direct != null && keyboardView != null) {
+                    keyboardView.setHsvState(direct);
+                }
                 keepButton.setEnabled(false);
                 revertButton.setEnabled(false);
                 caption.setText(result ? getString(R.string.patterns_reverted)
