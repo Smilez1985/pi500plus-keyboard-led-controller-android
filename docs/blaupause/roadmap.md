@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.6.0 veröffentlicht (Licht-Steuerung mit Presets/an-aus/undo); offen: Etappe 4 (Helligkeit/Effekte/Zustand), 2.5, 6.2b, 5 (Firmware)
+## Stand: 2026-12-20 — 0.6.0 veröffentlicht (Licht-Steuerung mit Presets/an-aus/undo); offen: Etappe 4 (Helligkeit, globaler Hue, Effekte, Zustand merken), 2.5, 6.2b, Etappe 5 (Firmware), 7 (Galerie), 8, 9
 
 ### Etappe 2 — Erkennung (Rest)
 
@@ -28,8 +28,9 @@
 
 - [ ] **4.1 Helligkeit**: lesen (`0xFC/0x09`), Slider, schreiben (`0xFC/0x0A`).
       Fertig: Slider verändert die Tastatur sofort.
-- [ ] **4.2 Hue/Farbe**: lesen/schreiben (`0xFC/0x07/0x08`), Farbwähler.
-      Fertig: Farbe ändert sich sofort an der Tastatur.
+- [ ] **4.2 Globaler Hue**: lesen/schreiben (`0xFC/0x07/0x08`) mit Regler (der
+      Per-Tasten-Farbwähler der Licht-Seite ist gebaut). Fertig: globaler Hue ändert
+      die Tastatur sofort.
 - [ ] **4.3 Effekt**: 45 Effekte (Liste), anwenden über Modus-Befehl (`0x08/0x41`).
       Fertig: Effekt wechseln wirkt sichtbar.
 - [ ] **4.5 Zustand merken**: letzter Zustand lokal gespeichert, beim Start

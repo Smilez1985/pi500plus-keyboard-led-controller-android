@@ -152,8 +152,8 @@ Akzentfarbe aus dem aktuellen Lichtzustand; helle Variante folgt dem System.
 
 | Ziel | Was es zeigt | Was man dort tut |
 |---|---|---|
-| **Licht** | großer Schalter An/Aus, Helligkeits-Slider, Farbwähler (Hue), Effekt-Kacheln | Helligkeit/Farbe/Effekt ändern |
-| **Muster** | Galerie: Firmware-Effekte + eigene Muster als Kacheln mit Vorschau | Muster antippen = anwenden; „+ Neues Muster" = Editor |
+| **Licht** | Tastatur-Vorschau (links); rechts Farbpalette (12 Quadrate), Malpalette (Farbton-Leiste + Sättigungs-/Helligkeitsfeld), Mischfeld, „Übernehmen / Rückgängig / Abbrechen", Preset-Knöpfe (speichern/laden/exportieren/importieren); globaler Knopf „Licht aus/an" | Tasten antippen, Farbe wählen (sofortige Vorschau auf der Tastatur), übernehmen/speichern, Presets verwalten, Licht an/aus |
+| **Muster** | (geplant, Etappe 7) Galerie: Firmware-Effekte + eigene Muster als Kacheln mit Vorschau; heute Platzhalter — eigene Presets liegen auf der Licht-Seite | Muster antippen = anwenden |
 | **Firmware** | Karte: Modell, Layout, installierte Version, neueste Version, Zustand | Menüpunkt **„Firmware Update prüfen"**, Knopf **„Aktualisieren"** |
 | **Info** | Rechtestand (Shizuku/Root), Tastatur-ID, Protokollversion, Lizenz | Berechtigung neu anfordern, Diagnose kopieren |
 
@@ -164,32 +164,45 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 ### 3.2 Tastatur-Vorschau (das „Bild")
 
 - `KeyboardView` zeichnet jedes LED als Tastenfläche mit der Farbe aus dem aktuellen
-  Zustand (HSV → RGB). Beschriftung (Buchstaben) nur angedeutet/abschaltbar; im
-  Vordergrund steht die Beleuchtung.
+  Zustand (HSV → RGB). Tastenbeschriftung DE (QWERTZ) / EN (QWERTY) aus dem VIA-Keymap
+  (`0x04`), Sprache = Systemsprache, Textfarbe nach Helligkeit des Tastenhintergrunds
+  (siehe 3.4).
 - **Keine fremden Bilder nötig**: Die Geometrie kommt aus der Tastatur selbst
   (`0x08/0x44` liefert x, y, Flags, Reihe/Spalte je LED) — damit ist die Vorschau
   exakt und ohne Lizenzfragen. Vorschau-Kacheln der Effekte werden app-intern gemalt
   (statisches Standbild der Animation, aus den Farbrezepten abgeleitet).
 - Optional später: eigenes Launcher-Icon und Screenshots aus der App selbst.
 
-### 3.3 Eigene Muster — Bedienung
+### 3.3 Licht-Seite — Bedienung (Stand 0.6.0)
 
-- **Editor**: die Tastatur-Vorschau ist die Zeichenfläche.
-  - **Tippen** auf eine Taste wählt sie aus (Rahmen) und öffnet die Farbauswahl
-    (Farbrad/Hue-Slider + Sättigung/Helligkeit, Vorschau).
-  - **Mehrfachauswahl**: nach dem ersten Tippen schaltet jedes weitere Tippen
-    Tasten dazu/weg (Auswahl-Modus sichtbar); „Alle" / „Keine" als Schnellknopf;
-    optional Rechteck-Auswahl per Ziehen über die Vorschau.
-  - **Farbe anwenden** färbt alle ausgewählten Tasten gleich; „Übernehmen" schickt
-    sie an die Tastatur (Direct-Fastset), die Vorschau zeigt es live.
-  - **Speichern** unter Namen (app-lokal, JSON) — Liste aller eigenen Muster.
-    Zusätzlich **„In Tastatur speichern"** (EEPROM des Keyboards, `0xFC/0x0D`), damit
-    ein Muster das Einschalten überlebt.
-- **Vorgefertigte Muster**: alle **45 Firmware-Effekte** (VialRGB-Effektliste) sind
-  in der Galerie und direkt anwendbar; dazu eine Sammlung fester Farbmuster
-  (Verläufe, Wellen, Regenbogen, Zonen), die die App selbst erzeugt und als
-  Direct-LED-Muster schickt. Alle sind bearbeitbar/duplizierbar („Duplizieren" →
-  eigenes Muster).
+- **Zustand beim Öffnen**: die direkten LED-Farben werden aus der Tastatur gelesen
+  (`0xFC/0x0B`, 9 LEDs/Paket) und als HSV dargestellt: v=0 schwarz/aus, s=0 weiß
+  (nur Licht). Der globale An/Aus-Zustand kommt aus dem aktuellen Preset-Effekt
+  (`0xFC/0x03` + `0xFC/0x05`: 0 = OFF → Knopf zeigt „Licht an“ und Vorschau gedimmt).
+- **Auswahl**: Tippen auf eine Taste schaltet sie in der Auswahl um (weißer Rahmen);
+  der Untertitel zeigt „Ausgewählt: N“. „Alle/Keine“-Knöpfe sind noch offen (6.2b).
+- **Farbe wählen**: Palette (12 Quadrate, 52 dp, eng) oder Malpalette (Farbton-Leiste
+  `HueBarView` + Sättigungs-/Helligkeitsfeld `ColorPickerView`, wie im Malprogramm).
+  Jede Änderung färbt die ausgewählten Tasten sofort in der Vorschau **und** auf der
+  echten Tastatur: Direct-Modus (Preset 7, Effekt DIRECT, `0xFC/0x06` + `0xFC/0x04`
+  save=0) und Direct-Fastset (`0x07/0x42`, 9 LEDs/Paket); während des Ziehens auf
+  150 ms gedrosselt, beim Loslassen final. Ist keine Taste ausgewählt, passiert nichts.
+- **Übernehmen**: speichert die Direct-LEDs (`0xFC/0x0D`) und danach den Preset-Index 7
+  (`0xFC/0x04`, save=1) im EEPROM der Tastatur — Reihenfolge ist Pflicht, weil
+  `setCurrentPresetIndex(7, save=1)` die gespeicherten LEDs in den Puffer zurücklädt
+  (gemessen 20.12.2026). Danach wird die Auswahl geleert (nächste Farbe = neue Tasten).
+- **Rückgängig**: stellt den Zustand vor der letzten Farbänderung wieder her (Vorschau
+  + Tastatur). **Abbrechen**: lädt die gespeicherten Direct-LEDs (`0xFC/0x0E`) und den
+  gespeicherten Preset-Index und leert die Auswahl.
+- **Licht an/aus**: schaltet Preset 7 zwischen Effekt OFF (0) und DIRECT (1) um; der
+  Direct-LED-Puffer bleibt unangetastet. Kein eigenes Preset nötig.
+- **Eigene Presets**: `PatternStore` legt je Preset eine JSON-Datei in
+  `files/presets/<name>.json` an (`{"format":"pi500kbd-preset","version":1,"name":…,
+  "hsv":[255 Werte]}`). „Als Preset speichern“, „Preset laden“ (übernimmt in Vorschau
+  und Tastatur), „Exportieren“ (Android-Dateiauswahl, Datei `<name>.json`) und
+  „Importieren“ (Datei einlesen, ablegen, laden).
+- **Geplant (Etappe 7)**: Galerie mit allen 45 Firmware-Effekten als Kacheln und eine
+  eingebaute Farbmuster-Sammlung (Verläufe, Wellen, Regenbogen, Zonen), duplizierbar.
 
 ### 3.4 App-Symbol und Logo
 
@@ -315,6 +328,13 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - **Zustand der App**: eigenes Lichtmodell (Helligkeit, Farbe, Effekt, Muster) lokal
   gespeichert; beim Start wird es auf die Tastatur geschrieben, soweit das Protokoll
   es hergibt (EEPROM/Flash der Tastatur für Presets und Direct-LEDs).
+
+- **Robustes Antwortlesen (gemessen 20.12.2026):** Der `hidraw`-Austausch im
+  UserService öffnet nicht-blockierend, **verwirft vor jedem Kommando veraltete
+  Reports** (Queue-Desync ließ sonst Antworten eins hinterherlaufen; `0xFC/0x06`
+  bekam keine passende Antwort, Weiß/Speichern schlugen fehl) und wartet bis 400 ms
+  in 5-ms-Schritten auf die Antwort. 33-Byte-Report mit `0x00` vorn, Antwort 32 Byte,
+  `cmd`/`sub`-Abgleich wie im Linux-Werkzeug.
 
 ## 6. Offen
 
