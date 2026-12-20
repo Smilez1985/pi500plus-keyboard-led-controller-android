@@ -3,6 +3,7 @@ package org.pi500kbd.app;
 import android.content.Context;
 import android.os.RemoteException;
 import android.os.SystemClock;
+import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
 
