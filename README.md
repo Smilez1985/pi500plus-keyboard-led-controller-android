@@ -58,6 +58,8 @@ prerequisite for LED control — which is why the updater is built into the app.
 ## Building
 
 The Android project lives in [`android/`](android) (Gradle, Java, Material 3).
+Before every push, `sh ci/lokal.sh` runs the local checks (XML, EN/DE string parity,
+icon assets, version, Gradle configuration and the repository secret/identity scan).
 Every push to `main` runs the `build-apk` GitHub Actions workflow, which builds
 the debug APK and a release APK signed with the project's own release keystore
 (stored only as GitHub Secrets — never in the repository) and uploads both as

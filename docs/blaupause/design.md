@@ -120,6 +120,14 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
   Secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`,
   `SIGNING_KEY_PASSWORD`. Der Workflow dekodiert `keystore.p12` vor dem Build und
   löscht ihn danach (`if: always()`); `keystore.p12`/`*.jks` sind in `.gitignore`.
+- **Lokale CI vor jedem Push (Regel smilez, 13.12.2026):** Vor Commit+Push läuft
+  `sh ci/lokal.sh`; nur bei Grün wird gepusht. Sie prüft alles lokal Messbare:
+  XML wohlgeformt, i18n-Parität EN↔DE, Launcher-Icons (jede Dichte, adaptive XML,
+  Hintergrund `#0D0E12`), kein Keystore im Repo, Version gesetzt, **repo-hygiene
+  (`check-secrets.sh --history`, immer vor jedem Push)**, Gradle-Konfiguration
+  (`--offline :app:tasks` — fängt Skriptfehler in `build.gradle.kts` vor dem Push).
+  Eine APK baut sie nicht (aapt2 ist x86_64, Sandbox aarch64); GitHub Actions baut
+  danach. Kein Commit, solange ein CI-Lauf läuft.
 - **Bau findet auf GitHub Actions statt** (ubuntu x86_64, JDK 21, Gradle 8.9): die
   Android-Build-Werkzeuge (`aapt2`) gibt es nur für x86_64 — im aarch64-Sandkasten
   gemessen (20.12.2026): `aapt2` startet dort nicht (ELF-Interpreter x86_64).
