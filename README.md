@@ -36,7 +36,7 @@ UI instead of a terminal.
 
 Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has an English UI too).
 
-## What it does today (0.13.0)
+## What it does today (0.14.1)
 
 - **Light** — brightness and global hue sliders on top; the keyboard is the canvas: tap keys (single or multi-select), pick a
   colour from the 12-swatch palette or mix your own with the hue bar and the
@@ -44,8 +44,10 @@ Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has a
   the preview *and* on the real keyboard; **Apply & save** stores them in the keyboard's
   EEPROM. Also on this tab: **Undo**, **Cancel** (back to the saved state), global
   **Light on/off**, **Pipette** (take the colour of a key), **Recently mixed** (last 10
-  colours), own presets as JSON files with export/import, and the **shortcut** for
-  light on/off (default Ctrl+Alt+F6, changeable).
+  colours), own presets as JSON files with export/import, the **shortcut** for
+  light on/off (default Ctrl+Alt+F6, changeable), and **press colours**: a second colour
+  per key that shows while the key is held (toggle "Press colour"; keys with a press
+  colour show their caption bold and underlined in that colour).
 - **Patterns** — the 44 built-in firmware effects (solid, gradients, breathing, bands,
   cycles, spiral, rain, reactive, splash …). Tapping an effect previews it on the
   keyboard and in an animated keyboard picture; **Keep** stores it, **Reset** restores
@@ -56,8 +58,8 @@ Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has a
   steps, flash over BOOTSEL via `/vendor/bin/pinctrl` — without rebooting the Pi.
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
   versions, keyboard input test (shows key presses for 8 s).
-- **Planned** — brightness and global hue sliders, remembered state after app start,
-  press colours (second colour per key while a key is held), pattern gallery.
+- **Planned** — firmware update inside the app (stage 5), pattern gallery (stage 7),
+  software mix running in the background (stage 10.5) and a snapshot option (10.6).
 
 ## How it talks to the keyboard
 

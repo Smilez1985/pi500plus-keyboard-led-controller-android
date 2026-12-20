@@ -253,6 +253,7 @@ public class LightFragment extends Fragment {
                     labels[i] = KeyLabels.label(kc, german);
                 }
                 keyboardView.setLabels(labels);
+                refreshPressColours();
                 if (seekBrightness != null) {
                     seekBrightness.setProgress(brightness);
                 }
