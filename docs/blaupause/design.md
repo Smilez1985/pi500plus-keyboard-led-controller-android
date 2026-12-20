@@ -175,6 +175,11 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 
 ### 3.3 Licht-Seite — Bedienung (Stand 0.6.0)
 
+- **Helligkeit und globaler Farbton**: oben rechts zwei Regler — Helligkeit (`0xFC/0x09`
+  lesen, `0xFC/0x0A` schreiben) und „Farbton global“ (`0xFC/0x07`/`0xFC/0x08`), der
+  Farbton wirkt auf Firmware-Effekte mit Standard-Farbe. Beide werden beim Öffnen
+  gelesen (gemessen: Helligkeit 255→114, Farbton 41).
+- **Auswahl-Knöpfe**: „Alle“ (85 LEDs) und „Keine“ unter der Vorschau.
 - **Zustand beim Öffnen**: die direkten LED-Farben werden aus der Tastatur gelesen
   (`0xFC/0x0B`, 9 LEDs/Paket) und als HSV dargestellt: v=0 schwarz/aus, s=0 weiß
   (nur Licht). Der globale An/Aus-Zustand kommt aus dem aktuellen Preset-Effekt

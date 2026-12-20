@@ -15,6 +15,21 @@
 
 ---
 
+## [0.8.0] - 2026-12-20
+
+Helligkeit, globaler Farbton und Auswahl-Knöpfe. Auf dem Pi 500+ geprüft.
+
+### Added
+
+- **Helligkeit** — Slider auf der Licht-Seite; liest `0xFC/0x09`, schreibt `0xFC/0x0A`
+  (0–255) und ändert die Tastatur sofort (am Gerät gemessen: 255 → 114).
+- **Farbton global** — Regenbogen-Leiste (`0xFC/0x07`/`0xFC/0x08`); wirkt auf
+  Firmware-Effekte, die den globalen Farbton nutzen (gemessen: Wert 41).
+- **Alle / Keine** — Auswahl-Knöpfe unter der Vorschau (Alle wählt 85 LEDs).
+- README aktualisiert (Stand 0.7.0/0.8.0, Screenshots der vier Tabs).
+
+[0.8.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.8.0
+
 ## [0.7.0] - 2026-12-20
 
 Firmware-Effekte, Tastenkürzel und Farbhilfen. Auf dem Pi 500+ geprüft.

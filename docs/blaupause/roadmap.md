@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.7.0 veröffentlicht (Effekte, Kürzel, Pipette, Farbhistorie); offen: 4.1 Helligkeit, 4.2 globaler Hue, 4.5 Zustand merken, 2.5, 6.2b, 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8, 9
+## Stand: 2026-12-20 — 0.8.0 veröffentlicht; offen: 4.5 Zustand merken, 2.5 Latenz, 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
 
 ### Etappe 2 — Erkennung (Rest)
 
@@ -26,11 +26,6 @@
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
-- [ ] **4.1 Helligkeit**: lesen (`0xFC/0x09`), Slider, schreiben (`0xFC/0x0A`).
-      Fertig: Slider verändert die Tastatur sofort.
-- [ ] **4.2 Globaler Hue**: lesen/schreiben (`0xFC/0x07/0x08`) mit Regler (der
-      Per-Tasten-Farbwähler der Licht-Seite ist gebaut). Fertig: globaler Hue ändert
-      die Tastatur sofort.
 - [ ] **4.5 Zustand merken**: letzter Zustand lokal gespeichert, beim Start
       wiederhergestellt. Fertig: App-Neustart stellt den Zustand wieder her.
 
@@ -60,11 +55,6 @@
       Fertig: Fehlerfall simuliert (schlechte sha) endet sauber vor dem Flash.
 - [ ] **5.7 Gerätetest**: 1.11→1.20 durch die App (oder Rückweg 1.20→1.11→1.20).
       Fertig: App meldet danach 1.20 und LEDs sind steuerbar.
-
-### Etappe 6 — Eigene Muster (Rest)
-
-- [ ] **6.2b Auswahl schnell**: „Alle“/„Keine“-Knöpfe neben der Vorschau
-      (Tippen wählt aus/ab, Presets/Export/Import/Abbrechen sind gebaut in 0.6.0).
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 
