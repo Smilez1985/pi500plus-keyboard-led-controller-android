@@ -204,6 +204,27 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 - **Geplant (Etappe 7)**: Galerie mit allen 45 Firmware-Effekten als Kacheln und eine
   eingebaute Farbmuster-Sammlung (Verläufe, Wellen, Regenbogen, Zonen), duplizierbar.
 
+### 3.3a Firmware-Effekte, Tastenkürzel, Druckfarben (geplant, 20.12.2026)
+
+- **Firmware-Effekte**: Preset 7 bekommt per `0xFC/0x06` eine Effekt-ID aus der
+  VialRGB-Liste (0 = OFF, 1 = Direct, 2 = Solid, 4/5 = Gradient Up/Down bzw.
+  Left/Right, … 45 Effekte), dazu Tempo; `fixed_hue = 0` nutzt den globalen Hue/Sat.
+  Danach `0xFC/0x04 [7, 0]`. Zurück zu den Per-Tasten-Farben: `setDirectMode(false)`.
+- **Tastenkürzel Licht an/aus**: Die App liest die Tastendrücke selbst über
+  `/dev/input/event*` (Root, **ohne `EVIOCGRAB`** — die Tastatur tippt normal weiter)
+  und schaltet beim erkannten Kombi (Standard Strg+Alt+F6, in der UI änderbar)
+  denselben Weg wie der An/Aus-Knopf. Damit es auch im Hintergrund wirkt:
+  Foreground-Service + `BOOT_COMPLETED`. Kein Firmware-Umbau, keine Keymap-Änderung.
+- **Druckfarben (Switch colour on press)**: pro LED Basisfarbe + optionale Druckfarbe.
+  Der Listener liefert Down/Up; bei Down geht ein Direct-Fastset nur für diese LED
+  auf die Druckfarbe, bei Up zurück auf die Basisfarbe. Die Basisfarbe kommt aus dem
+  aktuellen Zustand/Muster; die Druckfarbe wird pro ausgewählter Taste gesetzt.
+  Damit bleibt es bei Per-Tasten-Farben (Direct-Modus), Effekte der Firmware sind die
+  Alternative ohne Software-Loop.
+- **Offen**: welches `/dev/input/event*` die Tastmatrix liefert (gemessen wird),
+  Latenz Tastendruck → LED (Ziel < 30 ms), Verhalten wenn Firmware-Effekt aktiv ist
+  (Druckfarben brauchen Direct-Modus).
+
 ### 3.4 App-Symbol und Logo
 
 - **Symbol (Launcher):** ein **eigenes, markenfreies Motiv** — eine stilisierte,
