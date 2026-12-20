@@ -1,5 +1,7 @@
 # Design — Pi 500+ Keyboard LED Controller für Android
 
+> Sprache: Deutsch | [English](design.en.md)
+
 > **Regeln dieser Datei**
 > - Dies ist der Bauplan: **was** die App ist, **wie** sie gebaut ist und **warum** so.
 >   Was hier steht, gilt; was hier nicht steht, ist nicht entschieden.

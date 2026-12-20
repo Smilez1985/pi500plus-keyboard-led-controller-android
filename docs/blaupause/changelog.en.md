@@ -1,0 +1,329 @@
+# Changelog
+
+> Language: [Deutsch](changelog.md) | English
+
+> **Rules for this file**
+> - Structure following [keepachangelog.com](https://keepachangelog.com/de/1.1.0/): one
+>   section per version `## [x.y.z] - YYYY-MM-DD`, newest on top, groups **Added**,
+>   **Changed**, **Deprecated**, **Removed**, **Fixed**, **Security** — only what applies,
+>   one line per item, in the user's language.
+> - **Deviation from keepachangelog:** There is **no** section `[Unreleased]` and
+>   nothing "Unpublished". What is done but does not yet have a version is in the
+>   roadmap. Here is only what has been **shipped** — with version and date.
+> - A section is created at release time, not before. If a version is corrected
+>   afterwards, it gets a new version; a published one is not rewritten.
+> - Every version names its comparison link at the end (`[x.y.z]: …`).
+> - History, reasons and measured values: `design.md`.
+
+---
+
+## [0.13.0] - 2026-12-20
+
+Remember state (4.5) and measured latency (2.5).
+
+### Added
+
+- **Remember state**: "Keep" remembers the last state (`LastState`: effect or
+  effect+preset, "Apply" = Direct). At app start, a remembered firmware effect is
+  applied again (`MainActivity.restoreLastState`), and the pattern tab opens it
+  again as a preview.
+
+### Measured
+
+- **2.5 Latency**: 100 direct-fastset packets over the open `hidraw` FD: 2.54 ms per packet
+  (max 10.1 ms), one frame (10 packets) 25.4 ms — under the requirement of 5 ms/packet.
+
+[0.13.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.13.0
+
+## [0.12.0] - 2026-12-20
+
+RAINDROPS visible via own preset.
+
+### Fixed
+
+- **RAINDROPS in custom mode**: The hit LED (trigger ~18 ms, QMK at speed 128)
+  now briefly switches off (v = 0) and returns to its preset colour after 180 ms —
+  before, only the hue changed minimally and was not visible over a colourful preset.
+  The firmware default colour keeps the QMK behaviour (hue nudge).
+
+[0.12.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.12.0
+
+## [0.11.0] - 2026-12-20
+
+Pattern tab: "No effect" and clean switching between previews.
+
+### Added
+
+- **"No effect — only the colours"** as the first entry in the effect list: switches to
+  Direct (only per-key colours/preset, no effect) — in both colour modes.
+
+### Fixed
+
+- **Overlapping previews when switching quickly**: The send thread of each preview
+  unconditionally scheduled the next tick → when switching, two (or more) tick chains
+  ran in parallel (double frame rate, "disco"). Now a generation counter
+  (`softwareGen`) guards ticks and sends; `stopAnimation()` also terminates the
+  software loop; when switching to the firmware default, the engine is recreated with the
+  right base.
+
+[0.11.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.11.0
+
+## [0.10.0] - 2026-12-20
+
+Effect engine modelled on QMK (no more flickering). Tested on the Pi 500+.
+
+### Changed
+
+- **`SoftwareEffect.Engine`** replaces the still-image approximation (`EffectPreview`): all 45
+  VialRGB effects are reproduced from the QMK sources (`vial-qmk/quantum/rgb_matrix/
+  animations/*.h`) — stateful effects (Pixel Rain, Pixel Fractal, Raindrops,
+  Jellybean, Digital Rain, Typing Heatmap) keep their buffer and change per tick only
+  the LEDs intended; key-reactive effects (Solid Reactive\*, Splash\*) react to
+  real key presses (InputListener, Linux code → VIA code → LED).
+- **QMK speed 128** (default) for firmware effect and software frames — previously 255
+  (maximum, felt like "disco").
+- **Frame synchronisation**: direct mode once at start, then strictly one frame per
+  send (next tick 20 ms after sending); the preview shows exactly the frame that
+  is on the keyboard.
+
+### Fixed
+
+- Splash wave: `tick − dist` as `uint16_t` (underflow → 255 → no light) correctly
+  reproduced; previously all LEDs lit up instead of the wave.
+- Recon document [`docs/research/qmk-effects-recon.md`](research/qmk-effects-recon.md)
+  with a table of all 45 effects.
+
+[0.10.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.10.0
+
+## [0.9.0] - 2026-12-20
+
+Effect via own preset (software animation). Tested on the Pi 500+.
+
+### Added
+
+- **Colour in the pattern tab: default (firmware) or own preset** — instead of individual
+  colour swatches you choose one of the stored presets (e.g. "Bunt"). The effect
+  (e.g. Solid Splash, Pixel Rain, Gradient …) is then **laid over the preset colours**:
+  `SoftwareEffect` applies the effect's motion (hue offset,
+  saturation/brightness wave) to the preset's HSV values; the app sends the
+  frames (60 ms) via direct-fastset. The preset remains unchanged.
+- **Keep** remembers effect + preset in the app prefs (`mix_effect`, `mix_preset`);
+  **Reset** stops the animation and restores the previous colours.
+
+### Fixed
+
+- Software preview did not start (race: `previewActive` was set asynchronously,
+  the first tick aborted).
+- Two compile errors in the intermediate state (duplicate `selectColor` method, raw
+  apostrophe in `strings.xml`).
+
+[0.9.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.9.0
+
+## [0.8.0] - 2026-12-20
+
+Brightness, global hue and selection buttons. Tested on the Pi 500+.
+
+### Added
+
+- **Brightness** — slider on the Light page; reads `0xFC/0x09`, writes `0xFC/0x0A`
+  (0–255) and changes the keyboard immediately (measured on the device: 255 → 114).
+- **Hue global** — rainbow bar (`0xFC/0x07`/`0xFC/0x08`); affects
+  firmware effects that use the global hue (measured: value 41).
+- **All / None** — selection buttons below the preview (All selects 85 LEDs).
+- README updated (state 0.7.0/0.8.0, screenshots of the four tabs).
+
+[0.8.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.8.0
+
+## [0.7.0] - 2026-12-20
+
+Firmware effects, keyboard shortcut and colour aids. Tested on the Pi 500+.
+
+### Added
+
+- **Pattern tab: firmware effects** — list of the 44 effects (VialRGB); tapping is a
+  **preview** on the keyboard (preset 7), "Keep" saves the index, "Reset"
+  restores the previous state. Effect colour selectable: **default (firmware)**
+  or own colour (hue), without overwriting your own key colours.
+- **Animated effect preview** in the pattern tab — `EffectPreview` recomputes the effect logic
+  (Gradient, Breathing, Band, Cycle, Spiral, Rain …) from the LED geometry, in
+  the colour that the effect actually uses (default = global hue, otherwise own colour).
+- **Keyboard shortcut light on/off** — default **Ctrl+Alt+F6**, changeable via
+  "Shortcut: …" on the Light page (recording dialog); works via an input listener
+  (`/dev/input/event5`/`event8`, without `EVIOCGRAB`).
+- **Eyedropper** — pick up the colour of a key from the preview and apply it to the selection.
+- **Colour history** — the last 10 self-mixed colours ("Recently mixed"),
+  tapping applies them.
+
+### Fixed
+
+- Crash when opening the pattern tab (`requireView()` in `onCreateView`).
+
+[0.7.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.7.0
+
+## [0.6.0] - 2026-12-20
+
+Light control: on/off, undo, cancel, own presets with file export/import.
+Tested on the Pi 500+.
+
+### Added
+
+- **Light on/off** — a dedicated button switches globally between effect OFF and DIRECT,
+  without changing the direct LED buffer or a preset; the state is read from the keyboard
+  when opening (effect 0 = off).
+- **Undo / Cancel** — *Undo* restores the state before the last
+  colour change; *Cancel* brings back the stored direct LEDs (`0xFC/0x0E`)
+  and the stored preset index and clears the selection.
+- **Own presets** — `PatternStore` creates one JSON file per preset
+  (`files/presets/<name>.json`, format `pi500kbd-preset` v1 with 255 HSV values);
+  buttons "Save as preset", "Load preset", "Export", "Import"
+  (Android file picker).
+- **Clear selection after "Apply"** — the next colour choice only affects newly
+  tapped keys.
+
+### Fixed
+
+- **White stayed dark / "Send failed" / "Saving failed"** —
+  the cause was a reply queue desync in the `hidraw` buffer: stale reports made
+  every reply lag one behind, `0xFC/0x06` (SET_MODE) no longer got a matching
+  reply. `UserService.hidExchange` now opens non-blocking, discards
+  stale reports before every command and waits up to 400 ms for the reply.
+
+[0.6.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.6.0
+
+## [0.5.0] - 2026-12-20
+
+Light control with palette, paint palette and instant preview. Tested on the Pi 500+.
+
+### Added
+
+- **Real state in the picture** — the Light page reads the direct LED colours from the
+  keyboard (`0xFC/0x0B`) and shows them as HSV: v=0 black/off, s=0 white (light only).
+- **Colour palette** to the right of the preview: 12 square fields (52 dp, tightly
+  packed), White/Red/Orange/Yellow/Lime/Green/Cyan/Blue/Violet/Magenta/Pink/Off.
+- **Paint palette** — hue bar (`HueBarView`) and saturation/brightness field
+  (`ColorPickerView`, as in a paint program) with marker and mix field preview.
+- **Instant preview on the real keyboard** — choosing a colour colours the selected
+  keys in the preview and immediately on the keyboard (direct mode preset 7,
+  direct-fastset `0x07/0x42`, 9 LEDs per packet; while dragging throttled to 150 ms).
+- **"Apply"** saves the direct LEDs (`0xFC/0x0D`) and the preset index
+  (`0xFC/0x04`, save=1) in the keyboard's EEPROM.
+
+### Fixed
+
+- Crash when opening the Light page (`int[]`→`float[]` copy in `setHsvState`).
+- Crash in `InfoFragment` when the tab was left during the background thread
+  (`getString` on a detached fragment).
+- Save order: `saveLighting` saves the direct LEDs first, then the
+  preset index — previously `setCurrentPresetIndex(7, save=1)` reloaded the old values.
+
+[0.5.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.5.0
+
+## [0.4.0] - 2026-12-20
+
+Stage 3: preview (KeyboardView). Installed and tested on the Pi 500+.
+
+### Added
+
+- **`KeyboardView`** — draws the 85 LEDs from the hardware geometry with the
+  physical key shapes of the Pi 500+ ISO layout: space bar 6.25 u, Backspace 2 u,
+  Tab 1.5 u, Caps Lock 1.75 u, left/right Shift 1.25/1.75 u, Ctrl/GUI/Alt left
+  1.25 u, ISO Enter as one continuous rounded L shape (radius 0.18 u);
+  uniform gap 0.14 u; 16 u × 6 rows.
+- **Key labelling DE/EN** — `KeyLabels` generates the labels from the
+  VIA keymap (`0x04`): German QWERTZ (Ü Ö Ä ß ´ + # <, Space …), English QWERTY;
+  chosen via the system language, text contrast according to the brightness of the key background.
+- **Light page** with preview and selection: tapping finds the key under the finger
+  (hit test), sets a white selection frame and shows "Selected: N".
+- **HSV → RGB** per LED (state 0–255 as in the protocol); test state "all LEDs red".
+
+[0.4.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.4.0
+
+## [0.3.0] - 2026-12-20
+
+Stage 2: detection. Installed and tested on the Pi 500+.
+
+### Added
+
+- **Keyboard detection** — USB device `2e8a:0011`/`0010` via sysfs: model, layout
+  (ISO/ANSI/JIS), firmware version from `bcdDevice` (BCD). Firmware page with button
+  "Detect keyboard" shows e.g. "Keyboard: Pi 500+ Keyboard (ISO) / Firmware: 1.20".
+- **Find hidraw dynamically** — scan all `/sys/class/hidraw/hidraw*/device/report_descriptor`
+  for usage page `0xFF60`/`0x61` + `uevent` for `2E8A`/`0011` (no fixed
+  `hidraw3`).
+- **Protocol info** — VIA protocol (9), Vial info (6, UID, VialRGB flag), VialRGB
+  (1, max. 255), LED count (85) on the Firmware and Info pages.
+- **LED geometry** — `0x08/0x44` for all LEDs (x, y, flags, row, col), cached in
+  memory (`Keyboard.getLeds()`).
+
+### Changed
+
+- **UserService keeps the hidraw FD open** (`hidOpen`/`hidExchange`/`hidClose` via
+  AIDL) — no new process per report.
+
+[0.3.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.3.0
+
+## [0.2.0] - 2026-12-20
+
+Stage 1: Shizuku + root. Installed and tested on the Pi 500+.
+
+### Added
+
+- **Shizuku integration** — `dev.rikka.shizuku:api/provider:13.1.5`, `API_V23` permission
+  and `ShizukuProvider` in the manifest; permission request at app start and via button.
+- **Root via Shizuku UserService** — `IUserService` (AIDL) + `UserService`, started by Shizuku
+  as root (`uid=0`, context `u:r:magisk:s0`); `ShizukuShell` binds it and
+  falls back to `su` without Shizuku.
+- **Info page** — icon, status lines (Shizuku running, permission granted,
+  root command `uid=0` via Shizuku/su), buttons "Request Shizuku permission" and
+  "Test root command (id)"; texts in English and German.
+
+### Changed
+
+- `minSdk 24` (required by the Shizuku library); signature V2+V3 (V1 only up to 0.1.1).
+
+[0.2.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.2.0
+
+## [0.1.1] - 2026-12-20
+
+### Added
+
+- **App icon (launcher icon)** — brand-free stylised RGB keycap above
+  a white glowing keyboard with RGB spill light; adaptive icon (foreground
+  in the 66-dp safe zone, largest corner radius 130.1 px) with an own background layer
+  `#0D0E12`, plus legacy mipmaps mdpi–xxxhdpi (`tools/logo/` generates them).
+- **Logo in the app** — on the Info page (`drawable-nodpi/logo.png`).
+
+### Changed
+
+- **Name carries "LED Controller"** — app label "Pi 500+ Tastatur LED Controller"
+  (English "Pi 500+ Keyboard LED Controller"), APK file
+  `pi500plus-keyboard-led-controller-<version>-<buildtype>.apk`.
+- `tools/logo/` now contains only the own generator scripts and `logo.svg`;
+  the Raspberry Pi SVG is removed (trademark law, preparation for F-Droid/IzzyOnDroid
+  and KonstaKANG).
+
+[0.1.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.1.1
+
+## [0.1.0] - 2026-12-20
+
+First version: app scaffolding, shipped signed.
+
+### Added
+
+- **Android scaffolding** — `android/` with a Gradle project (Java, Material 3,
+  compileSdk 35, minSdk 23, package `org.pi500kbd.app`); `MainActivity` with four
+  destinations (Light, Patterns, Firmware, Info) and placeholder pages.
+- **Multilingualism** — all texts from `strings.xml`, English as default,
+  German in `values-de/`.
+- **Build workflow** — `build-apk` on GitHub Actions (JDK 21, Gradle 8.9) builds
+  the debug and release APK and uploads both as an artifact.
+- **Signed release** — own release keystore (PKCS12, RSA 2048, alias
+  `pi500key`), only as GitHub secrets (`SIGNING_KEYSTORE_BASE64`,
+  `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD`); the
+  workflow decodes `keystore.p12` before the build and deletes it afterwards.
+  Checked: `apksigner verify` reports V1 + V2 + V3 = true, signer
+  `CN=Smilez1985`; APK installed via `pm install` on the Pi 500+ and started.
+- **Documentation** — blueprint (`docs/blaupause`: Design, Roadmap, Changelog) and
+  research on the Linux tool/protocol (`docs/research/linux-treiber-research.md`).
+
+[0.1.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.1.0

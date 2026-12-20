@@ -34,9 +34,9 @@ UI instead of a terminal.
 |---|---|
 | ![Info tab](docs/screenshots/info.png) | ![Firmware tab](docs/screenshots/firmware.png) |
 
-Screenshots from the Pi 500+ itself (0.7.0, German UI; the app has an English UI too).
+Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has an English UI too).
 
-## What it does today (0.7.0)
+## What it does today (0.13.0)
 
 - **Light** — brightness and global hue sliders on top; the keyboard is the canvas: tap keys (single or multi-select), pick a
   colour from the 12-swatch palette or mix your own with the hue bar and the
@@ -86,13 +86,16 @@ prerequisite for LED control — which is why the updater is built into the app.
 
 ## Documentation
 
+Every document exists in German and English (language line at the top of each file).
+
 | Document | Language | Content |
 |---|---|---|
-| [`docs/blaupause/design.md`](docs/blaupause/design.md) | German | The blueprint: what, how, why |
-| [`docs/blaupause/roadmap.md`](docs/blaupause/roadmap.md) | German | What is still missing, in single achievable steps |
-| [`docs/blaupause/changelog.md`](docs/blaupause/changelog.md) | German | Released versions only (no "Unreleased") |
-| [`docs/research/linux-treiber-research.md`](docs/research/linux-treiber-research.md) | German | Linux tool and protocol research |
-| [`docs/research/android-vs-linux.md`](docs/research/android-vs-linux.md) | German | What Android reuses from the Linux side and what had to be built |
+| Blueprint | [Deutsch](docs/blaupause/design.md) · [English](docs/blaupause/design.en.md) | What, how, why |
+| Roadmap | [Deutsch](docs/blaupause/roadmap.md) · [English](docs/blaupause/roadmap.en.md) | What is still missing, in single achievable steps |
+| Changelog | [Deutsch](docs/blaupause/changelog.md) · [English](docs/blaupause/changelog.en.md) | Released versions only (no "Unreleased") |
+| Linux tool & protocol research | [Deutsch](docs/research/linux-treiber-research.md) · [English](docs/research/linux-treiber-research.en.md) | Linux tool and protocol research |
+| Android vs Linux | [Deutsch](docs/research/android-vs-linux.md) · [English](docs/research/android-vs-linux.en.md) | What Android reuses from the Linux side and what had to be built |
+| QMK effects recon | [Deutsch](docs/research/qmk-effects-recon.md) · [English](docs/research/qmk-effects-recon.en.md) | How the 45 VialRGB effects behave (QMK sources) |
 
 ## Building
 

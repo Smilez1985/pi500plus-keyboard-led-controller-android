@@ -1,5 +1,7 @@
 # Recon: Wie sich die 45 VialRGB-Effekte verhalten (QMK) — und was „über eigenes Preset“ bedeutet
 
+> Sprache: Deutsch | [English](qmk-effects-recon.en.md)
+
 Stand: 20.12.2026. Quellen: `vial-kb/vial-qmk` Branch `vial`,
 `quantum/rgb_matrix/animations/*.h` und `quantum/rgb_matrix/animations/runners/*.h`
 (alle 46 Dateien nach `/tmp/qmk` geladen und gelesen). Firmware-Einstellung unseres

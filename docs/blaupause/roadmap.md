@@ -1,5 +1,7 @@
 # Roadmap
 
+> Sprache: Deutsch | [English](roadmap.en.md)
+
 > **Regeln dieser Datei**
 > - Was **fehlt** und was „fertig" heißt. Sonst nichts: keine Befunde, keine Lektionen,
 >   keine Historie — die stehen in `design.md` oder im Changelog.

@@ -1,5 +1,7 @@
 # Changelog
 
+> Sprache: Deutsch | [English](changelog.en.md)
+
 > **Regeln dieser Datei**
 > - Aufbau nach [keepachangelog.com](https://keepachangelog.com/de/1.1.0/): je Fassung
 >   ein Abschnitt `## [x.y.z] - JJJJ-MM-TT`, neueste oben, Gruppen **Added**,

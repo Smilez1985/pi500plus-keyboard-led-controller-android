@@ -1,5 +1,7 @@
 # Android gegen Linux — was von der Linux-Vorlage direkt übernehmbar ist und was wir selbst bauen
 
+> Sprache: Deutsch | [English](android-vs-linux.en.md)
+
 Stand: 20.12.2026. Gemessen auf dem Raspberry Pi 500+ mit LineageOS (Android 17,
 Kernel 6.18.62-g6a08ef0fe6e1-v8-16k, aarch64). Quellen soweit nicht anders benannt:
 Code von `raspberrypi/rpi-keyboard-config` und `raspberrypi/keyboard-firmware`,
