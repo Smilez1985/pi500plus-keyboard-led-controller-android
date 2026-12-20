@@ -128,8 +128,8 @@ public final class ShizukuShell {
         }
     }
 
-    private static IUserService awaitService() {
-        long deadline = System.currentTimeMillis() + BIND_WAIT_MS;
+    private static IUserService awaitService(long waitMs) {
+        long deadline = System.currentTimeMillis() + waitMs;
         while (System.currentTimeMillis() < deadline) {
             synchronized (ShizukuShell.class) {
                 if (service != null) {
@@ -152,7 +152,7 @@ public final class ShizukuShell {
         if (isShizukuAvailable() && hasPermission()) {
             try {
                 bindIfNeeded();
-                IUserService s = awaitService();
+                IUserService s = awaitService(BIND_WAIT_MS);
                 if (s != null) {
                     String raw = s.exec(command);
                     return parseShizuku(raw);
@@ -168,6 +168,47 @@ public final class ShizukuShell {
             String msg = t.getClass().getSimpleName()
                     + (t.getMessage() == null ? "" : ": " + t.getMessage());
             return new Result(-1, "", msg, false);
+        }
+    }
+
+    /** Opens a /dev/hidraw* node inside the root-side UserService. Returns the fd or <0. */
+    public static int hidOpen(String path) {
+        if (!isShizukuAvailable() || !hasPermission()) {
+            return -1;
+        }
+        try {
+            bindIfNeeded();
+            IUserService s = awaitService(BIND_WAIT_MS);
+            if (s != null) {
+                return s.hidOpen(path);
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1;
+    }
+
+    /** Sends one 33-byte report (0x00 + 32) and reads one 32-byte reply; null on failure. */
+    public static byte[] hidExchange(byte[] report) {
+        if (!isShizukuAvailable() || !hasPermission()) {
+            return null;
+        }
+        try {
+            IUserService s = awaitService(500);
+            if (s != null) {
+                return s.hidExchange(report);
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    public static void hidClose() {
+        try {
+            IUserService s = awaitService(500);
+            if (s != null) {
+                s.hidClose();
+            }
+        } catch (Throwable ignored) {
         }
     }
 

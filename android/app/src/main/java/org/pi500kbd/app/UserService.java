@@ -2,6 +2,9 @@ package org.pi500kbd.app;
 
 import android.content.Context;
 import android.os.RemoteException;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
 
 import androidx.annotation.Keep;
 
@@ -12,11 +15,14 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Root-side helper started by Shizuku as a UserService.
- * Runs in the Shizuku server (which is root on this device), so commands run as uid 0.
+ * Runs in the Shizuku server (which is root on this device), so commands run as uid 0
+ * and /dev/hidraw* can be opened.
  */
 public class UserService extends IUserService.Stub {
 
     private static final long TIMEOUT_SECONDS = 20;
+
+    private int hidFd = -1;
 
     @Keep
     public UserService() {
@@ -28,6 +34,7 @@ public class UserService extends IUserService.Stub {
 
     @Override
     public void destroy() {
+        closeHid();
         System.exit(0);
     }
 
@@ -66,6 +73,58 @@ public class UserService extends IUserService.Stub {
                     + new String(out.toByteArray(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             return "exit=-1\n" + e;
+        }
+    }
+
+    @Override
+    public int hidOpen(String path) {
+        closeHid();
+        try {
+            hidFd = Os.open(path, OsConstants.O_RDWR, 0);
+            return hidFd;
+        } catch (Throwable t) {
+            hidFd = -1;
+            return -1;
+        }
+    }
+
+    @Override
+    public byte[] hidExchange(byte[] report) {
+        if (hidFd < 0 || report == null) {
+            return null;
+        }
+        try {
+            Os.write(hidFd, report, 0, report.length);
+            byte[] buf = new byte[32];
+            int n = Os.read(hidFd, buf, 0, 32);
+            if (n <= 0) {
+                return null;
+            }
+            if (n == 32) {
+                return buf;
+            }
+            byte[] out = new byte[n];
+            System.arraycopy(buf, 0, out, 0, n);
+            return out;
+        } catch (ErrnoException e) {
+            return null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    @Override
+    public void hidClose() {
+        closeHid();
+    }
+
+    private void closeHid() {
+        if (hidFd >= 0) {
+            try {
+                Os.close(hidFd);
+            } catch (Throwable ignored) {
+            }
+            hidFd = -1;
         }
     }
 }

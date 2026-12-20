@@ -1,0 +1,278 @@
+package org.pi500kbd.app;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Raspberry Pi 500 / 500+ keyboard: discovery via sysfs, VIA/Vial/VialRGB queries
+ * over the Shizuku UserService (root), LED geometry cache.
+ */
+public final class Keyboard {
+
+    public static final int VID = 0x2e8a;
+    public static final int PID_PI500 = 0x0010;
+    public static final int PID_PI500PLUS = 0x0011;
+
+    private static final byte[] RAW_HID_PREFIX = {0x06, 0x60, (byte) 0xFF, 0x09, 0x61};
+
+    public static final class Info {
+        public String hidrawPath = "";
+        public String model = "";
+        public String layout = "";
+        public String product = "";
+        public String firmware = "";
+        public int viaProtocol;
+        public int vialProtocol;
+        public long keyboardUid;
+        public int vialRgbFlag;
+        public int vialRgbVersion;
+        public int maxBrightness;
+        public int ledCount;
+        public boolean ok;
+        public String error = "";
+    }
+
+    public static final class Led {
+        public final int idx, x, y, flags, row, col;
+
+        Led(int idx, int x, int y, int flags, int row, int col) {
+            this.idx = idx;
+            this.x = x;
+            this.y = y;
+            this.flags = flags;
+            this.row = row;
+            this.col = col;
+        }
+    }
+
+    private static Info cachedInfo;
+    private static List<Led> cachedLeds;
+
+    private Keyboard() {
+    }
+
+    public static synchronized Info getInfo() {
+        return cachedInfo;
+    }
+
+    public static synchronized List<Led> getLeds() {
+        return cachedLeds;
+    }
+
+    /** Scan sysfs for the Raspberry Pi keyboard with the raw-HID (0xFF60/0x61) interface. */
+    public static String findHidrawPath() {
+        File dir = new File("/sys/class/hidraw");
+        File[] entries = dir.listFiles();
+        if (entries == null) {
+            return null;
+        }
+        for (File e : entries) {
+            String name = e.getName();
+            if (!name.startsWith("hidraw")) {
+                continue;
+            }
+            File desc = new File(e, "device/report_descriptor");
+            byte[] d = readBytes(desc);
+            if (d == null || d.length < RAW_HID_PREFIX.length) {
+                continue;
+            }
+            boolean match = true;
+            for (int i = 0; i < RAW_HID_PREFIX.length; i++) {
+                if (d[i] != RAW_HID_PREFIX[i]) {
+                    match = false;
+                    break;
+                }
+            }
+            if (!match) {
+                continue;
+            }
+            String uevent = readText(new File(e, "device/uevent"));
+            if (uevent != null && uevent.contains("2E8A") && uevent.contains("00000011")) {
+                return "/dev/" + name;
+            }
+            if (uevent != null && uevent.contains("2E8A") && uevent.contains("00000010")) {
+                return "/dev/" + name;
+            }
+        }
+        return null;
+    }
+
+    /** Full detection: USB identity, protocols, LED geometry. Blocking -- call off the UI thread. */
+    public static synchronized Info detect() {
+        Info info = new Info();
+        try {
+            fillUsbInfo(info);
+            String path = findHidrawPath();
+            if (path == null) {
+                info.error = "hidraw (0xFF60) nicht gefunden";
+                cachedInfo = info;
+                return info;
+            }
+            info.hidrawPath = path;
+            if (ShizukuShell.hidOpen(path) < 0) {
+                info.error = "hidraw nicht zu öffnen (Shizuku/Root?)";
+                cachedInfo = info;
+                return info;
+            }
+            byte[] r = checked(0x01, 0x00, null);
+            if (r == null) {
+                info.error = "keine Antwort auf VIA 0x01";
+                cachedInfo = info;
+                return info;
+            }
+            info.viaProtocol = ((r[2] & 0xFF) << 8) | (r[3] & 0xFF);
+
+            byte[] vial = raw(new byte[]{(byte) 0xFE, 0x00});
+            if (vial != null && vial.length >= 10) {
+                info.vialProtocol = vial[0] & 0xFF;
+                long uid = 0;
+                for (int i = 0; i < 8; i++) {
+                    uid |= ((long) (vial[1 + i] & 0xFF)) << (8 * i);
+                }
+                info.keyboardUid = uid;
+                info.vialRgbFlag = vial[9] & 0xFF;
+            }
+            byte[] rgb = checked(0x08, 0x40, null);
+            if (rgb != null && rgb.length >= 5) {
+                info.vialRgbVersion = (rgb[2] & 0xFF) | ((rgb[3] & 0xFF) << 8);
+                info.maxBrightness = rgb[4] & 0xFF;
+            }
+            byte[] cnt = checked(0x08, 0x43, null);
+            if (cnt != null && cnt.length >= 4) {
+                info.ledCount = (cnt[2] & 0xFF) | ((cnt[3] & 0xFF) << 8);
+            }
+            List<Led> leds = new ArrayList<>();
+            for (int i = 0; i < info.ledCount; i++) {
+                byte[] li = checked(0x08, 0x44, new byte[]{(byte) i});
+                if (li == null || li.length < 7) {
+                    break;
+                }
+                leds.add(new Led(i, li[2] & 0xFF, li[3] & 0xFF, li[4] & 0xFF,
+                        li[5] & 0xFF, li[6] & 0xFF));
+            }
+            cachedLeds = leds;
+            info.ok = true;
+        } catch (Throwable t) {
+            info.error = t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+        cachedInfo = info;
+        return info;
+    }
+
+    private static void fillUsbInfo(Info info) {
+        File base = new File("/sys/bus/usb/devices");
+        File[] devs = base.listFiles();
+        if (devs == null) {
+            return;
+        }
+        for (File d : devs) {
+            String vid = trim(readText(new File(d, "idVendor"))).toLowerCase();
+            String pid = trim(readText(new File(d, "idProduct"))).toLowerCase();
+            if (!vid.equals("2e8a")) {
+                continue;
+            }
+            int pidVal;
+            try {
+                pidVal = Integer.parseInt(pid, 16);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (pidVal != PID_PI500 && pidVal != PID_PI500PLUS) {
+                continue;
+            }
+            info.model = pidVal == PID_PI500PLUS ? "Pi 500+" : "Pi 500";
+            info.product = trim(readText(new File(d, "product")));
+            String bcd = trim(readText(new File(d, "bcdDevice")));
+            info.firmware = formatBcd(bcd);
+            if (info.product.contains("ISO")) {
+                info.layout = "ISO";
+            } else if (info.product.contains("ANSI")) {
+                info.layout = "ANSI";
+            } else if (info.product.contains("JIS")) {
+                info.layout = "JIS";
+            }
+            return;
+        }
+    }
+
+    /** "0120" -> "1.20" (bcdDevice: major byte + BCD minor). */
+    static String formatBcd(String bcd) {
+        try {
+            int v = Integer.parseInt(bcd, 16);
+            int major = (v >> 8) & 0xFF;
+            int lo = v & 0xFF;
+            int minor = ((lo >> 4) & 0x0F) * 10 + (lo & 0x0F);
+            return major + "." + (minor < 10 ? "0" + minor : String.valueOf(minor));
+        } catch (Exception e) {
+            return bcd;
+        }
+    }
+
+    /** Command with echo check (retries until response cmd/sub matches). */
+    static byte[] checked(int cmd, int sub, byte[] data) {
+        byte[] report = buildReport(cmd, sub, data);
+        for (int attempt = 0; attempt < 6; attempt++) {
+            byte[] resp = ShizukuShell.hidExchange(report);
+            if (resp == null || resp.length < 2) {
+                continue;
+            }
+            if ((resp[0] & 0xFF) == cmd && (sub < 0 || (resp[1] & 0xFF) == sub)) {
+                return resp;
+            }
+        }
+        return null;
+    }
+
+    /** Command without echo check (Vial info does not echo the command). */
+    static byte[] raw(byte[] payload) {
+        byte[] report = new byte[33];
+        System.arraycopy(payload, 0, report, 1, Math.min(payload.length, 32));
+        for (int attempt = 0; attempt < 4; attempt++) {
+            byte[] resp = ShizukuShell.hidExchange(report);
+            if (resp != null && resp.length > 0) {
+                return resp;
+            }
+        }
+        return null;
+    }
+
+    private static byte[] buildReport(int cmd, int sub, byte[] data) {
+        byte[] report = new byte[33];
+        report[0] = 0x00;
+        report[1] = (byte) cmd;
+        if (sub >= 0) {
+            report[2] = (byte) sub;
+        }
+        if (data != null) {
+            int off = sub >= 0 ? 3 : 2;
+            System.arraycopy(data, 0, report, off, Math.min(data.length, 32 - (off - 1)));
+        }
+        return report;
+    }
+
+    private static byte[] readBytes(File f) {
+        try (FileInputStream in = new FileInputStream(f)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String readText(File f) {
+        byte[] b = readBytes(f);
+        return b == null ? null : new String(b);
+    }
+
+    private static String trim(String s) {
+        return s == null ? "" : s.trim();
+    }
+}

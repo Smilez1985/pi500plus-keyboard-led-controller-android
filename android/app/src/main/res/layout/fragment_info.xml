@@ -49,6 +49,14 @@
             android:gravity="center_horizontal"
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
+        <TextView
+            android:id="@+id/info_protocol"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_horizontal"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/info_request_button"
             android:layout_width="wrap_content"

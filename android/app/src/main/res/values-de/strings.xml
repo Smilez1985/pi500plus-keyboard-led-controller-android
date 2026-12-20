@@ -30,4 +30,11 @@
     <string name="info_request_permission">Shizuku-Berechtigung anfordern</string>
     <string name="info_test_root">Root-Befehl testen (id)</string>
     <string name="info_testing">Prüfe…</string>
+    <string name="firmware_none">Noch keine Tastaturdaten — „Tastatur erkennen“ drücken</string>
+    <string name="firmware_detect_button">Tastatur erkennen</string>
+    <string name="firmware_detecting">Erkenne…</string>
+    <string name="firmware_keyboard_line">Tastatur: %1$s</string>
+    <string name="firmware_firmware_line">Firmware: %1$s</string>
+    <string name="firmware_protocol_line">VIA %1$d · Vial %2$d · VialRGB %3$d (max %4$d) · %5$d LEDs · %6$s</string>
+    <string name="firmware_error_line">Fehler: %1$s</string>
 </resources>

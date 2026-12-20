@@ -19,6 +19,7 @@ public class InfoFragment extends Fragment {
     private TextView shizukuStatus;
     private TextView permissionStatus;
     private TextView rootStatus;
+    private TextView protocolView;
     private TextView output;
 
     private final Shizuku.OnRequestPermissionResultListener permissionListener =
@@ -44,6 +45,7 @@ public class InfoFragment extends Fragment {
         shizukuStatus = view.findViewById(R.id.info_shizuku_status);
         permissionStatus = view.findViewById(R.id.info_permission_status);
         rootStatus = view.findViewById(R.id.info_root_status);
+        protocolView = view.findViewById(R.id.info_protocol);
         output = view.findViewById(R.id.info_output);
 
         MaterialButton requestButton = view.findViewById(R.id.info_request_button);
@@ -88,12 +90,22 @@ public class InfoFragment extends Fragment {
         } else {
             rootText = getString(R.string.info_root_failed, firstLine);
         }
+        Keyboard.Info kb = Keyboard.detect();
         if (getActivity() == null) {
             return;
         }
         getActivity().runOnUiThread(() -> {
             if (rootStatus != null) {
                 rootStatus.setText(rootText);
+            }
+            if (protocolView != null) {
+                if (kb.ok) {
+                    protocolView.setText(getString(R.string.firmware_protocol_line,
+                            kb.viaProtocol, kb.vialProtocol, kb.vialRgbVersion,
+                            kb.maxBrightness, kb.ledCount, kb.hidrawPath));
+                } else {
+                    protocolView.setText(kb.error);
+                }
             }
         });
     }
