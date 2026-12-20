@@ -101,4 +101,5 @@
     <string name="patterns_color_preset_title">Farben welches Presets nutzen?</string>
     <string name="patterns_preview_preset">Vorschau: %1$s über Preset %2$s — behalten oder zurücksetzen</string>
     <string name="patterns_kept_preset">Behalten: %1$s über Preset %2$s (läuft, solange die App offen ist)</string>
+    <string name="patterns_effect_none">Kein Effekt — nur die Farben</string>
 </resources>

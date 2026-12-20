@@ -49,6 +49,7 @@ public class PatternsFragment extends Fragment {
     private boolean softwareRunning;
     private boolean softwareBusy;
     private SoftwareEffect.Engine engine;
+    private int softwareGen = 0;
     private final InputListener keyListener = new InputListener();
     private int[] keycodesCache;
     private KeyboardView keyboardView;
@@ -154,6 +155,9 @@ public class PatternsFragment extends Fragment {
     private void stopAnimation() {
         animating = false;
         animHandler.removeCallbacks(animTick);
+        softwareRunning = false;
+        softwareGen++;
+        animHandler.removeCallbacks(softwareTick);
         keyListener.stop();
     }
 
@@ -201,6 +205,19 @@ public class PatternsFragment extends Fragment {
             return;
         }
         float dens = getResources().getDisplayMetrics().density;
+        // first entry: no effect at all -> only the per-key colours (direct / preset)
+        MaterialButton none = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        none.setText(R.string.patterns_effect_none);
+        none.setAllCaps(false);
+        none.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        nlp.setMargins(0, 0, 0, Math.round(2 * dens));
+        none.setLayoutParams(nlp);
+        none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
+        list.addView(none);
         for (int id = 1; id < KeyEffects.NAMES.length; id++) {
             MaterialButton b = new MaterialButton(requireContext(), null,
                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
@@ -326,7 +343,9 @@ public class PatternsFragment extends Fragment {
                 }
                 previewActive = true;
                 previewName = name;
-                prepareEngine(false);
+                stopAnimation();
+                engine = new SoftwareEffect.Engine(ledList, customBase());
+                previewStart = SystemClock.elapsedRealtime();
                 caption.setText(getString(R.string.patterns_preview, name));
                 keepButton.setEnabled(true);
                 revertButton.setEnabled(true);
@@ -351,15 +370,22 @@ public class PatternsFragment extends Fragment {
         keepButton.setEnabled(true);
         revertButton.setEnabled(true);
         stopAnimation();
+        softwareGen++;
+        final int gen = softwareGen;
         prepareEngine(true);
         softwareRunning = true;
         previewStart = SystemClock.elapsedRealtime();
-        new Thread(() -> Keyboard.setDirectMode(false)).start();
+        new Thread(() -> {
+            if (gen == softwareGen) {
+                Keyboard.setDirectMode(false);
+            }
+        }).start();
         animHandler.postDelayed(softwareTick, 30);
     }
 
     private void stopSoftwarePreview() {
         softwareRunning = false;
+        softwareGen++;
         animHandler.removeCallbacks(softwareTick);
     }
 
@@ -375,6 +401,7 @@ public class PatternsFragment extends Fragment {
                 animHandler.postDelayed(this, 10);
                 return;
             }
+            final int gen = softwareGen;
             long t = SystemClock.elapsedRealtime() - previewStart;
             if (engine == null) {
                 engine = new SoftwareEffect.Engine(ledList, customPresetHsv);
@@ -383,9 +410,15 @@ public class PatternsFragment extends Fragment {
             keyboardView.setHsvState(frame);
             softwareBusy = true;
             new Thread(() -> {
-                Keyboard.sendDirectLeds(frame);
+                if (gen == softwareGen) {
+                    Keyboard.sendDirectLeds(frame);
+                }
                 softwareBusy = false;
-                animHandler.postDelayed(softwareTick, 20);
+                animHandler.post(() -> {
+                    if (gen == softwareGen && softwareRunning) {
+                        animHandler.postDelayed(softwareTick, 20);
+                    }
+                });
             }).start();
         }
     };
