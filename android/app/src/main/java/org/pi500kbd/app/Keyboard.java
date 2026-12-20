@@ -54,6 +54,7 @@ public final class Keyboard {
     private static List<Led> cachedLeds;
     private static int[] cachedKeycodes;
     private static int[] cachedDirect;
+    private static boolean directKnown;
 
     private Keyboard() {
     }
@@ -376,6 +377,7 @@ public final class Keyboard {
         if (!ok) {
             Log.w("Pi500Kbd", "setDirectMode: Preset-Index fehlgeschlagen");
         }
+        directKnown = ok;
         return ok;
     }
 
@@ -384,6 +386,7 @@ public final class Keyboard {
         if (on) {
             return setDirectMode(false);
         }
+        directKnown = false;
         byte[] preset = new byte[9];
         preset[0] = 7;
         preset[1] = (byte) 0xFF;
@@ -474,6 +477,7 @@ public final class Keyboard {
             Log.w("Pi500Kbd", "applyEffect: SET_MODE fehlgeschlagen");
             return false;
         }
+        directKnown = false;
         return setCurrentPresetIndex(7, false);
     }
 
@@ -510,6 +514,14 @@ public final class Keyboard {
         data[4] = (byte) (s & 0xFF);
         data[5] = (byte) (v & 0xFF);
         return checked(0x07, 0x42, data) != null;
+    }
+
+    /** Makes sure the keyboard is in Direct mode (skips the two commands when already known). */
+    public static synchronized boolean ensureDirect() {
+        if (directKnown) {
+            return true;
+        }
+        return setDirectMode(false);
     }
 
     public static synchronized boolean setCurrentPresetIndex(int index, boolean saveIndex) {

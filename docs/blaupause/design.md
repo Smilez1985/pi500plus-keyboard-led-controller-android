@@ -244,6 +244,12 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   der Farbe, die der Effekt nutzt); Kürzel Strg+Alt+F6 (Default) samt Aufnahme-Dialog.
   Am Gerät geprüft: Effekt-Vorschau + Zurücksetzen, Kürzel ausgelöst (Toast
   „Beleuchtung ist aus“), Pipette („Farbe aufgenommen“), Farbhistorie-Eintrag.
+- **Vorbereitet für den Hintergrunddienst (10.5):** Tastatur-Listener, Kürzel und
+  Druckfarben liegen jetzt gebündelt in `InputRuntime` (nur `start(context)`/`stop()`,
+  keine UI-Abhängigkeit außer App-Context-Toast) — dieselbe Klasse kann ein
+  Foreground-Service übernehmen. Weiter: `Keyboard.ensureDirect()` überspringt den
+  Direct-Modus, wenn er schon gilt; `UserService.inputRead` wartet mit `poll()`
+  (kein 4-ms-Schlaf mehr).
 - **Offen:** Latenz Tastendruck → LED (Ziel < 30 ms); Kürzel im Hintergrund
   (Service + `BOOT_COMPLETED`) – heute nur solange die App im Vordergrund ist;
   Latenz Druck→LED (10.4), Hintergrund/Snapshot (10.5/10.6), Firmware-Wunsch (10.7).

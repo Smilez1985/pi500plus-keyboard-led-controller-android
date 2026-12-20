@@ -1,0 +1,165 @@
+package org.pi500kbd.app;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.widget.Toast;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * The key-driven runtime: shortcut (light on/off) and press colours (10.3).
+ *
+ * Owned by MainActivity today; written so that a foreground service (10.5) can own
+ * the same object later without changes: only start(Context) / stop() are needed and
+ * no UI classes are referenced (Toast uses the application context).
+ */
+public final class InputRuntime {
+
+    /** Minimum time the press colour stays visible (so a quick tap is seen). */
+    private static final long PRESS_MIN_MS = 250;
+
+    private final InputListener listener = new InputListener();
+    private final Set<Integer> pressedKeys = new HashSet<>();
+    private final Map<Integer, int[]> pressBase = new ConcurrentHashMap<>();
+    private final Map<Integer, Long> pressDownAt = new ConcurrentHashMap<>();
+    private final ExecutorService pressExec = Executors.newSingleThreadExecutor();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    private Context appContext;
+    private boolean comboFired;
+    private int[] keycodes;
+    private boolean running;
+
+    public void start(Context context) {
+        appContext = context.getApplicationContext();
+        if (!ShizukuShell.isShizukuAvailable() || !ShizukuShell.hasPermission()) {
+            return;
+        }
+        running = true;
+        listener.start(this::onKey);
+    }
+
+    public void stop() {
+        running = false;
+        listener.stop();
+        pressedKeys.clear();
+        comboFired = false;
+    }
+
+    public boolean isRunning() {
+        return running;
+    }
+
+    private void onKey(int code, boolean down) {
+        handlePressColour(code, down);
+        if (down) {
+            pressedKeys.add(code);
+        } else {
+            pressedKeys.remove(code);
+        }
+        if (pressedKeys.isEmpty()) {
+            comboFired = false;
+            return;
+        }
+        if (comboFired || appContext == null) {
+            return;
+        }
+        int[] combo = Shortcuts.get(appContext);
+        if (combo.length == 0) {
+            return;
+        }
+        for (int c : combo) {
+            if (!pressedKeys.contains(c)) {
+                return;
+            }
+        }
+        comboFired = true;
+        pressExec.execute(() -> {
+            int eff = Keyboard.currentEffect();
+            final boolean targetOn = eff == 0;      // off -> on, everything else -> off
+            boolean ok = Keyboard.setLightingOn(targetOn);
+            final int msg = ok ? (targetOn ? R.string.light_is_on : R.string.light_is_off)
+                    : R.string.light_send_failed;
+            final Context ctx = appContext;
+            if (ctx != null) {
+                handler.post(() -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
+    /** 10.3 press colours: key down -> press colour for that LED, key up -> its colour again. */
+    private void handlePressColour(int code, boolean down) {
+        if (appContext == null) {
+            return;
+        }
+        final int kc = KeyLabels.linuxToKeycode(code);
+        if (kc < 0) {
+            return;
+        }
+        final Context ctx = appContext;
+        pressExec.execute(() -> {
+            try {
+                if (keycodes == null || keycodes.length == 0) {
+                    keycodes = Keyboard.getKeycodes();
+                }
+                if (keycodes == null || keycodes.length == 0) {
+                    Keyboard.detect();
+                    keycodes = Keyboard.getKeycodes();
+                }
+                if (keycodes == null) {
+                    return;
+                }
+                int led = -1;
+                for (int i = 0; i < keycodes.length; i++) {
+                    if (keycodes[i] == kc) {
+                        led = i;
+                        break;
+                    }
+                }
+                if (led < 0) {
+                    return;
+                }
+                int[] press = PressColours.get(ctx, led);
+                if (press == null) {
+                    return;
+                }
+                if (down) {
+                    // base colour: cached direct buffer (updated by every send/read), read once if unknown
+                    int[] cur = Keyboard.getCachedDirect();
+                    if (cur == null || led * 3 + 2 >= cur.length) {
+                        cur = Keyboard.readDirectLeds();
+                    }
+                    if (cur != null && led * 3 + 2 < cur.length) {
+                        pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
+                    }
+                    pressDownAt.put(led, SystemClock.elapsedRealtime());
+                    Keyboard.ensureDirect();
+                    Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
+                } else {
+                    Long t0 = pressDownAt.remove(led);
+                    long dt = t0 == null ? PRESS_MIN_MS : SystemClock.elapsedRealtime() - t0;
+                    long wait = Math.max(0, PRESS_MIN_MS - dt);
+                    final int[] base = pressBase.remove(led);
+                    if (base == null) {
+                        return;
+                    }
+                    final int ledF = led;
+                    if (wait == 0) {
+                        Keyboard.sendSingleLed(ledF, base[0], base[1], base[2]);
+                    } else {
+                        handler.postDelayed(() -> pressExec.execute(
+                                () -> Keyboard.sendSingleLed(ledF, base[0], base[1], base[2])), wait);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+}

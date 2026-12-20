@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
+import android.system.StructPollfd;
 
 import androidx.annotation.Keep;
 
@@ -172,6 +173,22 @@ public class UserService extends IUserService.Stub {
         byte[] buf = new byte[24];   // struct input_event on 64-bit: 16 timeval + u16 type + u16 code + s32 value
         long deadline = SystemClock.elapsedRealtime() + timeoutMs;
         while (true) {
+            // wait without busy polling: poll() returns the moment an event arrives
+            int left = (int) Math.max(1, deadline - SystemClock.elapsedRealtime());
+            try {
+                StructPollfd fds = new StructPollfd();
+                fds.fd = fd;
+                fds.events = (short) OsConstants.POLLIN;
+                int pr = Os.poll(new StructPollfd[]{fds}, left);
+                if (pr == 0) {
+                    return -1;
+                }
+                if (pr < 0) {
+                    return -2;
+                }
+            } catch (Throwable t) {
+                return -2;
+            }
             try {
                 int n = Os.read(fd, buf, 0, 24);
                 if (n == 24) {
@@ -191,11 +208,6 @@ public class UserService extends IUserService.Stub {
             }
             if (SystemClock.elapsedRealtime() >= deadline) {
                 return -1;
-            }
-            try {
-                Thread.sleep(4);
-            } catch (InterruptedException ignored) {
-                return -2;
             }
         }
     }
