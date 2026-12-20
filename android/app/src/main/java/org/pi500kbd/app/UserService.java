@@ -2,6 +2,7 @@ package org.pi500kbd.app;
 
 import android.content.Context;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.system.Os;
 import android.system.OsConstants;
 
@@ -80,7 +81,7 @@ public class UserService extends IUserService.Stub {
     public int hidOpen(String path) {
         closeHid();
         try {
-            hidFd = Os.open(path, OsConstants.O_RDWR, 0);
+            hidFd = Os.open(path, OsConstants.O_RDWR | OsConstants.O_NONBLOCK, 0);
             return 0;
         } catch (Throwable t) {
             hidFd = null;
@@ -94,18 +95,45 @@ public class UserService extends IUserService.Stub {
             return null;
         }
         try {
+            // Drop stale replies that may be queued (another process or an earlier unmatched read).
+            byte[] drain = new byte[64];
+            while (true) {
+                try {
+                    int d = Os.read(hidFd, drain, 0, drain.length);
+                    if (d <= 0) {
+                        break;
+                    }
+                } catch (ErrnoException e) {
+                    break;
+                }
+            }
             Os.write(hidFd, report, 0, report.length);
             byte[] buf = new byte[32];
-            int n = Os.read(hidFd, buf, 0, 32);
-            if (n <= 0) {
-                return null;
+            long deadline = SystemClock.elapsedRealtime() + 400;
+            while (SystemClock.elapsedRealtime() < deadline) {
+                try {
+                    int n = Os.read(hidFd, buf, 0, 32);
+                    if (n <= 0) {
+                        return null;
+                    }
+                    if (n == 32) {
+                        return buf;
+                    }
+                    byte[] out = new byte[n];
+                    System.arraycopy(buf, 0, out, 0, n);
+                    return out;
+                } catch (ErrnoException e) {
+                    if (e.errno != OsConstants.EAGAIN) {
+                        return null;
+                    }
+                }
+                try {
+                    Thread.sleep(5);
+                } catch (InterruptedException ignored) {
+                    return null;
+                }
             }
-            if (n == 32) {
-                return buf;
-            }
-            byte[] out = new byte[n];
-            System.arraycopy(buf, 0, out, 0, n);
-            return out;
+            return null;
         } catch (Throwable t) {
             return null;
         }
