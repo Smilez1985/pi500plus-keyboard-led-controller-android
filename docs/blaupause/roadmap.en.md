@@ -17,24 +17,13 @@
 
 ---
 
-## Status: 2026-12-21 — 0.17.0 released (background service, snapshot); open: 10.7 firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
+## Status: 2026-12-21 — 0.18.0 released (firmware 5.1–5.4); open: 5.4a UF2 download, 5.5 flash, 5.6 error path, 5.7 device test, 10.7 issue, 7 gallery, 8, 9
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
 
 ### Stage 5 — Firmware update
 
-- [ ] **5.1 Manifest** (`firmware/manifest.json`): 1.20 for ISO/ANSI/JIS with URL,
-      size, sha256 and a `requires` field; bundled in the APK as an asset.
-      Done: the file is valid and is read by the app.
-- [ ] **5.2 Load manifest + compare version**: from the repo (with network) or
-      asset; "up to date / update available / no connection" as pure logic.
-      Done: tests cover 1.11→1.20, 1.20→1.20, 1.19→1.26 with `requires:[1.21]`.
-- [ ] **5.3 Planner**: `requires` chain recursively → ordered step list.
-      Done: unit tests for straight and chained cases.
-- [ ] **5.4 Firmware screen + menu item "Check for firmware update"**: card with
-      model/version/target, button "Check", button "Update". Done: checking
-      shows a result without flashing.
 - [ ] **5.4a Obtain UF2**: use the bundled asset or download the UF2 from the
       manifest URL (HTTPS, progress, app cache), check size + sha256
       against the manifest; deviation = abort before the flash.

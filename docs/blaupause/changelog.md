@@ -32,7 +32,12 @@ Firmware-Update-Grundlagen (5.1–5.4): Manifest, Versionsvergleich, Planer, Pr�
 - **Firmware-Bildschirm**: Knopf „Firmware Update prüfen“ zeigt Ergebnis und Schritte
   (z. B. „Update verfügbar: 1.20 (installiert 1.11) — Schritte: 1.20“), ohne zu flashen;
   Menüpunkt „Firmware Update prüfen“ öffnet den Tab. „Aktualisieren“ ist sichtbar, aber
-  noch deaktiviert (Etappe 5.5).
+  noch deaktiviert (Etappe 5.5). Am Gerät: „Aktuell: 1.20 ist die neueste Version“.
+
+### Fixed
+
+- Unit-Tests brauchten `org.json` auf dem Test-Classpath (der `android.jar`-Stub wirft
+  „Method not mocked“); `testImplementation("org.json:json:20240303")` ergänzt.
 
 [0.18.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.18.0
 

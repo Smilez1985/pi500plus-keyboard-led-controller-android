@@ -17,24 +17,13 @@
 
 ---
 
-## Stand: 2026-12-21 — 0.17.0 veröffentlicht (Hintergrunddienst, Snapshot); offen: 10.7 Firmware-Wunsch, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
+## Stand: 2026-12-21 — 0.18.0 veröffentlicht (Firmware 5.1–5.4); offen: 5.4a UF2-Download, 5.5 Flash, 5.6 Fehlerpfad, 5.7 Gerätetest, 10.7 Issue, 7 Galerie, 8, 9
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
 
 ### Etappe 5 — Firmware-Update
 
-- [ ] **5.1 Manifest** (`firmware/manifest.json`): 1.20 für ISO/ANSI/JIS mit URL,
-      Größe, sha256 und `requires`-Feld; im APK als Asset gebündelt.
-      Fertig: Datei ist gültig und wird von der App gelesen.
-- [ ] **5.2 Manifest laden + Version vergleichen**: aus dem Repo (mit Netz) oder
-      Asset; „aktuell / Update verfügbar / keine Verbindung" als reine Logik.
-      Fertig: Tests decken 1.11→1.20, 1.20→1.20, 1.19→1.26 mit `requires:[1.21]`.
-- [ ] **5.3 Planer**: `requires`-Kette rekursiv → geordnete Schrittliste.
-      Fertig: Unit-Tests für gerade und verkettete Fälle.
-- [ ] **5.4 Bildschirm Firmware + Menüpunkt „Firmware Update prüfen"**: Karte mit
-      Modell/Version/Ziel, Knopf „Prüfen", Knopf „Aktualisieren". Fertig: Prüfen
-      zeigt Ergebnis, ohne zu flashen.
 - [ ] **5.4a UF2 beschaffen**: gebündeltes Asset nutzen oder die UF2 von der
       Manifest-URL herunterladen (HTTPS, Fortschritt, App-Cache), Größe + sha256
       gegen das Manifest prüfen; Abweichung = Abbruch vor dem Flash.
