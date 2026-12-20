@@ -639,11 +639,12 @@ public final class SoftwareEffect {
                     if (tick > 255) {
                         continue;
                     }
+                    // uint16_t arithmetic in QMK: tick - dist underflows when dist > tick -> 255 -> no light
                     int effect = (int) (tick - dist);
-                    if (effect > 255) {
+                    if (effect < 0 || effect > 255) {
                         effect = 255;
                     }
-                    int add = effect < 0 ? 255 : 255 - effect;
+                    int add = 255 - effect;
                     v = qadd8(v, add);
                 }
                 set(i, base[i * 3], base[i * 3 + 1], scale8(v, base[i * 3 + 2]));
