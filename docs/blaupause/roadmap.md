@@ -9,38 +9,130 @@
 > - Erledigtes verlässt die Datei; die Fassung, die es ausgeliefert hat, hält es im
 >   Changelog fest.
 > - Keine Termine als Versprechen — Abhängigkeiten werden als Abhängigkeit benannt.
-> - Eine Zeile = ein Vorhaben mit Ziel. Ausführliche Begründungen in `design.md`.
+> - **Jeder Schritt ist für sich machbar und ein Etappenziel**: klein, prüfbar,
+>   abgeschlossen. Eine Etappe ist fertig, wenn alle ihre Schritte fertig sind.
+> - Ein Schritt = eine Zeile: **was** getan wird und **woran** man merkt, dass er fertig ist.
 
 ---
 
-## Stand: 2026-12-20 — Gerüst und Dokumente, kein Code
+## Stand: 2026-12-20 — Blaupause und Recherche, kein Code
 
-### Offen
+### Etappe 0 — Gerüst (Baubarkeit)
 
-- **Firmware-Modul** — Version der Tastatur im Alltag lesen (`bcdDevice`), gegen das
-  Manifest vergleichen, Plan mit Zwischenschritt-Kette (`requires`) bilden.
-  Fertig: Anzeige „aktuell / verfügbar / nein danke" ohne zu flashen.
-- **Firmware-Update ausführen** — BOOTSEL → mounten → UF2 → Gegenlesen, mit Fehlerzustand
-  und Rollback-Hinweis. Fertig: 1.11 → 1.20 auf dem Gerät durch die App, Zustand vorher
-  und nachher belegt.
-- **Menüpunkt „Firmware Update prüfen"** — jederzeit aufrufbar, ändert nichts, zeigt
-  Version und Ziel. Fertig: Knopf in der App, kein versteckter Automatismus.
-- **Shizuku-Anbindung** — Berechtigung beantragen, Root-Befehle ausführen, Zustand
-  sichtbar machen (Shizuku läuft/läuft nicht, Rechte erteilt/verweigert), Rückfall auf
-  `su`. Fertig: App meldet den Rechtestand ehrlich und funktioniert mit Shizuku.
-- **LED-Steuerung V1** — Anzahl/Geometrie lesen, globale Helligkeit und Hue setzen,
-  Farbe/Direct-Modus, Effekt auswählen. Fertig: Änderung ist sofort an der Tastatur
-  sichtbar und überlebt bis zum nächsten Einschalten, soweit das Protokoll das hergibt.
-- **Firmware-Manifest** — `firmware/manifest.json` mit 1.20 (ISO/ANSI/JIS, sha256) und
-  `requires`-Feld, im APK gebündelt und aus dem Repo ladbar. Fertig: App findet ein
-  Update ohne eingebaute Versionsnummer.
-- **Build** — Gradle-Projekt, GitHub-Action `build-apk` wie im `ci-runner`. Fertig:
-  jeder Push auf `main` erzeugt ein APK-Artefakt.
+- [ ] **0.1 Gradle-Projekt** anlegen (Java, Material 3, compileSdk 35, minSdk 24,
+      Paket `org.pi500kbd.app`). Fertig: `assembleDebug` baut ein installierbares APK.
+- [ ] **0.2 GitHub-Action `build-apk`** (JDK 21, Gradle 8.9) wie im `ci-runner`.
+      Fertig: jeder Push auf `main` liefert ein APK-Artefakt.
+- [ ] **0.3 App-Gerüst**: `MainActivity` mit Navigation (Licht/Muster/Firmware/Info),
+      Material-3-Theme, Platzhalter-Seiten. Fertig: App startet auf dem Pi 500+,
+      vier Ziele sind antippbar.
 
-### Später (nicht für V1)
+### Etappe 1 — Rechte (Shizuku + Root)
 
-- Eigene LED-Effekte/Animationen (Software-Loop über Direct-Fastset, 9 LEDs/Paket).
-- Keymap-Bearbeitung (VIA/Vial) und Unlock.
-- USB-Host-API-Weg ohne Root (sobald gemessen ist, dass `claimInterface` mit
-  `usbhid` auf diesem Kernel sauber ist).
-- Prüfung des Upstream-Repos auf eine neuere Firmware als das Manifest kennt.
+- [ ] **1.1 Shizuku-Anbindung**: Abhängigkeit `dev.rikka.shizuku:api`/`:provider`,
+      Berechtigungsabfrage + Dialog. Fertig: App fragt Shizuku und zeigt „erteilt".
+- [ ] **1.2 `ShizukuShell`**: Root-Befehl ausführen und Ausgabe einsammeln; Rückfall
+      auf `su`, wenn Shizuku fehlt. Fertig: `id` liefert `uid=0` und die App zeigt es.
+- [ ] **1.3 Rechtestatus-Anzeige** auf dem Startbildschirm (Shizuku läuft/nein,
+      erteilt/verweigert, Root ja/nein), mit Knopf „Erneut anfordern".
+      Fertig: Zustand stimmt mit der Wirklichkeit; ohne Rechte keine Abstürze.
+
+### Etappe 2 — Erkennung (was hängt dran?)
+
+- [ ] **2.1 Tastatur erkennen**: VID/PID, Produktstring → Modell (500/500+), Layout
+      (ISO/ANSI/JIS), Firmware-Version aus `bcdDevice`. Fertig: Karte „Tastatur:
+      Pi 500+ Keyboard (ISO), Firmware 1.20" auf dem Firmware-Bildschirm.
+- [ ] **2.2 `hidraw` finden und öffnen**: das Interface mit Report-Descriptor
+      `0xFF60/0x61` (als Root), Puffer leeren, eine Testabfrage (`0x01` → VIA 9).
+      Fertig: Antwort `01 00 09 …` erscheint in der App.
+- [ ] **2.3 Vial/VialRGB-Info lesen**: Protokoll 6, VialRGB-Flag, max. Helligkeit,
+      LED-Anzahl (85). Fertig: Werte stehen in der Info-Seite.
+- [ ] **2.4 LED-Geometrie laden** (`0x44` für 0–84): x, y, Flags, Reihe/Spalte.
+      Fertig: Geometrie ist im Speicher, einmalig gecacht.
+
+### Etappe 3 — Vorschau (das Bild)
+
+- [ ] **3.1 `KeyboardView`**: eigenes `View`, zeichnet die 85 LEDs aus der Geometrie
+      als Tastenflächen. Fertig: Vorschau zeigt die Tastaturform korrekt.
+- [ ] **3.2 Farbmodell HSV → RGB**, Farben aus einem Zustand zeichnen.
+      Fertig: Zustand `alle LEDs rot` zeigt eine rote Tastatur.
+- [ ] **3.3 Antippen: LED unter dem Finger finden** (Hit-Test) und Auswahlrahmen.
+      Fertig: Tippen auf „A" markiert genau „A".
+
+### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
+
+- [ ] **4.1 Helligkeit**: lesen (`0xFC/0x09`), Slider, schreiben (`0xFC/0x0A`).
+      Fertig: Slider verändert die Tastatur sofort.
+- [ ] **4.2 Hue/Farbe**: lesen/schreiben (`0xFC/0x07/0x08`), Farbwähler.
+      Fertig: Farbe ändert sich sofort an der Tastatur.
+- [ ] **4.3 Effekt**: 45 Effekte (Liste), anwenden über Modus-Befehl (`0x08/0x41`).
+      Fertig: Effekt wechseln wirkt sichtbar.
+- [ ] **4.4 An/Aus** (Effekt OFF / Direct dunkel). Fertig: Knopf schaltet die
+      Beleuchtung aus und wieder an.
+- [ ] **4.5 Zustand merken**: letzter Zustand lokal gespeichert, beim Start
+      wiederhergestellt. Fertig: App-Neustart stellt den Zustand wieder her.
+
+### Etappe 5 — Firmware-Update
+
+- [ ] **5.1 Manifest** (`firmware/manifest.json`): 1.20 für ISO/ANSI/JIS mit URL,
+      Größe, sha256 und `requires`-Feld; im APK als Asset gebündelt.
+      Fertig: Datei ist gültig und wird von der App gelesen.
+- [ ] **5.2 Manifest laden + Version vergleichen**: aus dem Repo (mit Netz) oder
+      Asset; „aktuell / Update verfügbar / keine Verbindung" als reine Logik.
+      Fertig: Tests decken 1.11→1.20, 1.20→1.20, 1.19→1.26 mit `requires:[1.21]`.
+- [ ] **5.3 Planer**: `requires`-Kette rekursiv → geordnete Schrittliste.
+      Fertig: Unit-Tests für gerade und verkettete Fälle.
+- [ ] **5.4 Bildschirm Firmware + Menüpunkt „Firmware Update prüfen"**: Karte mit
+      Modell/Version/Ziel, Knopf „Prüfen", Knopf „Aktualisieren". Fertig: Prüfen
+      zeigt Ergebnis, ohne zu flashen.
+- [ ] **5.5 Flash-Schritt über `ShizukuShell`**: UF2 prüfen → `pinctrl` → warten
+      auf `2e8a:0003` und neues Blockgerät → `mount` → kopieren → `sync` →
+      `umount` → auf `2e8a:0011` mit Zielversion warten → `0xFF60` prüfen.
+      Fertig: Schritt liefert Erfolg/Misserfolg mit Messwerten.
+- [ ] **5.6 Fehlerpfad**: Schritt fehlgeschlagen → Diagnose anzeigen, Tastatur-Reset
+      versuchen, nichts als Erfolg melden; Hinweis auf Rollback-Datei.
+      Fertig: Fehlerfall simuliert (schlechte sha) endet sauber vor dem Flash.
+- [ ] **5.7 Gerätetest**: 1.11→1.20 durch die App (oder Rückweg 1.20→1.11→1.20).
+      Fertig: App meldet danach 1.20 und LEDs sind steuerbar.
+
+### Etappe 6 — Eigene Muster
+
+- [ ] **6.1 Direct-Fastset senden**: 85 LED-Farben in 9er-Paketen (`0x07/0x42`).
+      Fertig: ein selbst gerechnetes Muster erscheint auf der Tastatur.
+- [ ] **6.2 Auswahlmodus im `KeyboardView`**: Tippen wählt aus/ab, „Alle"/„Keine",
+      sichtbarer Auswahlmodus. Fertig: mehrere Tasten gleichzeitig auswählbar.
+- [ ] **6.3 Farbwähler** (Farbrad oder Hue/Sättigung/Helligkeit) mit Vorschau.
+      Fertig: gewählte Farbe wird auf ausgewählte Tasten angewendet.
+- [ ] **6.4 `PatternStore`**: Muster als JSON app-lokal speichern/laden/umbenennen/
+      löschen. Fertig: Speichern und App-Neustart behält das Muster.
+- [ ] **6.5 „In Tastatur speichern"/„laden"** (`0xFC/0x0D/0x0E`), soweit das
+      Protokoll es zulässt; Grenzen messen. Fertig: Muster überlebt Einschalten.
+
+### Etappe 7 — Galerie (alles Fertige mitnehmen)
+
+- [ ] **7.1 Effekt-Galerie**: alle 45 Firmware-Effekte als Kacheln mit gemaltem
+      Vorschau-Bild; Antippen wendet an. Fertig: 45 Kacheln, jede einmal
+      angetippt und Wirkung auf der Tastatur gesehen.
+- [ ] **7.2 Eingebaute Farbmuster-Sammlung**: Verläufe, Wellen, Regenbogen, Zonen
+      als Direct-LED-Muster, in der App erzeugt (keine fremden Bilder nötig).
+      Fertig: Sammlung erscheint, jedes Muster anwendbar und duplizierbar.
+- [ ] **7.3 Muster duplizieren/bearbeiten** aus der Galerie in den Editor.
+      Fertig: Kachel „Duplizieren" öffnet Editor mit den Farben.
+
+### Etappe 8 — Feinschliff und erste Fassung
+
+- [ ] **8.1 Optik**: Übergänge, Auswahlzustände, Launcher-Icon, dunkel/hell.
+      Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
+- [ ] **8.2 README + Screenshots** im Repo. Fertig: Außenstehender versteht App
+      und Installation in zwei Minuten.
+- [ ] **8.3 Release 0.1.0**: Version, Tag, Changelog-Abschnitt, APK im Release.
+      Fertig: Changelog hat `## [0.1.0] - Datum`, Roadmap ist geleert.
+
+### Später (nach V1, nicht Teil einer Etappe)
+
+- Keymap-Bearbeitung (VIA/Vial) und Unlock/Lock auf Nutzeraktion.
+- Presets (Fn+F4-Zyklus) lesen/schreiben/umsortieren.
+- Eigene Software-Animationen (Loop über Direct-Fastset).
+- USB-Host-API-Weg ohne Root (sobald `claimInterface` mit `usbhid` gemessen ist).
+- Upstream-Prüfung: gibt es bei `raspberrypi/keyboard-firmware` eine neuere
+  Firmware als das Manifest kennt?

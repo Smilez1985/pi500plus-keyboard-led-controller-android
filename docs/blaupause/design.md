@@ -1,7 +1,7 @@
-# Design — Pi 500+ Keyboard LED für Android
+# Design — Pi 500+ Keyboard LED Controller für Android
 
 > **Regeln dieser Datei**
-> - Dies ist das Baugerüst: **was** die App ist, **wie** es gebaut ist und **warum** so.
+> - Dies ist der Bauplan: **was** die App ist, **wie** sie gebaut ist und **warum** so.
 >   Was hier steht, gilt; was hier nicht steht, ist nicht entschieden.
 > - Jede Entscheidung trägt ihren Grund. Ein Grund ist entweder gemessen oder
 >   nachvollziehbar benannt — beides wird nicht verwechselt.
@@ -15,11 +15,18 @@
 
 ## 1. Zweck
 
-Eine Android-App für den **Raspberry Pi 500+** (LineageOS/Android auf Pi 5), die die
-RGB-Beleuchtung der eingebauten Tastatur steuert und die Tastatur-Firmware aktualisiert.
+Eine Android-App für den **Raspberry Pi 500+** (LineageOS/Android auf Pi 5), die
+die RGB-Beleuchtung der eingebauten Tastatur steuert, eigene Farbmuster erlaubt und
+die Tastatur-Firmware aktualisiert.
 
 Die App ist das Android-Gegenstück zu `raspberrypi/rpi-keyboard-config` (CLI/Python)
-und der GUI `wobbo/rpi500plus-led` (GTK4) unter Raspberry Pi OS.
+und der GUI `wobbo/rpi500plus-led` (GTK4) unter Raspberry Pi OS — aber mit eigener,
+für Touch gebauter Oberfläche.
+
+**Grundsatz:** Es ist ein **Steuerungsprogramm**, kein Treiber. Der Kernel stellt
+`usbhid`/`hidraw` bereits bereit; die App redet aus dem Userspace darüber mit der
+Tastatur. Das Protokoll ist vollständig dokumentiert in
+`../research/linux-treiber-research.md`.
 
 ## 2. Baugerüst
 
@@ -31,41 +38,106 @@ und der GUI `wobbo/rpi500plus-led` (GTK4) unter Raspberry Pi OS.
 | Tastatur | USB `2e8a:0011` „Pi 500+ Keyboard (ISO)", RP2040 |
 | Firmware-Pfad | `bcdDevice` = `0111` (1.11) vor dem Update, `0120` (1.20) danach |
 | Vial-Interface | USB-Interface 1.1, Usage Page `0xFF60`, Usage `0x61` → `hidraw3` (nach FW 1.20); 32-Byte-Reports ohne Report-ID |
-| LEDs | 85 Stück, HSV (h, s, v) je 0–255 |
+| LEDs | 85 Stück, HSV (h, s, v) je 0–255; Koordinaten x 0–224, y 0–64 |
 | Rechte | `/dev/hidraw3` ist `system:system 0660`; `/dev/gpiochip*` root-only |
 | Root | Magisk installiert, Shizuku-Dienst läuft als `root` (`u:r:magisk:s0`), SELinux permissive |
 
 Vor FW 1.20 hat die Tastatur **kein** `0xFF60`-Interface (nur Boot-Keyboard und
 System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 
-### 2.2 Technik
+### 2.2 Technik entschieden
 
 - **Sprache/Bau**: Java, Gradle, wie `ci-runner` (Android-Plugin 8.7.3, compileSdk 35,
-  minSdk 24; Build per GitHub Actions, JDK 21, Gradle 8.9). Keine UI-Abhängigkeit
-  außer dem Framework; Shizuku-API (`dev.rikka.shizuku:api`, `:provider`) als einzige
-  Fremdbibliothek.
+  minSdk 24). Build per GitHub Actions (JDK 21, Gradle 8.9), wie im Nachbar-Repo.
+- **UI-Stapel**: AndroidX + **Material 3** (Material Components for Android), Layouts
+  in XML, eine `MainActivity` mit Fragmenten/Seiten. **Kein Compose** — XML + Material 3
+  reicht, hält den Bau klein und ist auf diesem Gerät erprobt.
+- **Eigene Zeichenfläche**: `KeyboardView` (eigenes `View` mit `Canvas`) zeichnet die
+  Tastatur aus der echten LED-Geometrie (`0x08/0x44`). Damit stimmen Lage, Abstände und
+  ausgesparte Tasten (z. B. Leertaste, Pfeile) immer mit der Hardware überein.
 - **Rechte**: Die App beantragt **Shizuku**-Berechtigung (`Shizuku.requestPermission`)
   und führt Root-Befehle über `Shizuku.newProcess` aus (Dienst läuft als root).
-  Fällt Shizuku aus, ist direkter `su`-Weg (Magisk) der Rückfall.
+  Fällt Shizuku aus, ist direkter `su`-Weg (Magisk) der Rückfall. Der Rechtestand
+  (Shizuku läuft ja/nein, erteilt ja/nein, Root ja/nein) ist auf dem Startbildschirm
+  sichtbar und ehrlich.
 - **Kein USB-Host-API in V1**: Der Root-Weg über `hidraw` entspricht exakt dem
   Linux-Werkzeug (1:1 dieselben 32-Byte-Reports). USB-Host-API ohne Root ist später
-  möglich (siehe Roadmap), aber nicht Voraussetzung.
-- **Aufbau** (Paket `org.pi500kbd.app`):
-  - `MainActivity` — Status, Menüpunkt **„Firmware Update prüfen"**, LED-Bedienung
+  möglich (Roadmap), aber keine Voraussetzung.
+- **Paket/Struktur** (Paket `org.pi500kbd.app`):
+  - `MainActivity` — Navigation: **Licht**, **Muster**, **Firmware**, **Info**
   - `ShizukuShell` — Berechtigung + Befehlsausführung
-  - `FirmwareManifest` / `FirmwarePlan` — Versionen, Ziel, Zwischenschritt-Kette
-  - `FirmwareUpdater` — BOOTSEL → UF2 → Prüfung
-  - `Keyboard` — VIA/Vial/VialRGB/RPi-Protokoll auf `hidraw`
+  - `Keyboard` — Protokoll-Layer (VIA/Vial/VialRGB/RPi) auf `hidraw`
+  - `KeyboardView` — Zeichenfläche Tastatur (Vorschau, Antippen, Mehrfachauswahl)
+  - `Pattern` / `PatternStore` — Farbmuster (85 HSV-Werte), app-lokal als JSON
+  - `FirmwareManifest` / `FirmwarePlan` / `FirmwareUpdater` — Version, Plan, Flash
 
-## 3. Firmware-Update
+## 3. Oberfläche — übersichtlich, intuitiv, schön
 
-### 3.1 Wann
+**Keine CLI-Optik.** Keine Textausgaben, keine Befehlsnamen in der Oberfläche. Große
+Kacheln, klare Buttons, Vorschau statt Beschreibung. Dunkles Material-3-Theme mit
+Akzentfarbe aus dem aktuellen Lichtzustand; helle Variante folgt dem System.
+
+### 3.1 Navigation (vier Ziele)
+
+| Ziel | Was es zeigt | Was man dort tut |
+|---|---|---|
+| **Licht** | großer Schalter An/Aus, Helligkeits-Slider, Farbwähler (Hue), Effekt-Kacheln | Helligkeit/Farbe/Effekt ändern |
+| **Muster** | Galerie: Firmware-Effekte + eigene Muster als Kacheln mit Vorschau | Muster antippen = anwenden; „+ Neues Muster" = Editor |
+| **Firmware** | Karte: Modell, Layout, installierte Version, neueste Version, Zustand | Menüpunkt **„Firmware Update prüfen"**, Knopf **„Aktualisieren"** |
+| **Info** | Rechtestand (Shizuku/Root), Tastatur-ID, Protokollversion, Lizenz | Berechtigung neu anfordern, Diagnose kopieren |
+
+**Menüpunkt „Firmware Update prüfen"** steht zusätzlich im Überlaufmenü (⋮) der App —
+jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Ergebnis
+(„Aktuell: 1.20 = neueste" / „Update verfügbar: 1.20" / „Keine Verbindung").
+
+### 3.2 Tastatur-Vorschau (das „Bild")
+
+- `KeyboardView` zeichnet jedes LED als Tastenfläche mit der Farbe aus dem aktuellen
+  Zustand (HSV → RGB). Beschriftung (Buchstaben) nur angedeutet/abschaltbar; im
+  Vordergrund steht die Beleuchtung.
+- **Keine fremden Bilder nötig**: Die Geometrie kommt aus der Tastatur selbst
+  (`0x08/0x44` liefert x, y, Flags, Reihe/Spalte je LED) — damit ist die Vorschau
+  exakt und ohne Lizenzfragen. Vorschau-Kacheln der Effekte werden app-intern gemalt
+  (statisches Standbild der Animation, aus den Farbrezepten abgeleitet).
+- Optional später: eigenes Launcher-Icon und Screenshots aus der App selbst.
+
+### 3.3 Eigene Muster — Bedienung
+
+- **Editor**: die Tastatur-Vorschau ist die Zeichenfläche.
+  - **Tippen** auf eine Taste wählt sie aus (Rahmen) und öffnet die Farbauswahl
+    (Farbrad/Hue-Slider + Sättigung/Helligkeit, Vorschau).
+  - **Mehrfachauswahl**: nach dem ersten Tippen schaltet jedes weitere Tippen
+    Tasten dazu/weg (Auswahl-Modus sichtbar); „Alle" / „Keine" als Schnellknopf;
+    optional Rechteck-Auswahl per Ziehen über die Vorschau.
+  - **Farbe anwenden** färbt alle ausgewählten Tasten gleich; „Übernehmen" schickt
+    sie an die Tastatur (Direct-Fastset), die Vorschau zeigt es live.
+  - **Speichern** unter Namen (app-lokal, JSON) — Liste aller eigenen Muster.
+    Zusätzlich **„In Tastatur speichern"** (EEPROM des Keyboards, `0xFC/0x0D`), damit
+    ein Muster das Einschalten überlebt.
+- **Vorgefertigte Muster**: alle **45 Firmware-Effekte** (VialRGB-Effektliste) sind
+  in der Galerie und direkt anwendbar; dazu eine Sammlung fester Farbmuster
+  (Verläufe, Wellen, Regenbogen, Zonen), die die App selbst erzeugt und als
+  Direct-LED-Muster schickt. Alle sind bearbeitbar/duplizierbar („Duplizieren" →
+  eigenes Muster).
+
+### 3.4 Warum so
+
+- **Antippen statt Formulare**: Der Nutzer sieht die Tastatur vor sich; er tippt die
+  Taste an, die er meint. Das ist schneller als Matrixzeilen aus dem CLI.
+- **Vorschau ist Wahrheit**: Die Vorschau nutzt dieselben HSV-Werte, die an die
+  Tastatur gehen — kein Farbversatz zwischen Bild und Hardware.
+- **Ein Bildschirm pro Absicht**: Licht = „wie hell/welche Farbe", Muster = „welches
+  Muster", Firmware = „Update". Kein Menübaum, keine Einstellungen, die man suchen muss.
+
+## 4. Firmware-Update
+
+### 4.1 Wann
 
 Nur wenn nötig: aktuelle Version (aus `bcdDevice`, nach Update zusätzlich `0xFC/0x01`)
 ≠ Zielversion. „Prüfen" ist jederzeit über den eigenen Menüpunkt aufrufbar und ändert
 nichts. Kein automatisches Flashen im Hintergrund; das Update startet der Nutzer.
 
-### 3.2 Quelle und Ziel
+### 4.2 Quelle und Ziel
 
 - Quelle der Firmware: `raspberrypi/keyboard-firmware` (einzige offizielle Quelle;
   es gibt dort **keine** GitHub-Releases/Tags, Stand 20.12.2026: `versions.txt` = 1.20,
@@ -77,7 +149,7 @@ nichts. Kein automatisches Flashen im Hintergrund; das Update startet der Nutzer
 - Layout wird aus dem Produktstring gelesen (`(ISO)`, `(ANSI)`, `(JIS)`), das Modell
   aus der USB-PID (`0011` = 500+, `0010` = 500).
 
-### 3.3 Zwischenschritte
+### 4.3 Zwischenschritte
 
 Ein Release kann `requires: [x.y]` tragen: „dieses Release darf erst installiert
 werden, wenn mindestens x.y installiert war". Der Planer geht rekursiv:
@@ -94,7 +166,7 @@ Damit wird aus 1.19 → 1.26 mit `1.26.requires = [1.21]` automatisch
 `[1.21, 1.26]`. Für den Stand 20.12.2026 ist die Kette leer: **1.11 → 1.20 ist ein
 Schritt** (so macht es auch `rpi-keyboard-fw-update`; Historie: 1.1 → 1.11 → 1.20).
 
-### 3.4 Ablauf je Schritt (auf Android verifiziert, 20.12.2026)
+### 4.4 Ablauf je Schritt (auf Android verifiziert, 20.12.2026)
 
 1. UF2 prüfen: Struktur (UF2-Magic, Family `0xe48bff56`, vollständige Blockfolge) und
    sha256 gegen das Manifest.
@@ -109,7 +181,7 @@ Schritt** (so macht es auch `rpi-keyboard-fw-update`; Historie: 1.1 → 1.11 →
 6. Wiederholen bis alle Schritte durch sind; danach Interfaces prüfen (`0xFF60` muss da
    sein) und Firmware-Version über `0xFC/0x01` gegenlesen.
 
-### 3.5 Sicherheit
+### 4.5 Sicherheit
 
 - **Kein Reboot des Pi.** Das Update setzt nur den RP2040 der Tastatur zurück; der Host,
   Android und laufende Prozesse bleiben unberührt. Ein CI-Lauf im `ci-runner` wird nicht
@@ -119,7 +191,7 @@ Schritt** (so macht es auch `rpi-keyboard-fw-update`; Historie: 1.1 → 1.11 →
 - Schlägt ein Schritt fehl, bleibt die App bei der Diagnose stehen und behauptet keinen
   Erfolg: Zustand = vorherige/neue Version, was gemessen wurde, was nicht.
 
-## 4. LED-Steuerung (Protokoll)
+## 5. LED-Steuerung (Protokoll)
 
 Transport: `hidraw` des `0xFF60`-Interfaces; Report 32 Byte, optional mit `0x00` davor.
 Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
@@ -136,11 +208,16 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - LEDs: 85, Geometrie per `0x44` (x 0–224, y 0–64); Effekte: 45 (Firmware-Effekte
   oder eigene Software-Animationen).
 - Farben sind HSV (0–255), nicht RGB.
+- **Zustand der App**: eigenes Lichtmodell (Helligkeit, Farbe, Effekt, Muster) lokal
+  gespeichert; beim Start wird es auf die Tastatur geschrieben, soweit das Protokoll
+  es hergibt (EEPROM/Flash der Tastatur für Presets und Direct-LEDs).
 
-## 5. Offen
+## 6. Offen
 
-- Ob die App die Keymap-Funktionen (VIA/Vial) mitbringt oder nur LEDs — V1: LEDs.
+- Ob die Keymap-Funktionen (VIA/Vial) in die App kommen — V1: nur LEDs.
+- Ob „In Tastatur speichern" auch für eigene Muster sinnvoll ist (EEPROM-Platz, wie
+  viele Muster passen) — muss gemessen werden.
 - Manifest-Pflege bei neuen Upstream-Versionen (automatisch erzeugen oder von Hand).
-- USB-Host-API-Weg ohne Root (Eigenes Interface 1.1 claimen; ob `usbhid`-Detach auf
+- USB-Host-API-Weg ohne Root (eigenes Interface 1.1 claimen; ob `usbhid`-Detach auf
   diesem Kernel sauber funktioniert, ist nicht gemessen).
 - Verhalten, wenn mehrere Tastaturen/500+ am selben Host hängen.
