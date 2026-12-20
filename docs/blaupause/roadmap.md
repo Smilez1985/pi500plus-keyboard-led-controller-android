@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.3.0 veröffentlicht (Etappe 2.1–2.4 fertig); offen: 2.5 (Messung), dann Etappe 3
+## Stand: 2026-12-20 — 0.4.0 veröffentlicht (Etappe 3 fertig); offen: 2.5 (Messung), dann Etappe 4
 
 ### Etappe 2 — Erkennung (Rest)
 
@@ -23,15 +23,6 @@
       `hidraw`-FD offen (gebaut in 0.3.0); gemessen fehlt noch: 10 Pakete (85 LEDs,
       ein Frame) im Zug, unter 5 ms je Paket. Fertig: Messwert notiert, Ergebnis
       entweder bestätigt oder Kanal angepasst.
-
-### Etappe 3 — Vorschau (das Bild)
-
-- [ ] **3.1 `KeyboardView`**: eigenes `View`, zeichnet die 85 LEDs aus der Geometrie
-      als Tastenflächen. Fertig: Vorschau zeigt die Tastaturform korrekt.
-- [ ] **3.2 Farbmodell HSV → RGB**, Farben aus einem Zustand zeichnen.
-      Fertig: Zustand `alle LEDs rot` zeigt eine rote Tastatur.
-- [ ] **3.3 Antippen: LED unter dem Finger finden** (Hit-Test) und Auswahlrahmen.
-      Fertig: Tippen auf „A" markiert genau „A".
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 

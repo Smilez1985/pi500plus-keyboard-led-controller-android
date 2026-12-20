@@ -15,6 +15,26 @@
 
 ---
 
+## [0.4.0] - 2026-12-20
+
+Etappe 3: Vorschau (KeyboardView). Auf dem Pi 500+ installiert und geprüft.
+
+### Added
+
+- **`KeyboardView`** — zeichnet die 85 LEDs aus der Hardware-Geometrie mit den
+  physischen Tastenformen der Pi-500+-ISO-Belegung: Leertaste 6,25 u, Backspace 2 u,
+  Tab 1,5 u, Caps Lock 1,75 u, linke/rechte Shift 1,25/1,75 u, Ctrl/GUI/Alt links
+  1,25 u, ISO-Enter als eine durchgehende gerundete L-Form (Radius 0,18 u);
+  einheitlicher Abstand 0,14 u; 16 u × 6 Reihen.
+- **Tastenbeschriftung DE/EN** — `KeyLabels` erzeugt die Beschriftung aus dem
+  VIA-Keymap (`0x04`): Deutsch QWERTZ (Ü Ö Ä ß ´ + # <, Leer …), Englisch QWERTY;
+  Wahl über die Systemsprache, Textkontrast nach Helligkeit des Tastenhintergrunds.
+- **Licht-Seite** mit Vorschau und Auswahl: Tippen findet die Taste unter dem Finger
+  (Hit-Test), setzt einen weißen Auswahlrahmen und zeigt „Ausgewählt: N“.
+- **HSV → RGB** pro LED (Zustand 0–255 wie im Protokoll); Testzustand „alle LEDs rot“.
+
+[0.4.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.4.0
+
 ## [0.3.0] - 2026-12-20
 
 Etappe 2: Erkennung. Auf dem Pi 500+ installiert und geprüft.
