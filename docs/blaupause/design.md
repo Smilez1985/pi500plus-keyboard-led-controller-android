@@ -63,6 +63,11 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 - **Kein USB-Host-API in V1**: Der Root-Weg über `hidraw` entspricht exakt dem
   Linux-Werkzeug (1:1 dieselben 32-Byte-Reports). USB-Host-API ohne Root ist später
   möglich (Roadmap), aber keine Voraussetzung.
+- **Sprache (i18n)**: Die App ist **mehrsprachig, mindestens Englisch und Deutsch**.
+  Standard (`res/values/strings.xml`) ist Englisch, Deutsch liegt in
+  `res/values-de/strings.xml`; die App folgt der Systemsprache. Keine Texte fest im
+  Code — auch Fehlermeldungen, Diagnosen und gespeicherte Namen von Standard-Mustern
+  kommen aus Ressourcen. Datum/Zahlen über Android-Formatierer.
 - **Paket/Struktur** (Paket `org.pi500kbd.app`):
   - `MainActivity` — Navigation: **Licht**, **Muster**, **Firmware**, **Info**
   - `ShizukuShell` — Berechtigung + Befehlsausführung

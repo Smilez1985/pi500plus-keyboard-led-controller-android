@@ -26,6 +26,9 @@
 - [ ] **0.3 App-Gerüst**: `MainActivity` mit Navigation (Licht/Muster/Firmware/Info),
       Material-3-Theme, Platzhalter-Seiten. Fertig: App startet auf dem Pi 500+,
       vier Ziele sind antippbar.
+- [ ] **0.4 Mehrsprachigkeit**: alle Texte in `strings.xml` (Englisch Standard,
+      Deutsch in `values-de/`), keine festen Texte im Code. Fertig: Systemsprache
+      wechseln ändert die Oberfläche vollständig, Englisch und Deutsch vorhanden.
 
 ### Etappe 1 — Rechte (Shizuku + Root)
 
