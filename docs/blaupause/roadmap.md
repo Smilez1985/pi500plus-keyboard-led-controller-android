@@ -126,8 +126,14 @@
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
 - [ ] **8.2 README + Screenshots** im Repo. Fertig: Außenstehender versteht App
       und Installation in zwei Minuten.
-- [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt, APK im Release.
+- [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
+- [ ] **8.4 GitHub-Release automatisch per Actions** (Hinweis smilez, 20.12.):
+      bei Tag-Push (`v*`) ein richtiges GitHub Release unter „Releases“ mit der
+      signierten APK als Asset anlegen (Workflow-Job, z. B. `softprops/action-gh-release`),
+      damit Besucher die `.apk` direkt in der Seitenleiste anklicken können, ohne
+      in den Actions-Artefakten zu suchen. Fertig: Tag `v1.0.0` pushen erzeugt das
+      Release mit angehängter APK; nachgeprüft per `gh release view`.
 
 ### Etappe 9 — Weg zu KonstaKANG (Endziel)
 
