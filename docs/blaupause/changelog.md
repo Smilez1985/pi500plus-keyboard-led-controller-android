@@ -15,6 +15,27 @@
 
 ---
 
+## [0.2.0] - 2026-12-20
+
+Etappe 1: Shizuku + Root. Auf dem Pi 500+ installiert und geprüft.
+
+### Added
+
+- **Shizuku-Anbindung** — `dev.rikka.shizuku:api/provider:13.1.5`, `API_V23`-Permission
+  und `ShizukuProvider` im Manifest; Berechtigungsabfrage beim App-Start und per Knopf.
+- **Root über Shizuku UserService** — `IUserService` (AIDL) + `UserService`, von Shizuku
+  als root gestartet (`uid=0`, Kontext `u:r:magisk:s0`); `ShizukuShell` bindet ihn und
+  fällt ohne Shizuku auf `su` zurück.
+- **Info-Seite** — Symbol, Statuszeilen (Shizuku läuft, Berechtigung erteilt,
+  Root-Befehl `uid=0` über Shizuku/su), Knöpfe „Shizuku-Berechtigung anfordern“ und
+  „Root-Befehl testen (id)“; Texte auf Englisch und Deutsch.
+
+### Changed
+
+- `minSdk 24` (von der Shizuku-Bibliothek verlangt); Signatur V2+V3 (V1 nur bis 0.1.1).
+
+[0.2.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.2.0
+
 ## [0.1.1] - 2026-12-20
 
 ### Added

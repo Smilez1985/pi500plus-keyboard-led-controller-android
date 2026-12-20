@@ -15,17 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.1.0 veröffentlicht (Gerüst); als Nächstes Etappe 1
-
-### Etappe 1 — Rechte (Shizuku + Root)
-
-- [ ] **1.1 Shizuku-Anbindung**: Abhängigkeit `dev.rikka.shizuku:api`/`:provider`,
-      Berechtigungsabfrage + Dialog. Fertig: App fragt Shizuku und zeigt „erteilt".
-- [ ] **1.2 `ShizukuShell`**: Root-Befehl ausführen und Ausgabe einsammeln; Rückfall
-      auf `su`, wenn Shizuku fehlt. Fertig: `id` liefert `uid=0` und die App zeigt es.
-- [ ] **1.3 Rechtestatus-Anzeige** auf dem Startbildschirm (Shizuku läuft/nein,
-      erteilt/verweigert, Root ja/nein), mit Knopf „Erneut anfordern".
-      Fertig: Zustand stimmt mit der Wirklichkeit; ohne Rechte keine Abstürze.
+## Stand: 2026-12-20 — 0.2.0 veröffentlicht (Etappe 1 fertig); als Nächstes Etappe 2
 
 ### Etappe 2 — Erkennung (was hängt dran?)
 
