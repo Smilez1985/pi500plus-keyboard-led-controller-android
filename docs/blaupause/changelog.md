@@ -15,4 +15,26 @@
 
 ---
 
-Noch keine Fassung veröffentlicht.
+## [0.1.0] - 2026-12-20
+
+Erste Fassung: Gerüst der App, signiert ausgeliefert.
+
+### Added
+
+- **Android-Gerüst** — `android/` mit Gradle-Projekt (Java, Material 3,
+  compileSdk 35, minSdk 23, Paket `org.pi500kbd.app`); `MainActivity` mit vier
+  Zielen (Licht, Muster, Firmware, Info) und Platzhalter-Seiten.
+- **Mehrsprachigkeit** — alle Texte aus `strings.xml`, Englisch als Standard,
+  Deutsch in `values-de/`.
+- **Build-Workflow** — `build-apk` auf GitHub Actions (JDK 21, Gradle 8.9) baut
+  Debug- und Release-APK und lädt beide als Artefakt hoch.
+- **Signiertes Release** — eigener Release-Keystore (PKCS12, RSA 2048, Alias
+  `pi500key`), nur als GitHub-Secrets (`SIGNING_KEYSTORE_BASE64`,
+  `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD`); der
+  Workflow dekodiert `keystore.p12` vor dem Build und löscht ihn danach.
+  Geprüft: `apksigner verify` meldet V1 + V2 + V3 = true, Signer
+  `CN=Smilez1985`; APK per `pm install` auf dem Pi 500+ installiert und gestartet.
+- **Dokumentation** — Blaupause (`docs/blaupause`: Design, Roadmap, Changelog) und
+  Recherche zum Linux-Tool/Protokoll (`docs/research/linux-treiber-research.md`).
+
+[0.1.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.1.0

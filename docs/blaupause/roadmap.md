@@ -15,26 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — Blaupause und Recherche, kein Code
-
-### Etappe 0 — Gerüst (Baubarkeit)
-
-- [ ] **0.1 Gradle-Projekt** anlegen (Java, Material 3, compileSdk 35, minSdk 23,
-      Paket `org.pi500kbd.app`). Fertig: `assembleDebug` baut ein installierbares APK.
-- [ ] **0.2 GitHub-Action `build-apk`** (JDK 21, Gradle 8.9) wie im `ci-runner`.
-      Fertig: jeder Push auf `main` liefert ein APK-Artefakt.
-- [ ] **0.3 App-Gerüst**: `MainActivity` mit Navigation (Licht/Muster/Firmware/Info),
-      Material-3-Theme, Platzhalter-Seiten. Fertig: App startet auf dem Pi 500+,
-      vier Ziele sind antippbar.
-- [ ] **0.4 Mehrsprachigkeit**: alle Texte in `strings.xml` (Englisch Standard,
-      Deutsch in `values-de/`), keine festen Texte im Code. Fertig: Systemsprache
-      wechseln ändert die Oberfläche vollständig, Englisch und Deutsch vorhanden.
-
-- [ ] **0.5 Signierte Releases**: eigener Release-Keystore (außerhalb des Repos),
-      vier GitHub-Secrets, Workflow dekodiert `keystore.p12`, baut `assembleRelease`
-      mit V1+V2+V3-Signatur und löscht den Schlüssel wieder. Fertig: ein Push auf
-      `main` liefert ein signiertes Release-APK, `apksigner verify` bestätigt die
-      Signatur, und die App installiert per Tap auf dem Pi 500+.
+## Stand: 2026-12-20 — 0.1.0 veröffentlicht (Gerüst); als Nächstes Etappe 1
 
 ### Etappe 1 — Rechte (Shizuku + Root)
 
@@ -145,8 +126,8 @@
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
 - [ ] **8.2 README + Screenshots** im Repo. Fertig: Außenstehender versteht App
       und Installation in zwei Minuten.
-- [ ] **8.3 Release 0.1.0**: Version, Tag, Changelog-Abschnitt, APK im Release.
-      Fertig: Changelog hat `## [0.1.0] - Datum`, Roadmap ist geleert.
+- [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt, APK im Release.
+      Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
 
 ### Etappe 9 — Weg zu KonstaKANG (Endziel)
 
