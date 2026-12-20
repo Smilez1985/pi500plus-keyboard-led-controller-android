@@ -238,6 +238,7 @@ public final class Keyboard {
                 return resp;
             }
         }
+        Log.w("Pi500Kbd", "keine Antwort auf cmd=" + cmd + " sub=" + sub);
         return null;
     }
 
@@ -259,7 +260,7 @@ public final class Keyboard {
                 return resp;
             }
         }
-        Log.w("Pi500Kbd", "keine Antwort auf cmd=" + cmd + " sub=" + sub);
+        Log.w("Pi500Kbd", "keine Antwort auf KEYCODE " + layer + "/" + row + "/" + col);
         return null;
     }
 
