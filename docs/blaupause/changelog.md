@@ -15,6 +15,32 @@
 
 ---
 
+## [0.7.0] - 2026-12-20
+
+Firmware-Effekte, Tastenkürzel und Farbhilfen. Auf dem Pi 500+ geprüft.
+
+### Added
+
+- **Muster-Tab: Firmware-Effekte** — Liste der 44 Effekte (VialRGB); Antippen ist
+  **Vorschau** auf der Tastatur (Preset 7), „Behalten“ speichert den Index, „Zurücksetzen“
+  stellt den vorherigen Zustand wieder her. Effektfarbe wählbar: **Standard (Firmware)**
+  oder eigene Farbe (Hue), ohne die eigenen Tasten-Farben zu überschreiben.
+- **Animierte Effekt-Vorschau** im Muster-Tab — `EffectPreview` rechnet die Effekt-Logik
+  (Gradient, Breathing, Band, Cycle, Spiral, Rain …) aus der LED-Geometrie nach, in
+  der Farbe, die der Effekt tatsächlich nutzt (Standard = globaler Hue, sonst eigene Farbe).
+- **Tastenkürzel Licht an/aus** — Standard **Strg+Alt+F6**, änderbar über
+  „Kürzel: …“ auf der Licht-Seite (Aufnahme-Dialog); wirkt per Eingabe-Listener
+  (`/dev/input/event5`/`event8`, ohne `EVIOCGRAB`).
+- **Pipette** — Farbe einer Taste aus der Vorschau aufnehmen und auf die Auswahl anwenden.
+- **Farbhistorie** — die letzten 10 selbst gemischten Farben („Zuletzt gemischt“),
+  Antippen wendet sie an.
+
+### Fixed
+
+- Absturz beim Öffnen des Muster-Tabs (`requireView()` in `onCreateView`).
+
+[0.7.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.7.0
+
 ## [0.6.0] - 2026-12-20
 
 Licht-Steuerung: an/aus, rückgängig, abbrechen, eigene Presets mit Datei-Export/-Import.

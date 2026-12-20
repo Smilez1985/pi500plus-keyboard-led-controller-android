@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.6.0 veröffentlicht; offen: Etappe 4 (Helligkeit, globaler Hue, Firmware-Effekte, Zustand merken), 2.5, 6.2b, Etappe 5 (Firmware), 7 (Galerie), 8, 9, 10 (Tastenkürzel & Druckfarben)
+## Stand: 2026-12-20 — 0.7.0 veröffentlicht (Effekte, Kürzel, Pipette, Farbhistorie); offen: 4.1 Helligkeit, 4.2 globaler Hue, 4.5 Zustand merken, 2.5, 6.2b, 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8, 9
 
 ### Etappe 2 — Erkennung (Rest)
 
@@ -31,10 +31,6 @@
 - [ ] **4.2 Globaler Hue**: lesen/schreiben (`0xFC/0x07/0x08`) mit Regler (der
       Per-Tasten-Farbwähler der Licht-Seite ist gebaut). Fertig: globaler Hue ändert
       die Tastatur sofort.
-- [ ] **4.3 Firmware-Effekte**: Liste der 45 Effekte (IDs/Name DE/EN aus `effects.py`);
-      anwenden über Preset 7: `0xFC/0x06` mit flags=0xFF, effect=ID, speed, fixed_hue=0,
-      hue/sat 255, dann `0xFC/0x04 [7,0]`; zurück zu Direct = `setDirectMode(false)`.
-      Fertig: Wellen-Effekt läuft sichtbar, Rückkehr zu Direct stellt die Farben wieder her.
 - [ ] **4.5 Zustand merken**: letzter Zustand lokal gespeichert, beim Start
       wiederhergestellt. Fertig: App-Neustart stellt den Zustand wieder her.
 
@@ -108,17 +104,8 @@
 - [ ] **9.3 Signatur-Mechanismus auf `ci-runner` übertragen** (eigener Keystore,
       eigene Secrets). Fertig: `ci-runner`-APK ebenfalls signiert.
 
-### Etappe 10 — Tastenkürzel & Druckfarben
+### Etappe 10 — Druckfarben
 
-- [ ] **10.1 Eingabe-Listener** (Root, `/dev/input/event*` der Tastatur — welches Gerät,
-      wird gemessen; **ohne EVIOCGRAB**, die Tastatur tippt normal weiter): liest
-      `EV_KEY`/`EV_SYN`, erkennt gedrückte/gelöste Tasten an den Linux-Keycodes.
-      Fertig: Log zeigt Key-Down/Key-Up der echten Tastatur.
-- [ ] **10.2 Tastenkürzel Licht an/aus**: Standard **Strg+Alt+F6**, in der App änderbar
-      (Aufnahme-Dialog: nächste Kombination wird übernommen). Wirkt auch im Hintergrund
-      (Foreground-Service + `BOOT_COMPLETED`), schaltet wie der „Licht aus/an“-Knopf
-      (Effekt OFF ↔ DIRECT). Fertig: Kombination am Gerät getestet, geändert und erneut
-      getestet.
 - [ ] **10.3 Druckfarben (Switch colour on press)**: pro Taste zwei Farben — Basisfarbe
       (aus dem aktuellen Zustand/Muster) und Druckfarbe; Key-Down → Direct-Fastset nur
       für diese LED auf Druckfarbe, Key-Up → zurück auf Basis; „Druckfarbe“-Schalter

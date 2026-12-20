@@ -204,7 +204,7 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 - **Geplant (Etappe 7)**: Galerie mit allen 45 Firmware-Effekten als Kacheln und eine
   eingebaute Farbmuster-Sammlung (Verläufe, Wellen, Regenbogen, Zonen), duplizierbar.
 
-### 3.3a Firmware-Effekte, Tastenkürzel, Druckfarben (geplant, 20.12.2026)
+### 3.3a Firmware-Effekte, Tastenkürzel, Druckfarben (Stand 0.7.0: Effekte + Kürzel gebaut, Druckfarben geplant)
 
 - **Firmware-Effekte**: Preset 7 bekommt per `0xFC/0x06` eine Effekt-ID aus der
   VialRGB-Liste (0 = OFF, 1 = Direct, 2 = Solid, 4/5 = Gradient Up/Down bzw.
@@ -221,9 +221,16 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   aktuellen Zustand/Muster; die Druckfarbe wird pro ausgewählter Taste gesetzt.
   Damit bleibt es bei Per-Tasten-Farben (Direct-Modus), Effekte der Firmware sind die
   Alternative ohne Software-Loop.
-- **Offen**: welches `/dev/input/event*` die Tastmatrix liefert (gemessen wird),
-  Latenz Tastendruck → LED (Ziel < 30 ms), Verhalten wenn Firmware-Effekt aktiv ist
-  (Druckfarben brauchen Direct-Modus).
+- **Gebaut in 0.7.0:** Eingabe-Listener auf `/dev/input/event5` und `event8` (beide
+  Keyboard-Geräte; `event5` liefert die Tasten, ohne `EVIOCGRAB`, dedupliziert);
+  Muster-Tab mit Effekt-Liste, Vorschau/Behalten/Zurücksetzen und Farbwahl
+  Standard/eigene Hue; `EffectPreview` (angenäherte Animation aus der Geometrie in
+  der Farbe, die der Effekt nutzt); Kürzel Strg+Alt+F6 (Default) samt Aufnahme-Dialog.
+  Am Gerät geprüft: Effekt-Vorschau + Zurücksetzen, Kürzel ausgelöst (Toast
+  „Beleuchtung ist aus“), Pipette („Farbe aufgenommen“), Farbhistorie-Eintrag.
+- **Offen:** Latenz Tastendruck → LED (Ziel < 30 ms); Kürzel im Hintergrund
+  (Service + `BOOT_COMPLETED`) – heute nur solange die App im Vordergrund ist;
+  Druckfarben (10.3).
 
 ### 3.4 App-Symbol und Logo
 
