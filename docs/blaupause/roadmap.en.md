@@ -87,15 +87,22 @@
 - [ ] **9.3 Transfer the signing mechanism to `ci-runner`** (own keystore,
       own secrets). Done: the `ci-runner` APK is signed as well.
 
-### Stage 10 — Press colours
+### Stage 10 — Press colours & continuous operation
 
-- [ ] **10.3 Press colours (switch colour on press)**: two colours per key — base colour
-      (from the current state/pattern) and press colour; key down → direct-fastset only
-      for that LED to the press colour, key up → back to base; a "press colour" switch
-      and colour selection for the selected keys in the UI. Done: the key lights up
-      in the second colour when pressed, afterwards in the first again.
-- [ ] **10.4 Measure latency** (key press → LED): goal < 30 ms; otherwise adjust the channel
-      (batch reader in the UserService instead of a binder call per event).
+- [ ] **10.3 Press colours (switch colour on press)** — *started*: `PressColours` (prefs),
+      `Keyboard.sendSingleLed`, `MainActivity.handlePressColour` (key down → press colour,
+      key up → base colour), toggle "Press colour" on the light page. Done: key lights in
+      the second colour while held, then back in the first.
+- [ ] **10.4 Measure latency** (key press → LED): target < 30 ms.
+- [ ] **10.5 Software mix in the background** (recon: `docs/research/persistenz-recon.en.md`):
+      foreground service with notification keeps the frame loop alive when the activity
+      is closed; `BOOT_COMPLETED` restarts it after reboot. Done: mix keeps running with
+      activity closed; running again after reboot.
+- [ ] **10.6 Snapshot option**: "write to the keyboard as a still image on exit"
+      (last frame via `0xFC/0x0D` + index 7) — colours remain after reboot for sure.
+      Done: toggle + test with reboot.
+- [ ] **10.7 Firmware wish `key_colors`**: issue text to `raspberrypi/vial-qmk`
+      (per-key base for effects). Done: issue referencing the recon.
 
 ### Later (after V1, not part of a stage)
 

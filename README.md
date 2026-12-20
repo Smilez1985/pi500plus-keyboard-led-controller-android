@@ -96,6 +96,7 @@ Every document exists in German and English (language line at the top of each fi
 | Linux tool & protocol research | [Deutsch](docs/research/linux-treiber-research.md) · [English](docs/research/linux-treiber-research.en.md) | Linux tool and protocol research |
 | Android vs Linux | [Deutsch](docs/research/android-vs-linux.md) · [English](docs/research/android-vs-linux.en.md) | What Android reuses from the Linux side and what had to be built |
 | QMK effects recon | [Deutsch](docs/research/qmk-effects-recon.md) · [English](docs/research/qmk-effects-recon.en.md) | How the 45 VialRGB effects behave (QMK sources) |
+| Persistence recon | [Deutsch](docs/research/persistenz-recon.md) · [English](docs/research/persistenz-recon.en.md) | What stays after app close / reboot (firmware NVM, slots, options) |
 
 ## Building
 

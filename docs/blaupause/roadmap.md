@@ -87,15 +87,22 @@
 - [ ] **9.3 Signatur-Mechanismus auf `ci-runner` übertragen** (eigener Keystore,
       eigene Secrets). Fertig: `ci-runner`-APK ebenfalls signiert.
 
-### Etappe 10 — Druckfarben
+### Etappe 10 — Druckfarben & Dauerbetrieb
 
-- [ ] **10.3 Druckfarben (Switch colour on press)**: pro Taste zwei Farben — Basisfarbe
-      (aus dem aktuellen Zustand/Muster) und Druckfarbe; Key-Down → Direct-Fastset nur
-      für diese LED auf Druckfarbe, Key-Up → zurück auf Basis; „Druckfarbe“-Schalter
-      und Farbwahl für die ausgewählten Tasten in der UI. Fertig: Taste leuchtet beim
-      Drücken in der zweiten Farbe, danach wieder in der ersten.
-- [ ] **10.4 Latenz messen** (Tastendruck → LED): Ziel < 30 ms; sonst Kanal anpassen
-      (Batch-Reader im UserService statt Binder-Aufruf je Event).
+- [ ] **10.3 Druckfarben (Switch colour on press)** — *begonnen*: `PressColours` (Prefs),
+      `Keyboard.sendSingleLed`, `MainActivity.handlePressColour` (Key-Down → Druckfarbe,
+      Key-Up → Basisfarbe), Schalter „Druckfarbe“ in der Licht-Seite. Fertig: Taste
+      leuchtet beim Drücken in der zweiten Farbe, danach wieder in der ersten.
+- [ ] **10.4 Latenz messen** (Tastendruck → LED): Ziel < 30 ms.
+- [ ] **10.5 Software-Mix im Hintergrund** (Recon: `docs/research/persistenz-recon.md`):
+      Foreground-Service mit Benachrichtigung hält die Frame-Schleife am Leben, wenn die
+      Activity geschlossen ist; `BOOT_COMPLETED` startet sie nach Neustart wieder.
+      Fertig: Mix läuft bei geschlossener Activity weiter; nach Reboot wieder an.
+- [ ] **10.6 Snapshot-Option**: „Beim Beenden als Standbild in die Tastatur schreiben“
+      (letzter Frame per `0xFC/0x0D` + Index 7) — Farbe bleibt garantiert nach Neustart.
+      Fertig: Schalter + Test mit Reboot.
+- [ ] **10.7 Firmware-Wunsch `key_colors`**: Issue-Text an `raspberrypi/vial-qmk`
+      (Per-Tasten-Basis für Effekte). Fertig: Issue mit Bezug auf Recon.
 
 ### Später (nach V1, nicht Teil einer Etappe)
 
