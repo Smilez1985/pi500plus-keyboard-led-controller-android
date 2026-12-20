@@ -17,6 +17,27 @@
 
 ---
 
+## [0.14.0] - 2026-12-20
+
+Press colours (10.3). Tested on the Pi 500+.
+
+### Added
+
+- **Press colours**: a second colour per key — while held the LED shows the press colour,
+  after release its base colour again (`PressColours` in the prefs, `Keyboard.sendSingleLed`
+  = Direct-Fastset with 1 LED, `MainActivity.handlePressColour` on the input listener;
+  Linux keycode → VIA keycode → LED via the keymap). Toggle "Press colour" on the light
+  page: any colour choice sets the press colour of the selected keys; long press clears
+  all press colours.
+
+### Fixed
+
+- `InputListener` retries `inputOpen` while the Shizuku service is still binding on app
+  start (before, the listener gave up for good).
+- `handlePressColour` loads the keymap (`Keyboard.detect()`) if not yet detected.
+
+[0.14.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.14.0
+
 ## [0.13.0] - 2026-12-20
 
 Remember state (4.5) and measured latency (2.5).

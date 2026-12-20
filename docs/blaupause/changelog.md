@@ -17,6 +17,28 @@
 
 ---
 
+## [0.14.0] - 2026-12-20
+
+Druckfarben (10.3). Auf dem Pi 500+ geprüft.
+
+### Added
+
+- **Druckfarben**: pro Taste eine zweite Farbe — beim Drücken leuchtet die LED in der
+  Druckfarbe, beim Loslassen wieder in ihrer Basisfarbe (`PressColours` in den Prefs,
+  `Keyboard.sendSingleLed` = Direct-Fastset mit 1 LED, `MainActivity.handlePressColour`
+  am Input-Listener; Linux-Keycode → VIA-Keycode → LED über das Keymap).
+  Schalter „Druckfarbe“ auf der Licht-Seite: jede Farbwahl setzt die Druckfarbe der
+  ausgewählten Tasten; Langdruck löscht alle Druckfarben.
+
+### Fixed
+
+- `InputListener` wiederholt `inputOpen`, wenn der Shizuku-Dienst beim App-Start noch
+  bindet (vorher gab der Listener endgültig auf).
+- `handlePressColour` lädt die Keymap nach (`Keyboard.detect()`), falls noch nicht
+  erkannt.
+
+[0.14.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.14.0
+
 ## [0.13.0] - 2026-12-20
 
 Zustand merken (4.5) und Latenz gemessen (2.5).

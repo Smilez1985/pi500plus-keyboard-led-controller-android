@@ -168,40 +168,23 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 if (led < 0) {
-                    android.util.Log.w("Pi500Kbd", "press: kc " + kc + " nicht in Keymap (" + keycodes.length + ")");
                     return;
                 }
                 int[] press = PressColours.get(this, led);
                 if (press == null) {
-                    android.util.Log.w("Pi500Kbd", "press: keine Druckfarbe fuer LED " + led);
                     return;
                 }
-                android.util.Log.i("Pi500Kbd", "press: LED " + led + (down ? " down" : " up"));
                 if (down) {
                     int[] cur = Keyboard.readDirectLeds();
                     if (cur != null && led * 3 + 2 < cur.length) {
                         pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
-                        android.util.Log.i("Pi500Kbd", "press: base LED " + led + " = "
-                                + cur[led * 3] + "/" + cur[led * 3 + 1] + "/" + cur[led * 3 + 2]);
                     }
-                    boolean m = Keyboard.setDirectMode(false);
-                    boolean s1 = Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
-                    android.util.Log.i("Pi500Kbd", "press: mode=" + m + " send=" + s1
-                            + " -> " + press[0] + "/" + press[1] + "/" + press[2]);
-                    try {
-                        Thread.sleep(300);
-                    } catch (InterruptedException ignored) {
-                    }
-                    int[] chk = Keyboard.readDirectLeds();
-                    if (chk != null && led * 3 + 2 < chk.length) {
-                        android.util.Log.i("Pi500Kbd", "press: nachlesen LED " + led + " = "
-                                + chk[led * 3] + "/" + chk[led * 3 + 1] + "/" + chk[led * 3 + 2]);
-                    }
+                    Keyboard.setDirectMode(false);
+                    Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
                 } else {
                     int[] base = pressBase.remove(led);
                     if (base != null) {
-                        boolean s2 = Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
-                        android.util.Log.i("Pi500Kbd", "press: restore LED " + led + " send=" + s2);
+                        Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
                     }
                 }
             } catch (Throwable ignored) {

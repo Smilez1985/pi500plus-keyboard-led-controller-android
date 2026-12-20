@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.13.0 veröffentlicht (Zustand gemerkt, Latenz gemessen); offen: 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
+## Stand: 2026-12-20 — 0.14.0 veröffentlicht (Druckfarben); offen: 10.4 Latenz Druck→LED, 10.5–10.7 Hintergrund/Snapshot/Firmware-Wunsch, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -89,10 +89,6 @@
 
 ### Etappe 10 — Druckfarben & Dauerbetrieb
 
-- [ ] **10.3 Druckfarben (Switch colour on press)** — *begonnen*: `PressColours` (Prefs),
-      `Keyboard.sendSingleLed`, `MainActivity.handlePressColour` (Key-Down → Druckfarbe,
-      Key-Up → Basisfarbe), Schalter „Druckfarbe“ in der Licht-Seite. Fertig: Taste
-      leuchtet beim Drücken in der zweiten Farbe, danach wieder in der ersten.
 - [ ] **10.4 Latenz messen** (Tastendruck → LED): Ziel < 30 ms.
 - [ ] **10.5 Software-Mix im Hintergrund** (Recon: `docs/research/persistenz-recon.md`):
       Foreground-Service mit Benachrichtigung hält die Frame-Schleife am Leben, wenn die

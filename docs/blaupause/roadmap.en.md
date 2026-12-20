@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-20 — 0.13.0 released (state remembered, latency measured); open: 10.3 press colours, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
+## Status: 2026-12-20 — 0.14.0 released (press colours); open: 10.4 latency key→LED, 10.5–10.7 background/snapshot/firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -89,10 +89,6 @@
 
 ### Stage 10 — Press colours & continuous operation
 
-- [ ] **10.3 Press colours (switch colour on press)** — *started*: `PressColours` (prefs),
-      `Keyboard.sendSingleLed`, `MainActivity.handlePressColour` (key down → press colour,
-      key up → base colour), toggle "Press colour" on the light page. Done: key lights in
-      the second colour while held, then back in the first.
 - [ ] **10.4 Measure latency** (key press → LED): target < 30 ms.
 - [ ] **10.5 Software mix in the background** (recon: `docs/research/persistenz-recon.en.md`):
       foreground service with notification keeps the frame loop alive when the activity
