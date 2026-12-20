@@ -48,8 +48,15 @@ public final class InputListener {
     }
 
     private void runPath(String path) {
-        if (ShizukuShell.inputOpen(path) < 0) {
-            Log.w("Pi500Kbd", "inputOpen " + path + " fehlgeschlagen");
+        // The Shizuku UserService may still be binding when the listener starts: retry.
+        while (running && ShizukuShell.inputOpen(path) < 0) {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+        if (!running) {
             return;
         }
         Log.i("Pi500Kbd", "input listener an " + path);
