@@ -15,6 +15,26 @@
 
 ---
 
+## [0.11.0] - 2026-12-20
+
+Muster-Tab: „Kein Effekt“ und sauberer Wechsel zwischen Vorschauen.
+
+### Added
+
+- **„Kein Effekt — nur die Farben“** als erster Eintrag der Effektliste: schaltet auf
+  Direct (nur Per-Tasten-Farben/Preset, kein Effekt) — in beiden Farbmodi.
+
+### Fixed
+
+- **Überlappende Vorschauen beim schnellen Wechseln**: Der Send-Thread jeder Vorschau
+  plante den nächsten Tick bedingungslos neu → beim Wechsel liefen zwei (oder mehr)
+  Tick-Ketten parallel (doppelte Frame-Rate, „Disco“). Jetzt schützt ein
+  Generationszähler (`softwareGen`) Ticks und Sends; `stopAnimation()` beendet die
+  Software-Schleife mit; beim Wechsel auf Firmware-Standard wird die Engine mit der
+  richtigen Basis neu erzeugt.
+
+[0.11.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.11.0
+
 ## [0.10.0] - 2026-12-20
 
 Effekt-Engine nach QMK-Vorlage (kein Flackern mehr). Auf dem Pi 500+ geprüft.

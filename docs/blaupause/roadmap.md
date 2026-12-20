@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.10.0 veröffentlicht (Effekt-Engine nach QMK); offen: 4.5 Zustand merken, 2.5 Latenz, 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
+## Stand: 2026-12-20 — 0.11.0 veröffentlicht (Effekt-Engine nach QMK, „Kein Effekt“); offen: 4.5 Zustand merken, 2.5 Latenz, 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
 
 ### Etappe 2 — Erkennung (Rest)
 
