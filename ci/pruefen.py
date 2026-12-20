@@ -91,6 +91,13 @@ vn = re.search(r"versionName\s*=\s*(\"[^\"]+\"|\w+)", gradle)
 ok("versionCode/versionName gesetzt", bool(vc and vn),
    f"{vn.group(1)} / {vc.group(1)}" if vc and vn else "")
 
+print("== AIDL")
+aidls = sorted((APP / "aidl").rglob("*.aidl")) if (APP / "aidl").is_dir() else []
+if aidls:
+    ok("buildFeatures.aidl aktiv", "aidl = true" in gradle, f"{len(aidls)} AIDL-Datei(en)")
+else:
+    ok("keine AIDL-Dateien", True)
+
 print()
 if fails:
     print(f"LOKALE PRUEFUNG: ROT -- {len(fails)} Befund(e): {', '.join(fails)}")
