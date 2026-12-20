@@ -46,4 +46,5 @@
     <string name="light_save">Apply &amp; save</string>
     <string name="light_saved">Saved on the keyboard</string>
     <string name="light_save_failed">Saving failed</string>
+    <string name="light_palette">Palette</string>
 </resources>

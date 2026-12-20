@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:orientation="horizontal"
+    android:padding="12dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
         android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="wrap_content"
@@ -20,135 +21,78 @@
         <org.pi500kbd.app.KeyboardView
             android:id="@+id/keyboard_view"
             android:layout_width="match_parent"
-            android:layout_height="210dp"
-            android:layout_marginTop="12dp" />
+            android:layout_height="300dp"
+            android:layout_marginTop="16dp" />
 
         <TextView
             android:id="@+id/light_caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:gravity="center_horizontal"
             android:text="@string/light_select_hint"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-        <HorizontalScrollView
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="400dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="16dp"
+        android:scrollbars="none">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:scrollbars="none">
+            android:orientation="vertical"
+            android:paddingEnd="4dp">
 
-            <LinearLayout
-                android:id="@+id/palette_row"
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
+                android:text="@string/light_palette"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_horizontal"
-            android:text="@string/light_custom"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            <LinearLayout
+                android:id="@+id/palette_column"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
 
             <TextView
-                android:layout_width="24dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="R"
-                android:textAppearance="?attr/textAppearanceBodyMedium" />
+                android:layout_marginTop="14dp"
+                android:text="@string/light_custom"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-            <SeekBar
-                android:id="@+id/seek_r"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="255" />
+            <org.pi500kbd.app.HueBarView
+                android:id="@+id/hue_bar"
+                android:layout_width="match_parent"
+                android:layout_height="26dp"
+                android:layout_marginTop="8dp" />
 
-            <TextView
-                android:id="@+id/val_r"
-                android:layout_width="40dp"
+            <org.pi500kbd.app.ColorPickerView
+                android:id="@+id/sv_view"
+                android:layout_width="match_parent"
+                android:layout_height="170dp"
+                android:layout_marginTop="8dp" />
+
+            <View
+                android:id="@+id/custom_swatch"
+                android:layout_width="72dp"
+                android:layout_height="30dp"
+                android:layout_marginTop="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/light_save_button"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="255"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
+                android:layout_marginTop="10dp"
+                android:text="@string/light_save" />
+
         </LinearLayout>
+    </ScrollView>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="24dp"
-                android:layout_height="wrap_content"
-                android:text="G"
-                android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-            <SeekBar
-                android:id="@+id/seek_g"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="255" />
-
-            <TextView
-                android:id="@+id/val_g"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="255"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="24dp"
-                android:layout_height="wrap_content"
-                android:text="B"
-                android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-            <SeekBar
-                android:id="@+id/seek_b"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="255" />
-
-            <TextView
-                android:id="@+id/val_b"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="255"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
-        </LinearLayout>
-
-        <View
-            android:id="@+id/custom_swatch"
-            android:layout_width="64dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="6dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/light_save_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/light_save" />
-
-    </LinearLayout>
-</ScrollView>
+</LinearLayout>

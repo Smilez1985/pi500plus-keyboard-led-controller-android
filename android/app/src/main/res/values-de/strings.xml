@@ -46,4 +46,5 @@
     <string name="light_save">Übernehmen</string>
     <string name="light_saved">Auf der Tastatur gespeichert</string>
     <string name="light_save_failed">Speichern fehlgeschlagen</string>
+    <string name="light_palette">Farbpalette</string>
 </resources>
