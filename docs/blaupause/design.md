@@ -48,7 +48,7 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 ### 2.2 Technik entschieden
 
 - **Sprache/Bau**: Java, Gradle, wie `ci-runner` (Android-Plugin 8.7.3, compileSdk 35,
-  minSdk 24). Build per GitHub Actions (JDK 21, Gradle 8.9), wie im Nachbar-Repo.
+  minSdk 23). Build per GitHub Actions (JDK 21, Gradle 8.9), wie im Nachbar-Repo.
 - **UI-Stapel**: AndroidX + **Material 3** (Material Components for Android), Layouts
   in XML, eine `MainActivity` mit Fragmenten/Seiten. **Kein Compose** — XML + Material 3
   reicht, hält den Bau klein und ist auf diesem Gerät erprobt.
@@ -104,7 +104,10 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
   ist mit einem selbst erzeugten Entwicklerzertifikat signiert (PKCS12, RSA 2048,
   10 000 Tage, Alias `pi500key`), mit **V1 + V2 + V3 Signature Scheme**. Damit lässt
   sie sich auf Android/LineageOS normal per Tap installieren (`pm install` ohne
-  Root-Hacks) und bleibt über Updates dieselbe App.
+  Root-Hacks) und bleibt über Updates dieselbe App. `minSdk = 23` ist Absicht:
+  Android Gradle Plugin 8.x setzt die V1-Signatur nur bei `minSdk < 24` wirklich um
+  (Google-Issue 134858541; gemessen 20.12.2026: mit `minSdk = 24` meldete
+  `apksigner verify` V1 = false, V2/V3 = true).
 - **Warum dieselbe Signatur wichtig ist:** Shizuku merkt sich eine erteilte
   Berechtigung pro Paket und Signatur; Android behält die App-Daten (u. a.
   gespeicherte Muster im `PatternStore`) nur bei gleicher Signatur. Deshalb wird der

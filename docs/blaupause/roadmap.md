@@ -19,7 +19,7 @@
 
 ### Etappe 0 — Gerüst (Baubarkeit)
 
-- [ ] **0.1 Gradle-Projekt** anlegen (Java, Material 3, compileSdk 35, minSdk 24,
+- [ ] **0.1 Gradle-Projekt** anlegen (Java, Material 3, compileSdk 35, minSdk 23,
       Paket `org.pi500kbd.app`). Fertig: `assembleDebug` baut ein installierbares APK.
 - [ ] **0.2 GitHub-Action `build-apk`** (JDK 21, Gradle 8.9) wie im `ci-runner`.
       Fertig: jeder Push auf `main` liefert ein APK-Artefakt.
