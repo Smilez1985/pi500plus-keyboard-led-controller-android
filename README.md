@@ -13,45 +13,76 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.7.0 — Shizuku/root access, keyboard detection, KeyboardView preview
-> with physical ISO key shapes and DE/EN captions, light page with palette,
-> paint-style picker, live preview on the real keyboard, apply & save, global on/off,
-> undo/cancel and own presets with JSON export/import; four tabs, English/German,
-> signed release APK, trademark-free app icon.
-> LED control and firmware update are next; the plan lives in
-> [`docs/blaupause/`](docs/blaupause) (design and roadmap are in German; the app itself
-> is multilingual: English and German at least).
+> **Status:** 0.7.0 — keyboard detection, KeyboardView preview with physical ISO key
+> shapes and DE/EN captions, light page with palette, paint-style picker, live preview
+> on the real keyboard, apply & save, global on/off, undo/cancel, own presets with
+> JSON export/import, colour history and pipette, firmware effects in the Patterns tab
+> with preview/keep/reset and default-or-own colour, global keyboard shortcut
+> (Ctrl+Alt+F6, changeable); four tabs (Firmware is still a placeholder), English and
+> German, signed release APK, trademark-free app icon.
+> Still missing: brightness/global hue, firmware update inside the app, the pattern
+> gallery; the plan lives in [`docs/blaupause/`](docs/blaupause) (design and roadmap are
+> in German; the app itself is multilingual: English and German at least).
 
-## What it will do
+## Screenshots
 
-- **Light** — on/off, brightness, colour, and any of the 45 built-in firmware effects.
-- **Patterns** — a visual keyboard preview where you tap keys (single or multi-select),
-  pick a colour, and apply it. Save your patterns locally or in the keyboard's flash.
-  All built-in effects plus a set of ready-made colour patterns are included and can
-  be duplicated and edited.
-- **Firmware** — a dedicated *Check for firmware update* menu item. The app knows the
-  installed version, compares it with the latest release from
-  `raspberrypi/keyboard-firmware`, handles required intermediate steps if a release
-  ever needs them, and flashes the keyboard over BOOTSEL — without rebooting the Pi.
-- **Info** — Shizuku/root status, keyboard identity, protocol versions.
+| Light | Patterns (effects) |
+|---|---|
+| ![Light tab](docs/screenshots/light.png) | ![Patterns tab](docs/screenshots/patterns.png) |
+
+| Info | Firmware (placeholder) |
+|---|---|
+| ![Info tab](docs/screenshots/info.png) | ![Firmware tab](docs/screenshots/firmware.png) |
+
+Screenshots from the Pi 500+ itself (0.7.0, German UI; the app has an English UI too).
+
+## What it does today (0.7.0)
+
+- **Light** — the keyboard is the canvas: tap keys (single or multi-select), pick a
+  colour from the 12-swatch palette or mix your own with the hue bar and the
+  saturation/value field (like in a paint program). The selected keys change at once on
+  the preview *and* on the real keyboard; **Apply & save** stores them in the keyboard's
+  EEPROM. Also on this tab: **Undo**, **Cancel** (back to the saved state), global
+  **Light on/off**, **Pipette** (take the colour of a key), **Recently mixed** (last 10
+  colours), own presets as JSON files with export/import, and the **shortcut** for
+  light on/off (default Ctrl+Alt+F6, changeable).
+- **Patterns** — the 44 built-in firmware effects (solid, gradients, breathing, bands,
+  cycles, spiral, rain, reactive, splash …). Tapping an effect previews it on the
+  keyboard and in an animated keyboard picture; **Keep** stores it, **Reset** restores
+  the state before the preview. Effects that support colour can use the firmware
+  default or your own hue — without touching your per-key colours.
+- **Firmware** — placeholder. Planned: *Check for firmware update* menu item, install
+  the latest release from `raspberrypi/keyboard-firmware` with required intermediate
+  steps, flash over BOOTSEL via `/vendor/bin/pinctrl` — without rebooting the Pi.
+- **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
+  versions, keyboard input test (shows key presses for 8 s).
+- **Planned** — brightness and global hue sliders, remembered state after app start,
+  press colours (second colour per key while a key is held), pattern gallery.
 
 ## How it talks to the keyboard
 
 The keyboard is a USB HID device (`2e8a:0011`). Firmware 1.20 and later expose a Vial
-raw-HID interface (usage page `0xFF60`), which the app drives through `hidraw` using
-the VIA / Vial / VialRGB / Raspberry Pi command set with 32-byte reports — the same
-protocol the Linux tool uses. The full protocol and the research behind it are in
-[`docs/research/linux-treiber-research.md`](docs/research/linux-treiber-research.md).
+raw-HID interface (usage page `0xFF60`), which the app drives through `hidraw` with a
+33-byte request (report id `0x00` + 32 bytes) and a 32-byte reply, using the VIA /
+Vial / VialRGB / Raspberry Pi command set — the same protocol the Linux tool uses. The
+`hidraw` node is looked up at runtime from the report descriptor (not hard-coded), and
+the root-side Shizuku UserService keeps the file descriptor open and discards stale
+replies before every command. The full protocol and the research behind it are in
+[`docs/research/linux-treiber-research.md`](docs/research/linux-treiber-research.md)
+and [`docs/research/android-vs-linux.md`](docs/research/android-vs-linux.md).
 
 Firmware 1.11 and older have no such interface, so the firmware update is a
 prerequisite for LED control — which is why the updater is built into the app.
 
 ## Requirements
 
-- Raspberry Pi 500+ running Android (tested on LineageOS with Android 17, kernel 6.18)
+- Raspberry Pi 500+ running Android 7+ (minSdk 24; tested on LineageOS with Android 17,
+  kernel 6.18)
 - **Shizuku** running (as root via Magisk) or `su` — needed for `/dev/hidraw*`,
-  `/vendor/bin/pinctrl` and mounting the RP2040 bootloader drive
-- Keyboard firmware 1.20+ (the app updates it itself)
+  `/dev/input/event*` (shortcut listener) and later `/vendor/bin/pinctrl` for the
+  firmware update; grant the Shizuku permission when the app asks for it
+- Keyboard firmware 1.20+ (1.11 has no raw-HID interface; the updater inside the app is
+  still on the roadmap)
 
 ## Documentation
 
@@ -61,6 +92,7 @@ prerequisite for LED control — which is why the updater is built into the app.
 | [`docs/blaupause/roadmap.md`](docs/blaupause/roadmap.md) | German | What is still missing, in single achievable steps |
 | [`docs/blaupause/changelog.md`](docs/blaupause/changelog.md) | German | Released versions only (no "Unreleased") |
 | [`docs/research/linux-treiber-research.md`](docs/research/linux-treiber-research.md) | German | Linux tool and protocol research |
+| [`docs/research/android-vs-linux.md`](docs/research/android-vs-linux.md) | German | What Android reuses from the Linux side and what had to be built |
 
 ## Building
 
@@ -70,7 +102,10 @@ icon assets, version, Gradle configuration and the repository secret/identity sc
 Every push to `main` runs the `build-apk` GitHub Actions workflow, which builds
 the debug APK and a release APK signed with the project's own release keystore
 (stored only as GitHub Secrets — never in the repository) and uploads both as
-artifacts. Local builds need a JDK 21 and an Android SDK on an x86_64 host.
+artifacts as `pi500plus-keyboard-led-controller-<version>-<buildtype>.apk`.
+Tagged releases (`v*`) carry the signed APK under *Releases*. Local builds need a
+JDK 21 and an Android SDK on an x86_64 host (aapt2 is not available for aarch64).
+The app icon is generated by `tools/logo/make_logo.py` and `make_icons.py`.
 
 ## Credits
 
