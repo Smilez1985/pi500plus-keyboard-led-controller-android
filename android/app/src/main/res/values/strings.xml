@@ -109,4 +109,14 @@
     <string name="service_channel">Lighting controller</string>
     <string name="service_title">Pi 500+ LED controller active</string>
     <string name="service_text">Shortcut, press colours and pattern continue in the background</string>
+    <string name="firmware_check_button">Check for update</string>
+    <string name="firmware_checking">Checking…</string>
+    <string name="firmware_update_button">Update</string>
+    <string name="firmware_update_available">Update available: %1$s (installed %2$s)</string>
+    <string name="firmware_up_to_date">Up to date: %1$s is the latest version</string>
+    <string name="firmware_no_connection">No connection to the update source</string>
+    <string name="firmware_unknown_version">Installed firmware version unknown</string>
+    <string name="firmware_plan_steps">Steps: %1$s</string>
+    <string name="firmware_plan_missing">Manifest incomplete for layout %1$s</string>
+    <string name="firmware_update_not_yet">Flashing is not built yet (stage 5.5)</string>
 </resources>

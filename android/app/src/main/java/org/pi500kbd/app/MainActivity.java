@@ -100,7 +100,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.action_check_firmware) {
-            Toast.makeText(this, R.string.firmware_check_not_yet, Toast.LENGTH_SHORT).show();
+            // 5.4: menu item opens the firmware tab, where "Check for update" shows the result
+            BottomNavigationView nav = findViewById(R.id.bottom_nav);
+            nav.setSelectedItemId(R.id.nav_firmware);
             return true;
         }
         return super.onOptionsItemSelected(item);

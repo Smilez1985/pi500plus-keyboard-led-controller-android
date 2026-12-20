@@ -109,4 +109,14 @@
     <string name="service_channel">Beleuchtungssteuerung</string>
     <string name="service_title">Pi 500+ LED-Controller aktiv</string>
     <string name="service_text">Kürzel, Druckfarben und Muster laufen im Hintergrund weiter</string>
+    <string name="firmware_check_button">Firmware Update prüfen</string>
+    <string name="firmware_checking">Prüfe…</string>
+    <string name="firmware_update_button">Aktualisieren</string>
+    <string name="firmware_update_available">Update verfügbar: %1$s (installiert %2$s)</string>
+    <string name="firmware_up_to_date">Aktuell: %1$s ist die neueste Version</string>
+    <string name="firmware_no_connection">Keine Verbindung zur Update-Quelle</string>
+    <string name="firmware_unknown_version">Installierte Firmware-Version unbekannt</string>
+    <string name="firmware_plan_steps">Schritte: %1$s</string>
+    <string name="firmware_plan_missing">Manifest unvollständig für Layout %1$s</string>
+    <string name="firmware_update_not_yet">Flashen ist noch nicht gebaut (Etappe 5.5)</string>
 </resources>

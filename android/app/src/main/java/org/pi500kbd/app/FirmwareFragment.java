@@ -1,6 +1,10 @@
 package org.pi500kbd.app;
 
 import android.os.Bundle;
+import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +24,10 @@ public class FirmwareFragment extends Fragment {
     private TextView errorView;
     private MaterialButton detectButton;
     private boolean detecting;
+    private TextView updateResult;
+    private TextView updatePlan;
+    private MaterialButton checkButton;
+    private MaterialButton updateButton;
 
     @Nullable
     @Override
@@ -32,6 +40,13 @@ public class FirmwareFragment extends Fragment {
         errorView = view.findViewById(R.id.firmware_error);
         detectButton = view.findViewById(R.id.firmware_detect_button);
         detectButton.setOnClickListener(v -> detect());
+        updateResult = view.findViewById(R.id.firmware_update_result);
+        updatePlan = view.findViewById(R.id.firmware_update_plan);
+        checkButton = view.findViewById(R.id.firmware_check_button);
+        updateButton = view.findViewById(R.id.firmware_update_button);
+        checkButton.setOnClickListener(v -> checkUpdate());
+        updateButton.setOnClickListener(v -> Toast.makeText(requireContext(),
+                R.string.firmware_update_not_yet, Toast.LENGTH_SHORT).show());
         return view;
     }
 
@@ -68,6 +83,84 @@ public class FirmwareFragment extends Fragment {
                 show(info);
             });
         }).start();
+    }
+
+    /** 5.2/5.3/5.4: loads the bundled manifest, compares versions, shows the plan. Never flashes. */
+    private void checkUpdate() {
+        if (getContext() == null) {
+            return;
+        }
+        checkButton.setEnabled(false);
+        checkButton.setText(R.string.firmware_checking);
+        updateResult.setText("");
+        updatePlan.setText("");
+        updateButton.setEnabled(false);
+        new Thread(() -> {
+            String resultText;
+            String planText = "";
+            boolean canUpdate = false;
+            try {
+                Keyboard.Info info = Keyboard.getInfo();
+                if (info == null || !info.ok) {
+                    info = Keyboard.detect();
+                }
+                String installed = info == null ? "" : info.firmware;
+                String product = info == null ? "" : info.product.toUpperCase();
+                String layout = product.contains("ANSI") ? "ANSI"
+                        : product.contains("JIS") ? "JIS" : "ISO";
+                String json = readAsset("firmware/manifest.json");
+                FirmwareManifest m = FirmwareManifest.parse(json);
+                FirmwareManifest.State st = m.evaluate(installed, true);
+                if (st == FirmwareManifest.State.UP_TO_DATE) {
+                    resultText = getString(R.string.firmware_up_to_date, installed);
+                } else if (st == FirmwareManifest.State.UPDATE_AVAILABLE) {
+                    resultText = getString(R.string.firmware_update_available, m.latest, installed);
+                    java.util.List<FirmwareManifest.Step> steps = m.plan(installed, layout);
+                    if (steps == null) {
+                        planText = getString(R.string.firmware_plan_missing, layout);
+                    } else {
+                        StringBuilder sb = new StringBuilder();
+                        for (FirmwareManifest.Step step : steps) {
+                            if (sb.length() > 0) {
+                                sb.append(" → ");
+                            }
+                            sb.append(step.version);
+                        }
+                        planText = getString(R.string.firmware_plan_steps, sb.toString());
+                        canUpdate = !steps.isEmpty();
+                    }
+                } else {
+                    resultText = getString(R.string.firmware_unknown_version);
+                }
+            } catch (Exception e) {
+                resultText = getString(R.string.firmware_no_connection);
+            }
+            final String rt = resultText;
+            final String pt = planText;
+            final boolean cu = canUpdate;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                checkButton.setEnabled(true);
+                checkButton.setText(R.string.firmware_check_button);
+                updateResult.setText(rt);
+                updatePlan.setText(pt);
+                updateButton.setEnabled(cu);
+            });
+        }).start();
+    }
+
+    private String readAsset(String name) throws Exception {
+        InputStream in = requireContext().getAssets().open(name);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+        }
+        in.close();
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 
     private void show(Keyboard.Info info) {

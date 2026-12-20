@@ -17,6 +17,25 @@
 
 ---
 
+## [0.18.0] - 2026-12-21
+
+Firmware-Update-Grundlagen (5.1–5.4): Manifest, Versionsvergleich, Planer, Prüfen-UI.
+
+### Added
+
+- **`assets/firmware/manifest.json`**: Release 1.20 für ISO/ANSI/JIS mit URL, Größe,
+  sha256 und `requires`-Feld (Werte aus `raspberrypi/keyboard-firmware`).
+- **`FirmwareManifest`**: Parser, Versionsvergleich (`1.20` > `1.11`), Zustand
+  (aktuell/Update/keine Verbindung) und `requires`-Ketten-Planer (rekursiv, Zyklus- und
+  Fehlererkennung); **Unit-Tests** (`FirmwareManifestTest`, laufen im CI mit
+  `testDebugUnitTest`).
+- **Firmware-Bildschirm**: Knopf „Firmware Update prüfen“ zeigt Ergebnis und Schritte
+  (z. B. „Update verfügbar: 1.20 (installiert 1.11) — Schritte: 1.20“), ohne zu flashen;
+  Menüpunkt „Firmware Update prüfen“ öffnet den Tab. „Aktualisieren“ ist sichtbar, aber
+  noch deaktiviert (Etappe 5.5).
+
+[0.18.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.18.0
+
 ## [0.17.0] - 2026-12-21
 
 Snapshot (10.6) und Licht-aus gegen den Hintergrund-Mix.
