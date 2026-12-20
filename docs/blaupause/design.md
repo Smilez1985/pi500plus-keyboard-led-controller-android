@@ -173,6 +173,13 @@ Schritt** (so macht es auch `rpi-keyboard-fw-update`; Historie: 1.1 → 1.11 →
 
 ### 4.4 Ablauf je Schritt (auf Android verifiziert, 20.12.2026)
 
+0. **UF2 beschaffen**: Liegt das Ziel-Release als Asset im APK (gebündelt, z. B. 1.20),
+   wird die Datei genommen; gehört das gefundene Update zu einem neueren Release oder
+   fehlt das Asset, wird die UF2 von der Manifest-URL **heruntergeladen** (HTTPS, in
+   den App-Dateien zwischengespeichert, Fortschritt sichtbar) und gegen **Größe und
+   sha256 aus dem Manifest** geprüft. Stimmt davon etwas nicht: Abbruch, nichts
+   geflasht, kein „Erfolg". Ein gefundenes Update ist also immer auch herunterladbar
+   und einspielbar — ohne Netz über das gebündelte Asset, mit Netz auch Neueres.
 1. UF2 prüfen: Struktur (UF2-Magic, Family `0xe48bff56`, vollständige Blockfolge) und
    sha256 gegen das Manifest.
 2. `pinctrl set 121 op pn dl; set 118 op pn dh; set 121 dh; set 118 dl`
