@@ -99,7 +99,7 @@ public final class InputRuntime {
         if (appContext == null) {
             return;
         }
-        final long t0 = SystemClock.elapsedRealtime();
+        final long pressStart = SystemClock.elapsedRealtime();
         final int kc = KeyLabels.linuxToKeycode(code);
         if (kc < 0) {
             return;
@@ -143,7 +143,7 @@ public final class InputRuntime {
                     pressDownAt.put(led, SystemClock.elapsedRealtime());
                     Keyboard.ensureDirect();
                     Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
-                    android.util.Log.i("Pi500Kbd", "press latency " + (SystemClock.elapsedRealtime() - t0) + " ms");
+                    android.util.Log.i("Pi500Kbd", "press latency " + (SystemClock.elapsedRealtime() - pressStart) + " ms");
                 } else {
                     Long t0 = pressDownAt.remove(led);
                     long dt = t0 == null ? PRESS_MIN_MS : SystemClock.elapsedRealtime() - t0;
