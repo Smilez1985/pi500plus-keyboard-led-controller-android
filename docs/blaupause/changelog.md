@@ -15,6 +15,30 @@
 
 ---
 
+## [0.9.0] - 2026-12-20
+
+Effekt über eigenes Preset (Software-Animation). Auf dem Pi 500+ geprüft.
+
+### Added
+
+- **Farbe im Muster-Tab: Standard (Firmware) oder eigenes Preset** — statt einzelner
+  Farbfelder wählt man eines der gespeicherten Presets (z. B. „Bunt“). Der Effekt
+  (z. B. Solid Splash, Pixel Rain, Gradient …) wird dann **über die Preset-Farben**
+  gelegt: `SoftwareEffect` übernimmt die Bewegung des Effekts (Farbton-Versatz,
+  Sättigungs-/Helligkeitswelle) auf die HSV-Werte des Presets; die App schickt die
+  Frames (60 ms) per Direct-Fastset. Das Preset bleibt unverändert.
+- **Behalten** merkt sich Effekt + Preset in den App-Prefs (`mix_effect`, `mix_preset`);
+  **Zurücksetzen** stoppt die Animation und stellt die vorherigen Farben her.
+
+### Fixed
+
+- Software-Vorschau startete nicht (Race: `previewActive` wurde asynchron gesetzt,
+  der erste Tick brach ab).
+- Zwei Compile-Fehler im Zwischenstand (doppelte `selectColor`-Methode, roher
+  Apostroph in `strings.xml`).
+
+[0.9.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.9.0
+
 ## [0.8.0] - 2026-12-20
 
 Helligkeit, globaler Farbton und Auswahl-Knöpfe. Auf dem Pi 500+ geprüft.

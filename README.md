@@ -13,7 +13,7 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.8.0 — keyboard detection, KeyboardView preview with physical ISO key
+> **Status:** 0.9.0 — keyboard detection, KeyboardView preview with physical ISO key
 > shapes and DE/EN captions, light page with palette, paint-style picker, live preview
 > on the real keyboard, apply & save, global on/off, undo/cancel, own presets with
 > JSON export/import, colour history and pipette, firmware effects in the Patterns tab
@@ -49,8 +49,8 @@ Screenshots from the Pi 500+ itself (0.7.0, German UI; the app has an English UI
 - **Patterns** — the 44 built-in firmware effects (solid, gradients, breathing, bands,
   cycles, spiral, rain, reactive, splash …). Tapping an effect previews it on the
   keyboard and in an animated keyboard picture; **Keep** stores it, **Reset** restores
-  the state before the preview. Effects that support colour can use the firmware
-  default or your own hue — without touching your per-key colours.
+  the state before the preview. Colour source: firmware default, or one of your saved
+  presets — the effect is then laid over the preset colours as a software animation
 - **Firmware** — placeholder. Planned: *Check for firmware update* menu item, install
   the latest release from `raspberrypi/keyboard-firmware` with required intermediate
   steps, flash over BOOTSEL via `/vendor/bin/pinctrl` — without rebooting the Pi.

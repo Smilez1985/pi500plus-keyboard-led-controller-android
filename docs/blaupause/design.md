@@ -237,6 +237,23 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   (Service + `BOOT_COMPLETED`) – heute nur solange die App im Vordergrund ist;
   Druckfarben (10.3).
 
+### 3.3b Effekt über eigenes Preset (Software-Animation, 0.9.0)
+
+- **Warum Software**: QMK-Effekte (z. B. `SOLID_SPLASH`, `PIXEL_RAIN`) lesen keine
+  Per-Tasten-Farben, sondern rechnen aus `rgb_matrix_config.hsv` (Quelle in
+  `vial-qmk/quantum/rgb_matrix/animations/*`). Ein Preset lässt sich also nur färben,
+  indem die App die Animation selbst rechnet und Direct-Frames schickt.
+- **`SoftwareEffect.render(effectId, leds, t, presetHsv)`**: Effektmuster über
+  `EffectPreview` (Basis 255, voller Bereich) → Farbton = Preset-Hue + Effekt-Versatz,
+  Sättigung = Preset-Sättigung × Effektwelle (Weiß bleibt Weiß), Helligkeit = Preset ×
+  Effektwelle. Frames alle 60 ms per `0x07/0x42` (10 Pakete), Vorschau zeigt dasselbe.
+- **Behalten** speichert nur das Paar (Effekt, Preset) in `pi500prefs`
+  (`mix_effect`, `mix_preset`) — die Firmware kann eine Software-Animation nicht halten;
+  **Zurücksetzen** stoppt sie und stellt den vorherigen Puffer her.
+- Am Gerät geprüft: Preset „Bunt“ + Gradient Left Right → Vorschau und Direct-Puffer
+  wandern (Chunk 0: 00 0d 1a 28 35 …), Zurücksetzen → Puffer wieder Preset-Farben
+  (00 ff ff …), Behalten → Prefs `mix_effect=5, mix_preset=Bunt`.
+
 ### 3.4 App-Symbol und Logo
 
 - **Symbol (Launcher):** ein **eigenes, markenfreies Motiv** — eine stilisierte,
