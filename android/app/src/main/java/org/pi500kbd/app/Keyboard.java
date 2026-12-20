@@ -485,6 +485,18 @@ public final class Keyboard {
         return (p[4] & 0xFF) | ((p[5] & 0xFF) << 8);
     }
 
+    /** Sends one LED colour (Direct-Fastset, 1 LED). */
+    public static synchronized boolean sendSingleLed(int idx, int h, int s, int v) {
+        byte[] data = new byte[6];
+        data[0] = (byte) (idx & 0xFF);
+        data[1] = (byte) ((idx >> 8) & 0xFF);
+        data[2] = 1;
+        data[3] = (byte) (h & 0xFF);
+        data[4] = (byte) (s & 0xFF);
+        data[5] = (byte) (v & 0xFF);
+        return checked(0x07, 0x42, data) != null;
+    }
+
     public static synchronized boolean setCurrentPresetIndex(int index, boolean saveIndex) {
         return checked(0xFC, 0x04, new byte[]{(byte) index, (byte) (saveIndex ? 1 : 0)}) != null;
     }

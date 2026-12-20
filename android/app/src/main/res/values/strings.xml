@@ -102,4 +102,8 @@
     <string name="patterns_preview_preset">Preview: %1$s over preset %2$s — keep or reset</string>
     <string name="patterns_kept_preset">Kept: %1$s over preset %2$s (runs while the app is open)</string>
     <string name="patterns_effect_none">No effect — only the colours</string>
+    <string name="light_press_off">Press colour: off</string>
+    <string name="light_press_on">Press colour: ON — pick a colour for the selected keys</string>
+    <string name="light_press_set">Press colour set for %1$d key(s)</string>
+    <string name="light_press_cleared">Press colours cleared</string>
 </resources>

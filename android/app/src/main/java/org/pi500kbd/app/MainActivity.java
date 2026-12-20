@@ -22,6 +22,8 @@ public class MainActivity extends AppCompatActivity {
     private final InputListener shortcutListener = new InputListener();
     private final Set<Integer> pressedKeys = new HashSet<>();
     private boolean comboFired;
+    private final java.util.Map<Integer, int[]> pressBase = new java.util.concurrent.ConcurrentHashMap<>();
+    private int[] keycodes;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +108,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void onShortcutKey(int code, boolean down) {
+        handlePressColour(code, down);
         if (down) {
             pressedKeys.add(code);
         } else {
@@ -136,6 +139,52 @@ public class MainActivity extends AppCompatActivity {
                     ok ? (targetOn ? R.string.light_is_on : R.string.light_is_off)
                             : R.string.light_send_failed,
                     Toast.LENGTH_SHORT).show());
+        }).start();
+    }
+
+    /** 10.3 press colours: key down -> press colour for that LED, key up -> its colour again. */
+    private void handlePressColour(int code, boolean down) {
+        final int kc = KeyLabels.linuxToKeycode(code);
+        if (kc < 0) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                if (keycodes == null) {
+                    keycodes = Keyboard.getKeycodes();
+                }
+                if (keycodes == null) {
+                    return;
+                }
+                int led = -1;
+                for (int i = 0; i < keycodes.length; i++) {
+                    if (keycodes[i] == kc) {
+                        led = i;
+                        break;
+                    }
+                }
+                if (led < 0) {
+                    return;
+                }
+                int[] press = PressColours.get(this, led);
+                if (press == null) {
+                    return;
+                }
+                if (down) {
+                    int[] cur = Keyboard.readDirectLeds();
+                    if (cur != null && led * 3 + 2 < cur.length) {
+                        pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
+                    }
+                    Keyboard.setDirectMode(false);
+                    Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
+                } else {
+                    int[] base = pressBase.remove(led);
+                    if (base != null) {
+                        Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
         }).start();
     }
 

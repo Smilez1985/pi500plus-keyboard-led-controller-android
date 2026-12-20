@@ -43,6 +43,8 @@ public class LightFragment extends Fragment {
     private LinearLayout historyRow;
     private MaterialButton pipetteButton;
     private boolean pipetting;
+    private boolean pressMode;
+    private MaterialButton pressButton;
     private SeekBar seekBrightness;
     private TextView valBrightness;
     private HueBarView globalHueBar;
@@ -111,6 +113,23 @@ public class LightFragment extends Fragment {
         view.findViewById(R.id.light_none_button).setOnClickListener(v -> keyboardView.clearSelection());
         pipetteButton = view.findViewById(R.id.light_pipette_button);
         pipetteButton.setOnClickListener(v -> togglePipette());
+        pressButton = view.findViewById(R.id.light_press_button);
+        pressButton.setOnClickListener(v -> {
+            pressMode = !pressMode;
+            pressButton.setText(pressMode ? R.string.light_press_on : R.string.light_press_off);
+            if (caption != null) {
+                caption.setText(pressMode ? R.string.light_press_on : R.string.light_select_hint);
+            }
+        });
+        pressButton.setOnLongClickListener(v -> {
+            if (getContext() != null) {
+                PressColours.clear(getContext());
+            }
+            if (caption != null) {
+                caption.setText(R.string.light_press_cleared);
+            }
+            return true;
+        });
         keyboardView.setOnLedPickListener(this::onKeyPicked);
         MaterialButton saveButton = view.findViewById(R.id.light_save_button);
         onOffButton = view.findViewById(R.id.light_onoff_button);
@@ -375,6 +394,17 @@ public class LightFragment extends Fragment {
     /** Preview: colour the selected keys on the preview AND on the real keyboard at once. */
     private void applyToSelection(int h, int s, int v, boolean finished) {
         int[] sel = keyboardView.getSelectedIndices();
+        if (pressMode) {
+            if (finished && sel.length > 0 && getContext() != null) {
+                for (int idx : sel) {
+                    PressColours.set(getContext(), idx, h, s, v);
+                }
+                if (caption != null) {
+                    caption.setText(getString(R.string.light_press_set, sel.length));
+                }
+            }
+            return;
+        }
         if (sel.length == 0) {
             if (finished) {
                 updateCaption(0);
