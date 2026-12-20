@@ -53,7 +53,8 @@
 - [ ] **2.5 Persistenter HID-Helfer** (Shizuku `UserService` oder dauerhafter
       Root-Prozess) hält den `hidraw`-FD offen; Reports gehen über einen lokalen
       Kanal hin und zurück, kein Prozess-Spawn pro Paket. Fertig: 10 Pakete
-      (85 LEDs) in einem Zug, messbar unter 5 ms je Paket.
+      (85 LEDs) in einem Zug, messbar unter 5 ms je Paket (Vorgabe aus Messung:
+      offener FD 2,1 ms/Roundtrip, Spawn ~8 ms).
 - [ ] **2.3 Vial/VialRGB-Info lesen**: Protokoll 6, VialRGB-Flag, max. Helligkeit,
       LED-Anzahl (85). Fertig: Werte stehen in der Info-Seite.
 - [ ] **2.4 LED-Geometrie laden** (`0x44` für 0–84): x, y, Flags, Reihe/Spalte.

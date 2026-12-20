@@ -46,7 +46,9 @@ RGB Keyboard"), `sensor-network.io`-Blogbeitrag, Adafruit-Blog (20.04.2026) übe
 ### 2.2 Nachrichtenformat (Quelle: Code, am Gerät bestätigt)
 
 - **Anfrage**: Report-ID `0x00` + Befehlsbytes, auf **32 Byte** aufgefüllt → 33 Byte
-  über `hid_write`. (Am Android-`hidraw` werden auch 32 Byte ohne ID angenommen.)
+  über `hid_write`. Am Android-`hidraw` gilt dasselbe: **33 Byte mit `0x00` vorn**
+  (gemessen 20.12.2026: wiederholte 33-Byte-Anfragen antworten zuverlässig; ein
+  32-Byte-Schreibvorgang ohne ID blieb in mehreren Versuchen unbeantwortet).
 - **Antwort**: 32 Byte; Byte 0 = Befehl, Byte 1 = Subbefehl (wo vorhanden).
   `_send_check_command` wiederholt bis zu 5×, bis `cmd`/`subcmd` der Antwort passen.
 - Mehrbyte-Werte: `uint16` teils little/big — im Zweifel im Original nachsehen (unten je Befehl vermerkt).
