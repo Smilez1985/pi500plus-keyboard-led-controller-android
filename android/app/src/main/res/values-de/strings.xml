@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pi 500+ Tastatur</string>
-    <string name="toolbar_title">Pi 500+ Tastatur</string>
+    <string name="app_name">Pi 500+ Tastatur LED Controller</string>
+    <string name="toolbar_title">Pi 500+ LED Controller</string>
 
     <string name="nav_light">Licht</string>
     <string name="nav_patterns">Muster</string>

@@ -27,6 +27,9 @@
 
 ### Changed
 
+- **Name trägt „LED Controller“** — App-Label „Pi 500+ Tastatur LED Controller“
+  (Englisch „Pi 500+ Keyboard LED Controller“), APK-Datei
+  `pi500plus-keyboard-led-controller-<version>-<buildtype>.apk`.
 - `tools/logo/` enthält nur noch die eigenen Generator-Skripte und `logo.svg`;
   das Raspberry-Pi-SVG ist entfernt (Markenrecht, Vorbereitung F-Droid/IzzyOnDroid
   und KonstaKANG).

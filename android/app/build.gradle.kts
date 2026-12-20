@@ -3,6 +3,7 @@ plugins {
 }
 
 val releaseKeystore = rootProject.file("keystore.p12")
+val appVersionName = "0.1.1"
 
 android {
     namespace = "org.pi500kbd.app"
@@ -13,7 +14,7 @@ android {
         minSdk = 23
         targetSdk = 35
         versionCode = 2
-        versionName = "0.1.1"
+        versionName = appVersionName
     }
 
     signingConfigs {
@@ -52,4 +53,14 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.fragment:fragment:1.8.5")
     implementation("com.google.android.material:material:1.12.0")
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName?.set(
+                "pi500plus-keyboard-led-controller-$appVersionName-${variant.name}.apk"
+            )
+        }
+    }
 }
