@@ -95,6 +95,20 @@ print("== AIDL")
 aidls = sorted((APP / "aidl").rglob("*.aidl")) if (APP / "aidl").is_dir() else []
 if aidls:
     ok("buildFeatures.aidl aktiv", "aidl = true" in gradle, f"{len(aidls)} AIDL-Datei(en)")
+    # AIDL verlangt bei Array-Parametern eine Richtung (in/out/inout)
+    bad_aidl = []
+    for a in aidls:
+        for line in a.read_text().splitlines():
+            m = re.search(r"\w+\s+\w+\s*\(([^)]*)\)", line)
+            if not m or not m.group(1).strip():
+                continue
+            for param in m.group(1).split(","):
+                toks = param.strip().split()
+                if len(toks) < 2:
+                    continue
+                if toks[-2].endswith("[]") and toks[0] not in ("in", "out", "inout"):
+                    bad_aidl.append(f"{a.name}: {line.strip()}")
+    ok("AIDL-Array-Parameter mit Richtung (in/out/inout)", not bad_aidl, "; ".join(bad_aidl))
 else:
     ok("keine AIDL-Dateien", True)
 

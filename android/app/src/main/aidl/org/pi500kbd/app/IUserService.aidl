@@ -10,7 +10,7 @@ interface IUserService {
     int hidOpen(String path) = 3;
 
     // Writes one report (33 bytes: report id 0x00 + 32) and reads one 32-byte report.
-    byte[] hidExchange(byte[] report) = 4;
+    byte[] hidExchange(in byte[] report) = 4;
 
     void hidClose() = 5;
 
