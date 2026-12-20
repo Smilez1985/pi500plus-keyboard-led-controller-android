@@ -15,6 +15,24 @@
 
 ---
 
+## [0.1.1] - 2026-12-20
+
+### Added
+
+- **App-Symbol (Launcher-Icon)** — markenfreie stilisierte RGB-Tastenkappe über
+  einer weiß leuchtenden Tastatur mit RGB-Streulicht; adaptives Icon (Vordergrund
+  in der 66-dp-Safe-Zone, größter Eckradius 130,1 px) mit eigenem Hintergrund-Layer
+  `#0D0E12`, dazu Legacy-Mipmaps mdpi–xxxhdpi (`tools/logo/` erzeugt sie).
+- **Logo in der App** — auf der Info-Seite (`drawable-nodpi/logo.png`).
+
+### Changed
+
+- `tools/logo/` enthält nur noch die eigenen Generator-Skripte und `logo.svg`;
+  das Raspberry-Pi-SVG ist entfernt (Markenrecht, Vorbereitung F-Droid/IzzyOnDroid
+  und KonstaKANG).
+
+[0.1.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.1.1
+
 ## [0.1.0] - 2026-12-20
 
 Erste Fassung: Gerüst der App, signiert ausgeliefert.

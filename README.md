@@ -9,7 +9,8 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.1.0 — app scaffold (four tabs, English/German, signed release APK).
+> **Status:** 0.1.1 — app scaffold (four tabs, English/German, signed release APK,
+> trademark-free app icon).
 > LED control and firmware update are next; the plan lives in
 > [`docs/blaupause/`](docs/blaupause) (design and roadmap are in German; the app itself
 > is multilingual: English and German at least).
