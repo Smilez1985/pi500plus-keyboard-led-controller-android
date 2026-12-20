@@ -37,6 +37,10 @@ public class LightFragment extends Fragment {
     private HueBarView hueBar;
     private ColorPickerView colorPicker;
     private View swatch;
+    private MaterialButton onOffButton;
+    private boolean lightingOn = true;
+    private int[] undoState;
+    private boolean inGesture = false;
 
     /** HSV 0..255, three values per LED -- the state the keyboard shows. */
     private int[] state;
@@ -88,6 +92,9 @@ public class LightFragment extends Fragment {
         colorPicker = view.findViewById(R.id.sv_view);
         swatch = view.findViewById(R.id.custom_swatch);
         MaterialButton saveButton = view.findViewById(R.id.light_save_button);
+        onOffButton = view.findViewById(R.id.light_onoff_button);
+        onOffButton.setOnClickListener(v -> toggleLighting());
+        updateLightToggle();
 
         keyboardView.setOnSelectionChangedListener(count -> updateCaption(count));
         buildPalette();
@@ -106,6 +113,8 @@ public class LightFragment extends Fragment {
         });
 
         saveButton.setOnClickListener(v -> saveOnKeyboard());
+        view.findViewById(R.id.light_undo_button).setOnClickListener(v -> undoLast());
+        view.findViewById(R.id.light_cancel_button).setOnClickListener(v -> cancelChanges());
 
         store = new PatternStore(requireContext());
         view.findViewById(R.id.preset_save_button).setOnClickListener(v -> promptSavePreset());
@@ -137,6 +146,7 @@ public class LightFragment extends Fragment {
             final List<Keyboard.Led> finalLeds = leds;
             final int[] direct = Keyboard.readDirectLeds();
             final int[] kcs = Keyboard.getKeycodes();
+            final int effect = Keyboard.currentEffect();
             final boolean german = Locale.getDefault().getLanguage().equals("de");
             getActivity().runOnUiThread(() -> {
                 if (keyboardView == null) {
@@ -153,6 +163,10 @@ public class LightFragment extends Fragment {
                     labels[i] = KeyLabels.label(kc, german);
                 }
                 keyboardView.setLabels(labels);
+                if (effect >= 0) {
+                    lightingOn = effect != 0;
+                    updateLightToggle();
+                }
                 updateCaption(keyboardView.getSelectedCount());
             });
         }).start();
@@ -230,6 +244,10 @@ public class LightFragment extends Fragment {
         if (state == null) {
             return;
         }
+        if (finished || !inGesture) {
+            undoState = state.clone();
+        }
+        inGesture = !finished;
         for (int idx : sel) {
             if (idx * 3 + 2 < state.length) {
                 state[idx * 3] = h;
@@ -413,6 +431,72 @@ public class LightFragment extends Fragment {
                 }
                 if (caption != null) {
                     caption.setText(getString(R.string.preset_imported, name));
+                }
+            });
+        }).start();
+    }
+
+    /** Undo the last colour change (preview + keyboard). */
+    private void undoLast() {
+        if (undoState == null || state == null) {
+            return;
+        }
+        System.arraycopy(undoState, 0, state, 0, Math.min(state.length, undoState.length));
+        undoState = null;
+        keyboardView.setHsvState(state);
+        if (caption != null) {
+            caption.setText(R.string.light_undone);
+        }
+        sendPreview();
+    }
+
+    /** Cancel: back to the saved direct LEDs and saved preset index in the keyboard. */
+    private void cancelChanges() {
+        new Thread(() -> {
+            boolean ok = Keyboard.revertToSavedLighting();
+            final int[] saved = ok ? Keyboard.readDirectLeds() : null;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (saved != null && state != null && saved.length >= state.length) {
+                    System.arraycopy(saved, 0, state, 0, state.length);
+                    keyboardView.setHsvState(state);
+                    keyboardView.clearSelection();
+                }
+                if (caption != null) {
+                    caption.setText(ok ? R.string.light_reverted : R.string.light_revert_failed);
+                }
+            });
+        }).start();
+    }
+
+    private void updateLightToggle() {
+        if (onOffButton != null) {
+            onOffButton.setText(lightingOn ? R.string.light_toggle_off : R.string.light_toggle_on);
+        }
+        if (keyboardView != null) {
+            keyboardView.setAlpha(lightingOn ? 1f : 0.35f);
+        }
+    }
+
+    /** Global on/off: effect OFF or DIRECT — the direct LED colours stay untouched. */
+    private void toggleLighting() {
+        final boolean target = !lightingOn;
+        new Thread(() -> {
+            boolean ok = Keyboard.setLightingOn(target);
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (ok) {
+                    lightingOn = target;
+                    updateLightToggle();
+                    if (caption != null) {
+                        caption.setText(target ? R.string.light_is_on : R.string.light_is_off);
+                    }
+                } else if (caption != null) {
+                    caption.setText(R.string.light_send_failed);
                 }
             });
         }).start();

@@ -61,4 +61,13 @@
     <string name="preset_imported">Preset importiert: %1$s</string>
     <string name="preset_import_failed">Import fehlgeschlagen</string>
     <string name="preset_failed">Preset konnte nicht gespeichert werden</string>
+    <string name="light_toggle_off">Licht aus</string>
+    <string name="light_toggle_on">Licht an</string>
+    <string name="light_is_off">Beleuchtung ist aus</string>
+    <string name="light_is_on">Beleuchtung ist an</string>
+    <string name="light_undo">Rückgängig</string>
+    <string name="light_cancel">Abbrechen</string>
+    <string name="light_undone">Rückgängig gemacht</string>
+    <string name="light_reverted">Auf gespeicherten Stand zurückgesetzt</string>
+    <string name="light_revert_failed">Zurücksetzen fehlgeschlagen</string>
 </resources>

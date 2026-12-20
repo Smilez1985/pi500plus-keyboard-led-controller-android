@@ -364,6 +364,50 @@ public final class Keyboard {
         return ok;
     }
 
+    /** Global lighting on/off without touching the direct LED buffer (effect OFF / DIRECT). */
+    public static synchronized boolean setLightingOn(boolean on) {
+        if (on) {
+            return setDirectMode(false);
+        }
+        byte[] preset = new byte[9];
+        preset[0] = 7;
+        preset[1] = (byte) 0xFF;
+        preset[2] = 0;               // effect = VIALRGB_EFFECT_OFF
+        preset[3] = 0;
+        preset[4] = (byte) 255;
+        preset[5] = 1;
+        preset[6] = 2;
+        preset[7] = (byte) 255;
+        preset[8] = (byte) 255;
+        if (checked(0xFC, 0x06, preset) == null) {
+            return false;
+        }
+        return setCurrentPresetIndex(7, false);
+    }
+
+    /** Cancels unsaved changes: reloads the saved direct LEDs (0xFC/0x0E) and saved preset index. */
+    public static synchronized boolean revertToSavedLighting() {
+        byte[] r = checked(0xFC, 0x03, null);
+        int saved = (r != null && r.length >= 4) ? (r[3] & 0xFF) : 7;
+        boolean ok = checked(0xFC, 0x0E, null) != null;
+        ok &= setCurrentPresetIndex(saved, false);
+        return ok;
+    }
+
+    /** Effect id of the currently selected preset (0 = OFF, 1 = DIRECT, ...); -1 unknown. */
+    public static synchronized int currentEffect() {
+        byte[] r = checked(0xFC, 0x03, null);
+        if (r == null || r.length < 4) {
+            return -1;
+        }
+        int idx = r[2] & 0xFF;
+        byte[] p = checked(0xFC, 0x05, new byte[]{(byte) idx});
+        if (p == null || p.length < 6) {
+            return -1;
+        }
+        return (p[4] & 0xFF) | ((p[5] & 0xFF) << 8);
+    }
+
     public static synchronized boolean setCurrentPresetIndex(int index, boolean saveIndex) {
         return checked(0xFC, 0x04, new byte[]{(byte) index, (byte) (saveIndex ? 1 : 0)}) != null;
     }
