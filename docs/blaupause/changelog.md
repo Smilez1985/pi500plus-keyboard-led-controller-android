@@ -17,6 +17,21 @@
 
 ---
 
+## [0.16.0] - 2026-12-20
+
+Hintergrunddienst (10.5): Kürzel, Druckfarben und Software-Mix laufen bei geschlossener App weiter.
+
+### Added
+
+- **`LightingService`** (Foreground-Service, `specialUse`, mit Benachrichtigung): besitzt
+  den `InputRuntime` (Kürzel Licht an/aus, Druckfarben) und spielt einen Software-Mix
+  (Effekt über eigenes Preset, 60-ms-Frames) ab, auch wenn die Activity geschlossen ist.
+- **`BootReceiver`** (`BOOT_COMPLETED`): startet den Dienst nach dem Neustart wieder und
+  nimmt einen gemerkten Mix (`LastState` mode=mix) wieder auf.
+- „Behalten“ eines Software-Mixes startet den Dienst-Mix; „Zurücksetzen“ stoppt ihn.
+
+[0.16.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.16.0
+
 ## [0.15.0] - 2026-12-20
 
 Latenz gemessen (10.4) und Tastenhaltung für den Hintergrunddienst vorbereitet.

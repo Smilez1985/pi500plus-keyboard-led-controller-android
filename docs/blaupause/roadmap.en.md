@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-20 — 0.15.0 released (latency 6–7 ms, InputRuntime); open: 10.5 background service, 10.6 snapshot, 10.7 firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
+## Status: 2026-12-20 — 0.16.0 released (background service 10.5); open: 10.6 snapshot, 10.7 firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -89,10 +89,6 @@
 
 ### Stage 10 — Press colours & continuous operation
 
-- [ ] **10.5 Software mix in the background** (recon: `docs/research/persistenz-recon.en.md`):
-      foreground service with notification keeps the frame loop alive when the activity
-      is closed; `BOOT_COMPLETED` restarts it after reboot. Done: mix keeps running with
-      activity closed; running again after reboot.
 - [ ] **10.6 Snapshot option**: "write to the keyboard as a still image on exit"
       (last frame via `0xFC/0x0D` + index 7) — colours remain after reboot for sure.
       Done: toggle + test with reboot.

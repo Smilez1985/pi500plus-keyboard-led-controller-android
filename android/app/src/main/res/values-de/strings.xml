@@ -106,4 +106,7 @@
     <string name="light_press_on">Druckfarbe: EIN — Farbe für die ausgewählten Tasten wählen</string>
     <string name="light_press_set">Druckfarbe für %1$d Taste(n) gesetzt</string>
     <string name="light_press_cleared">Druckfarben gelöscht</string>
+    <string name="service_channel">Beleuchtungssteuerung</string>
+    <string name="service_title">Pi 500+ LED-Controller aktiv</string>
+    <string name="service_text">Kürzel, Druckfarben und Muster laufen im Hintergrund weiter</string>
 </resources>

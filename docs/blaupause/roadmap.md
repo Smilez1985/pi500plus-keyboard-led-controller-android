@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.15.0 veröffentlicht (Latenz 6–7 ms, InputRuntime); offen: 10.5 Hintergrund-Service, 10.6 Snapshot, 10.7 Firmware-Wunsch, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
+## Stand: 2026-12-20 — 0.16.0 veröffentlicht (Hintergrunddienst 10.5); offen: 10.6 Snapshot, 10.7 Firmware-Wunsch, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -89,10 +89,6 @@
 
 ### Etappe 10 — Druckfarben & Dauerbetrieb
 
-- [ ] **10.5 Software-Mix im Hintergrund** (Recon: `docs/research/persistenz-recon.md`):
-      Foreground-Service mit Benachrichtigung hält die Frame-Schleife am Leben, wenn die
-      Activity geschlossen ist; `BOOT_COMPLETED` startet sie nach Neustart wieder.
-      Fertig: Mix läuft bei geschlossener Activity weiter; nach Reboot wieder an.
 - [ ] **10.6 Snapshot-Option**: „Beim Beenden als Standbild in die Tastatur schreiben“
       (letzter Frame per `0xFC/0x0D` + Index 7) — Farbe bleibt garantiert nach Neustart.
       Fertig: Schalter + Test mit Reboot.

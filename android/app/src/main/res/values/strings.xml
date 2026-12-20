@@ -106,4 +106,7 @@
     <string name="light_press_on">Press colour: ON — pick a colour for the selected keys</string>
     <string name="light_press_set">Press colour set for %1$d key(s)</string>
     <string name="light_press_cleared">Press colours cleared</string>
+    <string name="service_channel">Lighting controller</string>
+    <string name="service_title">Pi 500+ LED controller active</string>
+    <string name="service_text">Shortcut, press colours and pattern continue in the background</string>
 </resources>

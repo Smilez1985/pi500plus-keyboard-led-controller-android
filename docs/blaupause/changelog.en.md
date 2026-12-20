@@ -17,6 +17,21 @@
 
 ---
 
+## [0.16.0] - 2026-12-20
+
+Background service (10.5): shortcut, press colours and software mix keep running with the app closed.
+
+### Added
+
+- **`LightingService`** (foreground service, `specialUse`, with notification): owns the
+  `InputRuntime` (light on/off shortcut, press colours) and plays a software mix (effect
+  over own preset, 60 ms frames) even when the activity is closed.
+- **`BootReceiver`** (`BOOT_COMPLETED`): restarts the service after reboot and resumes a
+  remembered mix (`LastState` mode=mix).
+- "Keep" of a software mix starts the service mix; "Reset" stops it.
+
+[0.16.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.16.0
+
 ## [0.15.0] - 2026-12-20
 
 Latency measured (10.4) and key handling prepared for the background service.

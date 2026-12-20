@@ -16,7 +16,6 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String KEY_TAB = "tab";
     private int currentTab = R.id.nav_light;
-    private final InputRuntime inputRuntime = new InputRuntime();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        inputRuntime.start(this);
+        LightingService.start(this);          // foreground service owns key runtime + mix (10.5)
         if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
             restoreLastState();
         }
@@ -90,12 +89,6 @@ public class MainActivity extends AppCompatActivity {
                 Keyboard.applyEffect(effect, SoftwareEffect.Engine.SPEED);
             }
         }).start();
-    }
-
-    @Override
-    protected void onStop() {
-        inputRuntime.stop();
-        super.onStop();
     }
 
     @Override

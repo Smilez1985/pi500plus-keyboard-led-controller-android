@@ -441,6 +441,10 @@ public class PatternsFragment extends Fragment {
                         .apply();
                 LastState.saveMix(getContext(), currentEffectId, customPresetName);
             }
+            if (getContext() != null) {
+                LightingService.startMix(getContext(), currentEffectId, customPresetName);
+            }
+            stopSoftwarePreview();
             keepButton.setEnabled(false);
             revertButton.setEnabled(true);
             caption.setText(getString(R.string.patterns_kept_preset, name, customPresetName));
@@ -471,6 +475,9 @@ public class PatternsFragment extends Fragment {
     private void revertPreview() {
         if (softwareRunning) {
             stopSoftwarePreview();
+        }
+        if (getContext() != null && LastState.MODE_MIX.equals(LastState.mode(getContext()))) {
+            LightingService.stopMix(getContext());
         }
         new Thread(() -> {
             boolean ok = true;
