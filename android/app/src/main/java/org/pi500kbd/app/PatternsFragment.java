@@ -79,7 +79,7 @@ public class PatternsFragment extends Fragment {
         revertButton = view.findViewById(R.id.patterns_revert_button);
         keepButton.setOnClickListener(v -> keepPreview());
         revertButton.setOnClickListener(v -> revertPreview());
-        buildColorRow();
+        buildColorRow(view.findViewById(R.id.patterns_color_list));
         buildList();
         return view;
     }
@@ -169,11 +169,10 @@ public class PatternsFragment extends Fragment {
     }
 
     /** Colour choices for the effect: firmware default or one of the palette colours (hue fixed). */
-    private void buildColorRow() {
-        if (getContext() == null) {
+    private void buildColorRow(LinearLayout row) {
+        if (getContext() == null || row == null) {
             return;
         }
-        LinearLayout row = requireView().findViewById(R.id.patterns_color_list);
         int dp = Math.round(getResources().getDisplayMetrics().density);
         MaterialButton std = new MaterialButton(requireContext(), null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
