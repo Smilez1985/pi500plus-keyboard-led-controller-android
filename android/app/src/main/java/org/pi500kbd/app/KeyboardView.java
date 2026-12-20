@@ -179,7 +179,10 @@ public class KeyboardView extends View {
         int n = leds == null ? 0 : leds.size();
         hsv = new float[n * 3];
         if (state != null) {
-            System.arraycopy(state, 0, hsv, 0, Math.min(hsv.length, state.length));
+            int m = Math.min(hsv.length, state.length);
+            for (int i = 0; i < m; i++) {
+                hsv[i] = state[i];
+            }
         }
         invalidate();
     }

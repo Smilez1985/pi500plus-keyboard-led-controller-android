@@ -1,5 +1,6 @@
 package org.pi500kbd.app;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -81,14 +82,18 @@ public class InfoFragment extends Fragment {
     }
 
     private void probeRoot() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
         ShizukuShell.Result r = ShizukuShell.exec("id");
         String out = r.combined();
         String firstLine = out.isEmpty() ? "?" : out.split("\n")[0];
         final String rootText;
         if (r.exitCode == 0 && out.startsWith("uid=0")) {
-            rootText = getString(R.string.info_root_ok, firstLine, r.viaShizuku ? "Shizuku" : "su");
+            rootText = ctx.getString(R.string.info_root_ok, firstLine, r.viaShizuku ? "Shizuku" : "su");
         } else {
-            rootText = getString(R.string.info_root_failed, firstLine);
+            rootText = ctx.getString(R.string.info_root_failed, firstLine);
         }
         Keyboard.Info kb = Keyboard.detect();
         if (getActivity() == null) {
@@ -100,7 +105,7 @@ public class InfoFragment extends Fragment {
             }
             if (protocolView != null) {
                 if (kb.ok) {
-                    protocolView.setText(getString(R.string.firmware_protocol_line,
+                    protocolView.setText(ctx.getString(R.string.firmware_protocol_line,
                             kb.viaProtocol, kb.vialProtocol, kb.vialRgbVersion,
                             kb.maxBrightness, kb.ledCount, kb.hidrawPath));
                 } else {
