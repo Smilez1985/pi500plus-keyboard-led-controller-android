@@ -47,4 +47,18 @@
     <string name="light_saved">Saved on the keyboard</string>
     <string name="light_save_failed">Saving failed</string>
     <string name="light_palette">Palette</string>
+    <string name="preset_save">Save as preset</string>
+    <string name="preset_load">Load preset</string>
+    <string name="preset_export">Export</string>
+    <string name="preset_import">Import</string>
+    <string name="preset_save_title">Preset name</string>
+    <string name="preset_saved">Preset saved: %1$s</string>
+    <string name="preset_loaded">Preset loaded: %1$s</string>
+    <string name="preset_none">No presets saved</string>
+    <string name="preset_load_title">Load which preset?</string>
+    <string name="preset_export_title">Export which preset?</string>
+    <string name="preset_exported">Preset exported: %1$s</string>
+    <string name="preset_imported">Preset imported: %1$s</string>
+    <string name="preset_import_failed">Import failed</string>
+    <string name="preset_failed">Could not save the preset</string>
 </resources>

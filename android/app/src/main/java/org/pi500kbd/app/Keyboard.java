@@ -1,5 +1,7 @@
 package org.pi500kbd.app;
 
+import android.util.Log;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -257,6 +259,7 @@ public final class Keyboard {
                 return resp;
             }
         }
+        Log.w("Pi500Kbd", "keine Antwort auf cmd=" + cmd + " sub=" + sub);
         return null;
     }
 
@@ -326,6 +329,7 @@ public final class Keyboard {
                 data[3 + i] = (byte) hsv[sent * 3 + i];
             }
             if (checked(0x07, 0x42, data) == null) {
+                Log.w("Pi500Kbd", "fastset Paket ab " + sent + " fehlgeschlagen");
                 return false;
             }
             sent += count;
@@ -349,9 +353,14 @@ public final class Keyboard {
         preset[7] = (byte) 255;      // hue
         preset[8] = (byte) 255;      // sat
         if (checked(0xFC, 0x06, preset) == null) {
+            Log.w("Pi500Kbd", "setDirectMode: SET_MODE fehlgeschlagen");
             return false;
         }
-        return setCurrentPresetIndex(7, saveIndex);
+        boolean ok = setCurrentPresetIndex(7, saveIndex);
+        if (!ok) {
+            Log.w("Pi500Kbd", "setDirectMode: Preset-Index fehlgeschlagen");
+        }
+        return ok;
     }
 
     public static synchronized boolean setCurrentPresetIndex(int index, boolean saveIndex) {

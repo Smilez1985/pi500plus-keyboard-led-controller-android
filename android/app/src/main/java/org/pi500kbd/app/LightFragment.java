@@ -1,6 +1,12 @@
 package org.pi500kbd.app;
 
+import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Color;
+import android.net.Uri;
+import android.text.InputType;
+import android.view.View;
+import android.widget.EditText;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -10,12 +16,16 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
 
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,6 +45,21 @@ public class LightFragment extends Fragment {
     private int customSat = 255;
     private int customVal = 255;
     private long lastPreviewSend = 0L;
+    private PatternStore store;
+    private String pendingExportName;
+
+    private final ActivityResultLauncher<String> exportLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                if (uri != null && pendingExportName != null) {
+                    exportPreset(uri, pendingExportName);
+                }
+            });
+    private final ActivityResultLauncher<String[]> importLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    importPreset(uri);
+                }
+            });
 
     private static final int[][] PALETTE = {
             {0, 0, 255},      // white (light only)
@@ -81,6 +106,13 @@ public class LightFragment extends Fragment {
         });
 
         saveButton.setOnClickListener(v -> saveOnKeyboard());
+
+        store = new PatternStore(requireContext());
+        view.findViewById(R.id.preset_save_button).setOnClickListener(v -> promptSavePreset());
+        view.findViewById(R.id.preset_load_button).setOnClickListener(v -> promptLoadPreset());
+        view.findViewById(R.id.preset_export_button).setOnClickListener(v -> promptExportPreset());
+        view.findViewById(R.id.preset_import_button)
+                .setOnClickListener(v -> importLauncher.launch(new String[]{"application/json", "*/*"}));
         return view;
     }
 
@@ -241,8 +273,146 @@ public class LightFragment extends Fragment {
                 return;
             }
             getActivity().runOnUiThread(() -> {
+                if (ok && keyboardView != null) {
+                    // Selection is done: the next colour goes to newly tapped keys only.
+                    keyboardView.clearSelection();
+                }
                 if (caption != null) {
                     caption.setText(ok ? R.string.light_saved : R.string.light_save_failed);
+                }
+            });
+        }).start();
+    }
+
+    private void promptSavePreset() {
+        Context ctx = getContext();
+        if (ctx == null || state == null) {
+            return;
+        }
+        EditText input = new EditText(ctx);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        List<String> names = store.list();
+        input.setText("Preset " + (names.size() + 1));
+        new AlertDialog.Builder(ctx)
+                .setTitle(R.string.preset_save_title)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String name = input.getText().toString();
+                    boolean ok = store.save(name, state);
+                    if (caption != null) {
+                        caption.setText(ok ? getString(R.string.preset_saved, PatternStore.sanitize(name))
+                                : getString(R.string.preset_failed));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void promptLoadPreset() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        List<String> names = store.list();
+        if (names.isEmpty()) {
+            caption.setText(R.string.preset_none);
+            return;
+        }
+        new AlertDialog.Builder(ctx)
+                .setTitle(R.string.preset_load_title)
+                .setItems(names.toArray(new String[0]), (d, i) -> loadPreset(names.get(i)))
+                .show();
+    }
+
+    private void loadPreset(String name) {
+        int[] hsv = store.load(name);
+        if (hsv == null || state == null || hsv.length < state.length) {
+            caption.setText(R.string.preset_none);
+            return;
+        }
+        System.arraycopy(hsv, 0, state, 0, state.length);
+        keyboardView.setHsvState(state);
+        caption.setText(getString(R.string.preset_loaded, name));
+        sendPreview();
+    }
+
+    private void promptExportPreset() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        List<String> names = store.list();
+        if (names.isEmpty()) {
+            caption.setText(R.string.preset_none);
+            return;
+        }
+        new AlertDialog.Builder(ctx)
+                .setTitle(R.string.preset_export_title)
+                .setItems(names.toArray(new String[0]), (d, i) -> {
+                    pendingExportName = names.get(i);
+                    exportLauncher.launch(names.get(i) + ".json");
+                })
+                .show();
+    }
+
+    private void exportPreset(Uri uri, String name) {
+        final Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        new Thread(() -> {
+            boolean ok = false;
+            try (OutputStream os = ctx.getContentResolver().openOutputStream(uri)) {
+                if (os != null) {
+                    ok = store.export(name, os);
+                }
+            } catch (Exception ignored) {
+            }
+            final boolean done = ok;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (caption != null) {
+                    caption.setText(done ? getString(R.string.preset_exported, name)
+                            : getString(R.string.preset_failed));
+                }
+            });
+        }).start();
+    }
+
+    private void importPreset(Uri uri) {
+        final Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        new Thread(() -> {
+            String saved = null;
+            try (InputStream is = ctx.getContentResolver().openInputStream(uri)) {
+                if (is != null) {
+                    saved = store.importFrom(is, "Imported");
+                }
+            } catch (Exception ignored) {
+            }
+            final String name = saved;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (name == null) {
+                    if (caption != null) {
+                        caption.setText(R.string.preset_import_failed);
+                    }
+                    return;
+                }
+                int[] hsv = store.load(name);
+                if (hsv != null && state != null && hsv.length >= state.length) {
+                    System.arraycopy(hsv, 0, state, 0, state.length);
+                    keyboardView.setHsvState(state);
+                    sendPreview();
+                }
+                if (caption != null) {
+                    caption.setText(getString(R.string.preset_imported, name));
                 }
             });
         }).start();

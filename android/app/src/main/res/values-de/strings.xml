@@ -47,4 +47,18 @@
     <string name="light_saved">Auf der Tastatur gespeichert</string>
     <string name="light_save_failed">Speichern fehlgeschlagen</string>
     <string name="light_palette">Farbpalette</string>
+    <string name="preset_save">Als Preset speichern</string>
+    <string name="preset_load">Preset laden</string>
+    <string name="preset_export">Exportieren</string>
+    <string name="preset_import">Importieren</string>
+    <string name="preset_save_title">Preset-Name</string>
+    <string name="preset_saved">Preset gespeichert: %1$s</string>
+    <string name="preset_loaded">Preset geladen: %1$s</string>
+    <string name="preset_none">Keine Presets gespeichert</string>
+    <string name="preset_load_title">Welches Preset laden?</string>
+    <string name="preset_export_title">Welches Preset exportieren?</string>
+    <string name="preset_exported">Preset exportiert: %1$s</string>
+    <string name="preset_imported">Preset importiert: %1$s</string>
+    <string name="preset_import_failed">Import fehlgeschlagen</string>
+    <string name="preset_failed">Preset konnte nicht gespeichert werden</string>
 </resources>
