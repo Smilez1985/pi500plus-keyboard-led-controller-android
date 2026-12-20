@@ -188,6 +188,15 @@ public class MainActivity extends AppCompatActivity {
                     boolean s1 = Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
                     android.util.Log.i("Pi500Kbd", "press: mode=" + m + " send=" + s1
                             + " -> " + press[0] + "/" + press[1] + "/" + press[2]);
+                    try {
+                        Thread.sleep(300);
+                    } catch (InterruptedException ignored) {
+                    }
+                    int[] chk = Keyboard.readDirectLeds();
+                    if (chk != null && led * 3 + 2 < chk.length) {
+                        android.util.Log.i("Pi500Kbd", "press: nachlesen LED " + led + " = "
+                                + chk[led * 3] + "/" + chk[led * 3 + 1] + "/" + chk[led * 3 + 2]);
+                    }
                 } else {
                     int[] base = pressBase.remove(led);
                     if (base != null) {
