@@ -181,13 +181,18 @@ public class MainActivity extends AppCompatActivity {
                     int[] cur = Keyboard.readDirectLeds();
                     if (cur != null && led * 3 + 2 < cur.length) {
                         pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
+                        android.util.Log.i("Pi500Kbd", "press: base LED " + led + " = "
+                                + cur[led * 3] + "/" + cur[led * 3 + 1] + "/" + cur[led * 3 + 2]);
                     }
-                    Keyboard.setDirectMode(false);
-                    Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
+                    boolean m = Keyboard.setDirectMode(false);
+                    boolean s1 = Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
+                    android.util.Log.i("Pi500Kbd", "press: mode=" + m + " send=" + s1
+                            + " -> " + press[0] + "/" + press[1] + "/" + press[2]);
                 } else {
                     int[] base = pressBase.remove(led);
                     if (base != null) {
-                        Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
+                        boolean s2 = Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
+                        android.util.Log.i("Pi500Kbd", "press: restore LED " + led + " send=" + s2);
                     }
                 }
             } catch (Throwable ignored) {
