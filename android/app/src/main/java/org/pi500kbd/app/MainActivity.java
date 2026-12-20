@@ -168,12 +168,15 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 if (led < 0) {
+                    android.util.Log.w("Pi500Kbd", "press: kc " + kc + " nicht in Keymap (" + keycodes.length + ")");
                     return;
                 }
                 int[] press = PressColours.get(this, led);
                 if (press == null) {
+                    android.util.Log.w("Pi500Kbd", "press: keine Druckfarbe fuer LED " + led);
                     return;
                 }
+                android.util.Log.i("Pi500Kbd", "press: LED " + led + (down ? " down" : " up"));
                 if (down) {
                     int[] cur = Keyboard.readDirectLeds();
                     if (cur != null && led * 3 + 2 < cur.length) {
