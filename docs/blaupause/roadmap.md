@@ -45,9 +45,15 @@
 - [ ] **2.1 Tastatur erkennen**: VID/PID, Produktstring → Modell (500/500+), Layout
       (ISO/ANSI/JIS), Firmware-Version aus `bcdDevice`. Fertig: Karte „Tastatur:
       Pi 500+ Keyboard (ISO), Firmware 1.20" auf dem Firmware-Bildschirm.
-- [ ] **2.2 `hidraw` finden und öffnen**: das Interface mit Report-Descriptor
-      `0xFF60/0x61` (als Root), Puffer leeren, eine Testabfrage (`0x01` → VIA 9).
-      Fertig: Antwort `01 00 09 …` erscheint in der App.
+- [ ] **2.2 `hidraw` dynamisch finden und öffnen**: alle
+      `/sys/class/hidraw/hidraw*/device/report_descriptor` nach VID `2e8a`, PID `0011`
+      und Usage Page `0xFF60`/`0x61` absuchen — **kein festes `hidraw3`** (nach
+      Update/Reset kann es `hidraw4` sein). Puffer leeren, Testabfrage (`0x01` →
+      VIA 9). Fertig: Antwort `01 00 09 …` erscheint auch nach Neu-Erkennung.
+- [ ] **2.5 Persistenter HID-Helfer** (Shizuku `UserService` oder dauerhafter
+      Root-Prozess) hält den `hidraw`-FD offen; Reports gehen über einen lokalen
+      Kanal hin und zurück, kein Prozess-Spawn pro Paket. Fertig: 10 Pakete
+      (85 LEDs) in einem Zug, messbar unter 5 ms je Paket.
 - [ ] **2.3 Vial/VialRGB-Info lesen**: Protokoll 6, VialRGB-Flag, max. Helligkeit,
       LED-Anzahl (85). Fertig: Werte stehen in der Info-Seite.
 - [ ] **2.4 LED-Geometrie laden** (`0x44` für 0–84): x, y, Flags, Reihe/Spalte.

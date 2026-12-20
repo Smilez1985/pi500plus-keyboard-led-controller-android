@@ -63,6 +63,20 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 - **Kein USB-Host-API in V1**: Der Root-Weg über `hidraw` entspricht exakt dem
   Linux-Werkzeug (1:1 dieselben 32-Byte-Reports). USB-Host-API ohne Root ist später
   möglich (Roadmap), aber keine Voraussetzung.
+- **Persistenter HID-Kanal, kein Prozess je Report**: Ein Direct-Fastset-Frame sind
+  85 LEDs in 9er-Paketen = 10 HID-Pakete. Ein `Shizuku.newProcess("sh -c …")` pro
+  Paket wäre viel zu träge (Slider/Lichtwechsel würden sichtbar hinterherhinken).
+  Deshalb hält ein **langlebiger Root-Helfer** (Shizuku `UserService` oder dauerhafter
+  Root-Prozess, vom `ShizukuShell` gestartet) den `hidraw`-Dateideskriptor einmalig
+  offen; die App schickt 32-Byte-Reports über einen lokalen Kanal (LocalSocket/stdio,
+  Länge voraus) hin und zurück. Ziel: ein Frame (10 Pakete) in deutlich unter einer
+  Frame-Zeit, keine Spawns im Zeichenpfad.
+- **`hidrawN` wird zur Laufzeit gesucht, nie fest verdrahtet**: Nach jedem
+  Firmware-Update oder USB-Reset kann der Kernel das Interface als anderes `hidraw`
+  einhängen (`hidraw4` statt `hidraw3`). Die Erkennung sucht alle
+  `/sys/class/hidraw/hidraw*/device/report_descriptor` nach VID `2e8a`, PID `0011`
+  und Usage Page `0xFF60`/`0x61` (plus Produktstring für Modell/Layout) und öffnet
+  das gefundene Gerät; nach einem Update wird neu gesucht.
 - **Sprache (i18n)**: Die App ist **mehrsprachig, mindestens Englisch und Deutsch**.
   Standard (`res/values/strings.xml`) ist Englisch, Deutsch liegt in
   `res/values-de/strings.xml`; die App folgt der Systemsprache. Keine Texte fest im
