@@ -385,6 +385,25 @@ public final class Keyboard {
         return setCurrentPresetIndex(7, false);
     }
 
+    /** Applies a firmware effect (VialRGB effect id) to temp preset 7, global hue/sat used. */
+    public static synchronized boolean applyEffect(int effectId, int speed) {
+        byte[] preset = new byte[9];
+        preset[0] = 7;
+        preset[1] = (byte) 0xFF;
+        preset[2] = (byte) (effectId & 0xFF);
+        preset[3] = (byte) ((effectId >> 8) & 0xFF);
+        preset[4] = (byte) (speed & 0xFF);
+        preset[5] = 0;               // fixed hue = false -> global hue/sat
+        preset[6] = 2;               // startup animation B_FADE_VAL
+        preset[7] = (byte) 255;
+        preset[8] = (byte) 255;
+        if (checked(0xFC, 0x06, preset) == null) {
+            Log.w("Pi500Kbd", "applyEffect: SET_MODE fehlgeschlagen");
+            return false;
+        }
+        return setCurrentPresetIndex(7, false);
+    }
+
     /** Cancels unsaved changes: reloads the saved direct LEDs (0xFC/0x0E) and saved preset index. */
     public static synchronized boolean revertToSavedLighting() {
         byte[] r = checked(0xFC, 0x03, null);

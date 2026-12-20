@@ -70,4 +70,9 @@
     <string name="light_undone">Rückgängig gemacht</string>
     <string name="light_reverted">Auf gespeicherten Stand zurückgesetzt</string>
     <string name="light_revert_failed">Zurücksetzen fehlgeschlagen</string>
+    <string name="light_effect">Effekt…</string>
+    <string name="light_effect_title">Effekt wählen</string>
+    <string name="light_effect_applied">Effekt: %1$s</string>
+    <string name="info_test_input">Tastatur-Eingabe testen (8 s)</string>
+    <string name="info_input_listening">Warte auf Tastendrücke… jetzt Tasten drücken</string>
 </resources>

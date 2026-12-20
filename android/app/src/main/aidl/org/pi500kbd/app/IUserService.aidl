@@ -14,5 +14,14 @@ interface IUserService {
 
     void hidClose() = 5;
 
+    // Input event device (root, read-only, no EVIOCGRAB): 0 ok, <0 error.
+    int inputOpen(String path) = 6;
+
+    // Returns one input_event encoded as (type << 32) | (code << 16) | (value & 0xFFFF);
+    // -1 timeout, -2 error/closed.
+    long inputRead(String path, int timeoutMs) = 7;
+
+    void inputClose(String path) = 8;
+
     void destroy() = 16777114;
 }

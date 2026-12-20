@@ -72,6 +72,14 @@
             android:layout_marginTop="8dp"
             android:text="@string/info_test_root" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/info_test_input"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/info_test_input" />
+
         <TextView
             android:id="@+id/info_output"
             android:layout_width="match_parent"

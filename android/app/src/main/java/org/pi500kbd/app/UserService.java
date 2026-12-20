@@ -13,6 +13,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileDescriptor;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -25,6 +27,7 @@ public class UserService extends IUserService.Stub {
     private static final long TIMEOUT_SECONDS = 20;
 
     private FileDescriptor hidFd;
+    private final Map<String, FileDescriptor> inputFds = new HashMap<>();
 
     @Keep
     public UserService() {
@@ -137,6 +140,77 @@ public class UserService extends IUserService.Stub {
             return null;
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    @Override
+    public int inputOpen(String path) {
+        try {
+            FileDescriptor fd = Os.open(path, OsConstants.O_RDONLY | OsConstants.O_NONBLOCK, 0);
+            FileDescriptor old = inputFds.put(path, fd);
+            if (old != null) {
+                try {
+                    Os.close(old);
+                } catch (Throwable ignored) {
+                }
+            }
+            return 0;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    @Override
+    public long inputRead(String path, int timeoutMs) {
+        FileDescriptor fd;
+        synchronized (inputFds) {
+            fd = inputFds.get(path);
+        }
+        if (fd == null) {
+            return -2;
+        }
+        byte[] buf = new byte[24];   // struct input_event on 64-bit: 16 timeval + u16 type + u16 code + s32 value
+        long deadline = SystemClock.elapsedRealtime() + timeoutMs;
+        while (true) {
+            try {
+                int n = Os.read(fd, buf, 0, 24);
+                if (n == 24) {
+                    int type = (buf[16] & 0xFF) | ((buf[17] & 0xFF) << 8);
+                    int code = (buf[18] & 0xFF) | ((buf[19] & 0xFF) << 8);
+                    int value = (buf[20] & 0xFF) | ((buf[21] & 0xFF) << 8)
+                            | ((buf[22] & 0xFF) << 16) | ((buf[23] & 0xFF) << 24);
+                    return ((long) type << 32) | ((long) code << 16) | (value & 0xFFFF);
+                }
+                return -2;
+            } catch (ErrnoException e) {
+                if (e.errno != OsConstants.EAGAIN) {
+                    return -2;
+                }
+            } catch (Throwable t) {
+                return -2;
+            }
+            if (SystemClock.elapsedRealtime() >= deadline) {
+                return -1;
+            }
+            try {
+                Thread.sleep(4);
+            } catch (InterruptedException ignored) {
+                return -2;
+            }
+        }
+    }
+
+    @Override
+    public void inputClose(String path) {
+        FileDescriptor fd;
+        synchronized (inputFds) {
+            fd = inputFds.remove(path);
+        }
+        if (fd != null) {
+            try {
+                Os.close(fd);
+            } catch (Throwable ignored) {
+            }
         }
     }
 

@@ -2,6 +2,8 @@ package org.pi500kbd.app;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -53,6 +55,24 @@ public class InfoFragment extends Fragment {
         requestButton.setOnClickListener(v -> {
             ShizukuShell.requestPermission();
             refresh();
+        });
+
+        MaterialButton inputButton = view.findViewById(R.id.info_test_input);
+        inputButton.setOnClickListener(v -> {
+            output.setText(R.string.info_input_listening);
+            InputListener listener = new InputListener();
+            listener.start((code, down) -> {
+                if (getActivity() == null) {
+                    return;
+                }
+                getActivity().runOnUiThread(() -> {
+                    if (output != null) {
+                        output.append((down ? "down " : "up   ") + InputListener.name(code)
+                                + " (" + code + ")\n");
+                    }
+                });
+            });
+            new Handler(Looper.getMainLooper()).postDelayed(listener::stop, 8000);
         });
 
         MaterialButton testButton = view.findViewById(R.id.info_test_button);

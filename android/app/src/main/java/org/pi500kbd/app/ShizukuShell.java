@@ -212,6 +212,34 @@ public final class ShizukuShell {
         }
     }
 
+    public static int inputOpen(String path) {
+        try {
+            IUserService s = awaitService(500);
+            return s != null ? s.inputOpen(path) : -1;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    public static long inputRead(String path, int timeoutMs) {
+        try {
+            IUserService s = awaitService(200);
+            return s != null ? s.inputRead(path, timeoutMs) : -2;
+        } catch (Throwable t) {
+            return -2;
+        }
+    }
+
+    public static void inputClose(String path) {
+        try {
+            IUserService s = awaitService(200);
+            if (s != null) {
+                s.inputClose(path);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static Result parseShizuku(String raw) {
         if (raw == null) {
             return new Result(-1, "", "leere Antwort", true);
