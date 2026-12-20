@@ -38,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
         }
         nav.setSelectedItemId(currentTab);
 
+        ShizukuShell.init(this);
         if (ShizukuShell.isShizukuAvailable() && !ShizukuShell.hasPermission()) {
             ShizukuShell.requestPermission();
         }

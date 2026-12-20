@@ -1,6 +1,10 @@
 package org.pi500kbd.app;
 
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
+import android.os.IBinder;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -10,15 +14,17 @@ import java.util.concurrent.TimeUnit;
 import rikka.shizuku.Shizuku;
 
 /**
- * Root shell access through Shizuku (preferred) or Magisk su (fallback).
+ * Root shell access through a Shizuku UserService (preferred) or Magisk su (fallback).
  *
- * Shizuku on this device runs as root (u:r:magisk:s0), so a granted Shizuku
- * permission equals root for the commands the app needs (pinctrl, mount, hidraw).
+ * Shizuku on this device runs as root (u:r:magisk:s0); the UserService it starts
+ * therefore executes commands as uid 0. Shizuku.newProcess is private in API 13.1.5,
+ * so the documented UserService path is used instead.
  */
 public final class ShizukuShell {
 
     public static final int REQUEST_CODE = 4001;
     private static final long TIMEOUT_SECONDS = 20;
+    private static final long BIND_WAIT_MS = 4000;
 
     public static final class Result {
         public final int exitCode;
@@ -39,7 +45,37 @@ public final class ShizukuShell {
         }
     }
 
+    private static IUserService service;
+    private static Shizuku.UserServiceArgs userServiceArgs;
+    private static boolean bound;
+
+    private static final ServiceConnection CONNECTION = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder binder) {
+            synchronized (ShizukuShell.class) {
+                service = IUserService.Stub.asInterface(binder);
+            }
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            synchronized (ShizukuShell.class) {
+                service = null;
+            }
+        }
+    };
+
     private ShizukuShell() {
+    }
+
+    public static void init(Context context) {
+        Context app = context.getApplicationContext();
+        userServiceArgs = new Shizuku.UserServiceArgs(
+                new ComponentName(app.getPackageName(), UserService.class.getName()))
+                .daemon(false)
+                .processNameSuffix("service")
+                .debuggable(false)
+                .version(1);
     }
 
     public static boolean isShizukuAvailable() {
@@ -62,7 +98,7 @@ public final class ShizukuShell {
         try {
             Shizuku.requestPermission(REQUEST_CODE);
         } catch (Throwable ignored) {
-            // Shizuku not running or too old -- status page shows that honestly.
+            // Shizuku not running or too old -- the status page shows that honestly.
         }
     }
 
@@ -80,23 +116,76 @@ public final class ShizukuShell {
         }
     }
 
-    /** Runs a shell command. Uses Shizuku when permitted, otherwise Magisk su. */
-    public static Result exec(String command) {
-        boolean viaShizuku = false;
+    private static void bindIfNeeded() {
+        if (service != null || userServiceArgs == null) {
+            return;
+        }
         try {
-            if (isShizukuAvailable() && hasPermission()) {
-                viaShizuku = true;
-                Process p = Shizuku.newProcess(
-                        new String[]{"/system/bin/sh", "-c", command}, null, null);
-                return collect(p, viaShizuku);
+            Shizuku.bindUserService(userServiceArgs, CONNECTION);
+            bound = true;
+        } catch (Throwable ignored) {
+            // fallback below
+        }
+    }
+
+    private static IUserService awaitService() {
+        long deadline = System.currentTimeMillis() + BIND_WAIT_MS;
+        while (System.currentTimeMillis() < deadline) {
+            synchronized (ShizukuShell.class) {
+                if (service != null) {
+                    return service;
+                }
             }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        synchronized (ShizukuShell.class) {
+            return service;
+        }
+    }
+
+    /** Runs a shell command. Uses the Shizuku UserService when permitted, otherwise Magisk su. */
+    public static Result exec(String command) {
+        if (isShizukuAvailable() && hasPermission()) {
+            try {
+                bindIfNeeded();
+                IUserService s = awaitService();
+                if (s != null) {
+                    String raw = s.exec(command);
+                    return parseShizuku(raw);
+                }
+            } catch (Throwable ignored) {
+                // fall through to su
+            }
+        }
+        try {
             Process p = new ProcessBuilder("su", "-c", command).start();
             return collect(p, false);
         } catch (Throwable t) {
             String msg = t.getClass().getSimpleName()
                     + (t.getMessage() == null ? "" : ": " + t.getMessage());
-            return new Result(-1, "", msg, viaShizuku);
+            return new Result(-1, "", msg, false);
         }
+    }
+
+    private static Result parseShizuku(String raw) {
+        if (raw == null) {
+            return new Result(-1, "", "leere Antwort", true);
+        }
+        int nl = raw.indexOf('\n');
+        String head = nl < 0 ? raw : raw.substring(0, nl);
+        String body = nl < 0 ? "" : raw.substring(nl + 1);
+        int code = -1;
+        if (head.startsWith("exit=")) {
+            try {
+                code = Integer.parseInt(head.substring(5).trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return new Result(code, body, "", true);
     }
 
     private static Result collect(Process p, boolean viaShizuku) {
