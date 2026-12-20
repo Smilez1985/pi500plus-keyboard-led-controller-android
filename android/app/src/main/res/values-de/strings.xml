@@ -75,4 +75,9 @@
     <string name="light_effect_applied">Effekt: %1$s</string>
     <string name="info_test_input">Tastatur-Eingabe testen (8 s)</string>
     <string name="info_input_listening">Warte auf Tastendrücke… jetzt Tasten drücken</string>
+    <string name="light_shortcut">Kürzel: Strg+Alt+F6</string>
+    <string name="light_shortcut_title">Kürzel für Licht an/aus</string>
+    <string name="light_shortcut_capture">Jetzt die neue Tastenkombination drücken (Esc bricht ab)</string>
+    <string name="light_shortcut_saved">Kürzel gespeichert: %1$s</string>
+    <string name="light_shortcut_label">Kürzel: %1$s</string>
 </resources>

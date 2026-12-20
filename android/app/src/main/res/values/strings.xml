@@ -75,4 +75,9 @@
     <string name="light_effect_applied">Effect: %1$s</string>
     <string name="info_test_input">Test keyboard input (8 s)</string>
     <string name="info_input_listening">Listening for key presses… press keys now</string>
+    <string name="light_shortcut">Shortcut: Ctrl+Alt+F6</string>
+    <string name="light_shortcut_title">Shortcut for light on/off</string>
+    <string name="light_shortcut_capture">Press the new key combination now (Esc cancels)</string>
+    <string name="light_shortcut_saved">Shortcut saved: %1$s</string>
+    <string name="light_shortcut_label">Shortcut: %1$s</string>
 </resources>

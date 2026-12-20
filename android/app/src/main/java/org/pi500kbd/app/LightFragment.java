@@ -38,6 +38,8 @@ public class LightFragment extends Fragment {
     private ColorPickerView colorPicker;
     private View swatch;
     private MaterialButton onOffButton;
+    private MaterialButton shortcutButton;
+    private final InputListener captureListener = new InputListener();
     private boolean lightingOn = true;
     private int[] undoState;
     private boolean inGesture = false;
@@ -95,6 +97,9 @@ public class LightFragment extends Fragment {
         onOffButton = view.findViewById(R.id.light_onoff_button);
         onOffButton.setOnClickListener(v -> toggleLighting());
         updateLightToggle();
+        shortcutButton = view.findViewById(R.id.light_shortcut_button);
+        shortcutButton.setOnClickListener(v -> captureShortcut());
+        updateShortcutLabel();
 
         keyboardView.setOnSelectionChangedListener(count -> updateCaption(count));
         buildPalette();
@@ -496,6 +501,65 @@ public class LightFragment extends Fragment {
                 }
             });
         }).start();
+    }
+
+    private void updateShortcutLabel() {
+        if (shortcutButton == null || getContext() == null) {
+            return;
+        }
+        shortcutButton.setText(getString(R.string.light_shortcut_label,
+                Shortcuts.describe(Shortcuts.get(getContext()))));
+    }
+
+    /** Dialog that records the next key combination (all keys released -> saved). */
+    private void captureShortcut() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        final java.util.Set<Integer> down = new java.util.HashSet<>();
+        final java.util.Set<Integer> combo = new java.util.HashSet<>();
+        final AlertDialog[] holder = new AlertDialog[1];
+        holder[0] = new AlertDialog.Builder(ctx)
+                .setTitle(R.string.light_shortcut_title)
+                .setMessage(R.string.light_shortcut_capture)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(d -> captureListener.stop())
+                .show();
+        captureListener.start((code, isDown) -> {
+            if (isDown) {
+                down.add(code);
+                combo.add(code);
+                return;
+            }
+            down.remove(code);
+            if (!down.isEmpty() || combo.isEmpty()) {
+                return;
+            }
+            boolean cancel = combo.contains(1);   // Esc cancels
+            int[] codes = new int[combo.size()];
+            int k = 0;
+            for (int c : combo) {
+                codes[k++] = c;
+            }
+            combo.clear();
+            if (!cancel) {
+                Shortcuts.set(ctx, codes);
+            }
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (holder[0] != null && holder[0].isShowing()) {
+                    holder[0].dismiss();
+                }
+                updateShortcutLabel();
+                if (!cancel && caption != null) {
+                    caption.setText(getString(R.string.light_shortcut_saved,
+                            Shortcuts.describe(Shortcuts.get(ctx))));
+                }
+            });
+        });
     }
 
     private void updateLightToggle() {
