@@ -200,11 +200,12 @@ public class MainActivity extends AppCompatActivity {
                     if (base == null) {
                         return;
                     }
+                    final int ledF = led;
                     if (wait == 0) {
-                        Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
+                        Keyboard.sendSingleLed(ledF, base[0], base[1], base[2]);
                     } else {
                         pressHandler.postDelayed(() -> pressExec.execute(
-                                () -> Keyboard.sendSingleLed(led, base[0], base[1], base[2])), wait);
+                                () -> Keyboard.sendSingleLed(ledF, base[0], base[1], base[2])), wait);
                     }
                 }
             } catch (Throwable ignored) {
