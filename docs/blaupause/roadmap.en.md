@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-20 — 0.14.0 released (press colours); open: 10.4 latency key→LED, 10.5–10.7 background/snapshot/firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
+## Status: 2026-12-20 — 0.15.0 released (latency 6–7 ms, InputRuntime); open: 10.5 background service, 10.6 snapshot, 10.7 firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -89,7 +89,6 @@
 
 ### Stage 10 — Press colours & continuous operation
 
-- [ ] **10.4 Measure latency** (key press → LED): target < 30 ms.
 - [ ] **10.5 Software mix in the background** (recon: `docs/research/persistenz-recon.en.md`):
       foreground service with notification keeps the frame loop alive when the activity
       is closed; `BOOT_COMPLETED` restarts it after reboot. Done: mix keeps running with

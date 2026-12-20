@@ -17,6 +17,27 @@
 
 ---
 
+## [0.15.0] - 2026-12-20
+
+Latenz gemessen (10.4) und Tastenhaltung für den Hintergrunddienst vorbereitet.
+
+### Changed
+
+- **`InputRuntime`**: Tastatur-Listener, Kürzel Licht an/aus und Druckfarben sind in einer
+  Klasse gebündelt (`start(context)`/`stop()`, ohne UI-Abhängigkeit) — ein
+  Foreground-Service (10.5) kann sie später übernehmen.
+- **`Keyboard.ensureDirect()`**: Direct-Modus wird nur gesetzt, wenn er nicht schon gilt
+  (spart zwei HID-Kommandos je Tastendruck); `UserService.inputRead` wartet mit `poll()`
+  statt 4-ms-Schlaf.
+
+### Measured
+
+- **10.4 Latenz Anschlag → Druckfarbe an der LED** (App-Sicht: Tastenereignis bis
+  Einzel-LED-Fastset mit Echo): **6–7 ms** im Mittel (erster Druck 19 ms) — Ziel < 30 ms
+  erfüllt.
+
+[0.15.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.15.0
+
 ## [0.14.1] - 2026-12-20
 
 ### Changed

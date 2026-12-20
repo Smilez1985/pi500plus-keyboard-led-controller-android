@@ -17,6 +17,27 @@
 
 ---
 
+## [0.15.0] - 2026-12-20
+
+Latency measured (10.4) and key handling prepared for the background service.
+
+### Changed
+
+- **`InputRuntime`**: keyboard listener, light on/off shortcut and press colours are
+  bundled in one class (`start(context)`/`stop()`, no UI dependency) — a foreground
+  service (10.5) can own it later.
+- **`Keyboard.ensureDirect()`**: direct mode is set only when it does not already hold
+  (saves two HID commands per keystroke); `UserService.inputRead` waits with `poll()`
+  instead of a 4 ms sleep.
+
+### Measured
+
+- **10.4 latency key press → press colour at the LED** (app view: key event until the
+  single-LED fastset with echo): **6–7 ms** average (first press 19 ms) — target
+  < 30 ms met.
+
+[0.15.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.15.0
+
 ## [0.14.1] - 2026-12-20
 
 ### Changed

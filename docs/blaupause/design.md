@@ -250,7 +250,9 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   Foreground-Service übernehmen. Weiter: `Keyboard.ensureDirect()` überspringt den
   Direct-Modus, wenn er schon gilt; `UserService.inputRead` wartet mit `poll()`
   (kein 4-ms-Schlaf mehr).
-- **Offen:** Latenz Tastendruck → LED (Ziel < 30 ms); Kürzel im Hintergrund
+- **Latenz gemessen (10.4, 20.12.2026):** App-Sicht Tastenereignis → Einzel-LED-Fastset
+  mit Echo: **6–7 ms** (erster Druck 19 ms) — Ziel < 30 ms erfüllt.
+- **Offen:** Kürzel im Hintergrund
   (Service + `BOOT_COMPLETED`) – heute nur solange die App im Vordergrund ist;
   Latenz Druck→LED (10.4), Hintergrund/Snapshot (10.5/10.6), Firmware-Wunsch (10.7).
 
