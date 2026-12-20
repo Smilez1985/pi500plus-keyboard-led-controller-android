@@ -98,7 +98,7 @@
     <string name="light_none">None</string>
     <string name="patterns_color_preset">Colour: own preset…</string>
     <string name="patterns_color_preset_named">Colour: preset %1$s</string>
-    <string name="patterns_color_preset_title">Use which preset's colours?</string>
+    <string name="patterns_color_preset_title">Use which preset colours?</string>
     <string name="patterns_preview_preset">Preview: %1$s over preset %2$s — keep or reset</string>
     <string name="patterns_kept_preset">Kept: %1$s over preset %2$s (runs while the app is open)</string>
 </resources>
