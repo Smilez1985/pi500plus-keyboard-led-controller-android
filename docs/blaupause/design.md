@@ -48,7 +48,7 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 ### 2.2 Technik entschieden
 
 - **Sprache/Bau**: Java, Gradle, wie `ci-runner` (Android-Plugin 8.7.3, compileSdk 35,
-  minSdk 23). Build per GitHub Actions (JDK 21, Gradle 8.9), wie im Nachbar-Repo.
+  minSdk 24). Build per GitHub Actions (JDK 21, Gradle 8.9), wie im Nachbar-Repo.
   **Ablage:** Das Android-Projekt liegt unter `android/` (`settings.gradle.kts`,
   `build.gradle.kts`, `gradle.properties`, `app/`); die Repo-Wurzel trägt nur README,
   LICENSE, `docs/` und `.github/`.
@@ -105,12 +105,16 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 
 - **Eigener Release-Keystore, kein Play-Konto, kein bezahltes Zertifikat.** Jede APK
   ist mit einem selbst erzeugten Entwicklerzertifikat signiert (PKCS12, RSA 2048,
-  10 000 Tage, Alias `pi500key`), mit **V1 + V2 + V3 Signature Scheme**. Damit lässt
+  10 000 Tage, Alias `pi500key`), mit **V2 + V3 Signature Scheme** (0.1.1 zusätzlich V1).
+  Damit lässt
   sie sich auf Android/LineageOS normal per Tap installieren (`pm install` ohne
-  Root-Hacks) und bleibt über Updates dieselbe App. `minSdk = 23` ist Absicht:
-  Android Gradle Plugin 8.x setzt die V1-Signatur nur bei `minSdk < 24` wirklich um
-  (Google-Issue 134858541; gemessen 20.12.2026: mit `minSdk = 24` meldete
-  `apksigner verify` V1 = false, V2/V3 = true).
+  Root-Hacks) und bleibt über Updates dieselbe App. `minSdk = 24` verlangt die
+  Shizuku-Bibliothek (`dev.rikka.shizuku:api:13.1.5`, Manifest-Merge-Befund
+  20.12.2026: „minSdkVersion 23 cannot be smaller than 24“). Ab Android 7 (API 24)
+  prüft das System V2/V3; die V1-Signatur ist dort nicht nötig — und AGP 8.x lässt
+  sie bei `minSdk ≥ 24` weg (Google-Issue 134858541; gemessen: V1 = false,
+  V2/V3 = true). Die 0.1.1-APK war mit `minSdk 23` gebaut und trug V1+V2+V3; ab
+  0.1.2 ist V2/V3 aktiv.
 - **Warum dieselbe Signatur wichtig ist:** Shizuku merkt sich eine erteilte
   Berechtigung pro Paket und Signatur; Android behält die App-Daten (u. a.
   gespeicherte Muster im `PatternStore`) nur bei gleicher Signatur. Deshalb wird der
