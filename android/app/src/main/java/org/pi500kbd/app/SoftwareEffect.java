@@ -21,6 +21,9 @@ public final class SoftwareEffect {
     }
 
     public static final class Engine {
+        /** QMK rgb_matrix speed (0..255); firmware preview and software frames use the same value. */
+        public static final int SPEED = 128;
+
         private final List<Keyboard.Led> leds;
         private final int[] base;      // HSV per LED (0..255)
         private final int n;
@@ -161,14 +164,14 @@ public final class SoftwareEffect {
                 }
                 case 4: { // GRADIENT_UP_DOWN
                     for (int i = 0; i < n; i++) {
-                        int h = base[i * 3] + ((64 * leds.get(i).y) >> 5);
+                        int h = base[i * 3] + ((gradScale() * leds.get(i).y) >> 5);
                         set(i, h, base[i * 3 + 1], base[i * 3 + 2]);
                     }
                     break;
                 }
                 case 5: { // GRADIENT_LEFT_RIGHT
                     for (int i = 0; i < n; i++) {
-                        int h = base[i * 3] + ((64 * leds.get(i).x) >> 5);
+                        int h = base[i * 3] + ((gradScale() * leds.get(i).x) >> 5);
                         set(i, h, base[i * 3 + 1], base[i * 3 + 2]);
                     }
                     break;
@@ -286,7 +289,7 @@ public final class SoftwareEffect {
                 case 21:
                 case 22:
                 case 23: { // DUAL_BEACON, RAINBOW_BEACON, RAINBOW_PINWHEELS
-                    int t16 = scale16by8(tMs, 63) & 0xFF;
+                    int t16 = scale16by8(tMs, SPEED / 4) & 0xFF;
                     int sinv = sin8(t16) - 128;
                     int cosv = cos8(t16) - 128;
                     for (int i = 0; i < n; i++) {
@@ -419,8 +422,17 @@ public final class SoftwareEffect {
         }
 
         private static int timeI(long t) {
-            // effect_runner_i: time = scale16by8(g_rgb_timer, speed/4 + 1), speed = 255
-            return (int) (((t * 65L) >> 8) & 0xFF);
+            // effect_runner_i: time = scale16by8(g_rgb_timer, speed/4 + 1)
+            return scale16by8(t, SPEED / 4 + 1) & 0xFF;
+        }
+
+        private static int gradScale() {
+            // scale8(64, rgb_matrix_config.speed)
+            return scale8(64, SPEED);
+        }
+
+        private static int speedPlus1() {
+            return qadd8(SPEED, 1);
         }
 
         private static int qadd8(int a, int b) {
@@ -600,13 +612,15 @@ public final class SoftwareEffect {
                     // SOLID_REACTIVE_SIMPLE: dark at rest, brightens the hit key and decays
                     int lv = 0;
                     if (best >= 0) {
-                        lv = bestDist == 0 ? (int) (255 - best) : (int) Math.max(0, 255 - best - bestDist);
+                        long off = scale16by8(best, speedPlus1());
+                        int d = bestDist == 0 ? 0 : bestDist;
+                        lv = (int) Math.max(0, 255 - off - d);
                     }
                     set(i, h, base[i * 3 + 1], scale8(lv, v));
                 } else {
                     int offset = 255;
                     if (best >= 0) {
-                        int o = (int) Math.min(255, best + bestDist / 2);
+                        int o = (int) Math.min(255, scale16by8(best + bestDist / 2, speedPlus1()));
                         offset = o;
                     }
                     int add = scale8(255 - offset, 64);
@@ -635,7 +649,7 @@ public final class SoftwareEffect {
                     int dx = leds.get(i).x - leds.get(led).x;
                     int dy = leds.get(i).y - leds.get(led).y;
                     int dist = (int) Math.sqrt(dx * dx + dy * dy);
-                    long tick = tMs - t;
+                    long tick = scale16by8(tMs - t, speedPlus1());
                     if (tick > 255) {
                         continue;
                     }
@@ -658,7 +672,7 @@ public final class SoftwareEffect {
                 allOff();
             }
             if (tMs >= rainNext) {
-                rainNext = tMs + 65;
+                rainNext = tMs + (320 - SPEED);
                 int i = rnd.nextInt(n);
                 if ((rnd.nextInt(4) & 2) != 0) {
                     set(i, base[i * 3], base[i * 3 + 1], 0);
@@ -680,7 +694,7 @@ public final class SoftwareEffect {
             int rows = fractalGrid.length;
             int cols = matrix.length > 0 ? matrix[0].length : 0;
             if (tMs >= fractalNext) {
-                fractalNext = tMs + 187;
+                fractalNext = tMs + 3000 / scale16by8(qadd8(SPEED, 16), 16);
                 int mid = fractalMid;
                 for (int r = 0; r < rows; r++) {
                     for (int l = 0; l < mid - 1; l++) {

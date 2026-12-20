@@ -315,7 +315,7 @@ public class PatternsFragment extends Fragment {
             }
             final int baseHue = customColor ? customHue : Keyboard.getHue();
             final boolean fullRange = !customColor;
-            boolean ok = Keyboard.applyEffect(effectId, 255, customColor, customHue, 255);
+            boolean ok = Keyboard.applyEffect(effectId, SoftwareEffect.Engine.SPEED, customColor, customHue, 255);
             if (getActivity() == null) {
                 return;
             }
@@ -354,7 +354,8 @@ public class PatternsFragment extends Fragment {
         prepareEngine(true);
         softwareRunning = true;
         previewStart = SystemClock.elapsedRealtime();
-        animHandler.post(softwareTick);
+        new Thread(() -> Keyboard.setDirectMode(false)).start();
+        animHandler.postDelayed(softwareTick, 30);
     }
 
     private void stopSoftwarePreview() {
@@ -369,21 +370,23 @@ public class PatternsFragment extends Fragment {
                 softwareRunning = false;
                 return;
             }
+            if (softwareBusy) {
+                // one frame at a time: preview and keyboard always show the same frame
+                animHandler.postDelayed(this, 10);
+                return;
+            }
             long t = SystemClock.elapsedRealtime() - previewStart;
             if (engine == null) {
                 engine = new SoftwareEffect.Engine(ledList, customPresetHsv);
             }
             final int[] frame = engine.render(currentEffectId, t);
             keyboardView.setHsvState(frame);
-            if (!softwareBusy) {
-                softwareBusy = true;
-                new Thread(() -> {
-                    Keyboard.setDirectMode(false);
-                    Keyboard.sendDirectLeds(frame);
-                    softwareBusy = false;
-                }).start();
-            }
-            animHandler.postDelayed(this, 60);
+            softwareBusy = true;
+            new Thread(() -> {
+                Keyboard.sendDirectLeds(frame);
+                softwareBusy = false;
+                animHandler.postDelayed(softwareTick, 20);
+            }).start();
         }
     };
 
