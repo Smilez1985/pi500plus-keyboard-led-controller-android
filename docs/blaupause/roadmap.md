@@ -30,6 +30,12 @@
       Deutsch in `values-de/`), keine festen Texte im Code. Fertig: Systemsprache
       wechseln ändert die Oberfläche vollständig, Englisch und Deutsch vorhanden.
 
+- [ ] **0.5 Signierte Releases**: eigener Release-Keystore (außerhalb des Repos),
+      vier GitHub-Secrets, Workflow dekodiert `keystore.p12`, baut `assembleRelease`
+      mit V1+V2+V3-Signatur und löscht den Schlüssel wieder. Fertig: ein Push auf
+      `main` liefert ein signiertes Release-APK, `apksigner verify` bestätigt die
+      Signatur, und die App installiert per Tap auf dem Pi 500+.
+
 ### Etappe 1 — Rechte (Shizuku + Root)
 
 - [ ] **1.1 Shizuku-Anbindung**: Abhängigkeit `dev.rikka.shizuku:api`/`:provider`,
@@ -141,6 +147,18 @@
       und Installation in zwei Minuten.
 - [ ] **8.3 Release 0.1.0**: Version, Tag, Changelog-Abschnitt, APK im Release.
       Fertig: Changelog hat `## [0.1.0] - Datum`, Roadmap ist geleert.
+
+### Etappe 9 — Weg zu KonstaKANG (Endziel)
+
+- [ ] **9.1 Issue bei KonstaKANG** (`KonstaKANG`, LineageOS/AOSP für Raspberry Pi 5)
+      mit der fertigen App als Vorschlag: Pi 500+ LED-Steuerung + Firmware-Update in
+      Android, signiert, quelloffen (MIT). Fertig: Issue mit Link auf Repo,
+      Release-APK und Testbeleg auf dem Pi 500+.
+- [ ] **9.2 PR zum Aufnehmen** (z. B. in die Paketliste/Empfehlungen oder als
+      vorinstallierte App, je nach Antwort des Maintainers). Fertig: Antwort oder
+      Merge; Vorgehen mit dem Maintainer abgestimmt, nicht an ihm vorbei.
+- [ ] **9.3 Signatur-Mechanismus auf `ci-runner` übertragen** (eigener Keystore,
+      eigene Secrets). Fertig: `ci-runner`-APK ebenfalls signiert.
 
 ### Später (nach V1, nicht Teil einer Etappe)
 

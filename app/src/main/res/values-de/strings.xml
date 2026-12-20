@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pi 500+ Tastatur</string>
+    <string name="toolbar_title">Pi 500+ Tastatur</string>
+
+    <string name="nav_light">Licht</string>
+    <string name="nav_patterns">Muster</string>
+    <string name="nav_firmware">Firmware</string>
+    <string name="nav_info">Info</string>
+
+    <string name="action_check_firmware">Firmware Update prüfen</string>
+
+    <string name="light_title">Licht</string>
+    <string name="light_placeholder">Helligkeit, Farbe und Effekte erscheinen hier.</string>
+    <string name="patterns_title">Muster</string>
+    <string name="patterns_placeholder">Galerie und Muster-Editor erscheinen hier.</string>
+    <string name="firmware_title">Firmware</string>
+    <string name="firmware_placeholder">Tastatur-Version und Update erscheinen hier.</string>
+    <string name="info_title">Info</string>
+    <string name="info_placeholder">Rechte und Gerätedetails erscheinen hier.</string>
+    <string name="firmware_check_not_yet">Die Firmware-Prüfung ist noch nicht eingebaut.</string>
+</resources>

@@ -98,6 +98,30 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
   - `Pattern` / `PatternStore` — Farbmuster (85 HSV-Werte), app-lokal als JSON
   - `FirmwareManifest` / `FirmwarePlan` / `FirmwareUpdater` — Version, Plan, Flash
 
+### 2.3 Signatur und Release
+
+- **Eigener Release-Keystore, kein Play-Konto, kein bezahltes Zertifikat.** Jede APK
+  ist mit einem selbst erzeugten Entwicklerzertifikat signiert (PKCS12, RSA 2048,
+  10 000 Tage, Alias `pi500key`), mit **V1 + V2 + V3 Signature Scheme**. Damit lässt
+  sie sich auf Android/LineageOS normal per Tap installieren (`pm install` ohne
+  Root-Hacks) und bleibt über Updates dieselbe App.
+- **Warum dieselbe Signatur wichtig ist:** Shizuku merkt sich eine erteilte
+  Berechtigung pro Paket und Signatur; Android behält die App-Daten (u. a.
+  gespeicherte Muster im `PatternStore`) nur bei gleicher Signatur. Deshalb wird der
+  Schlüssel genau einmal erzeugt und nie gewechselt.
+- **Wo der Schlüssel liegt:** außerhalb des Repos (Ablageordner `keystore/` im
+  gemeinsamen Speicher, `0600`), **nie im Git**. Im GitHub-Repo liegen nur die
+  Secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`,
+  `SIGNING_KEY_PASSWORD`. Der Workflow dekodiert `keystore.p12` vor dem Build und
+  löscht ihn danach (`if: always()`); `keystore.p12`/`*.jks` sind in `.gitignore`.
+- **Bau findet auf GitHub Actions statt** (ubuntu x86_64, JDK 21, Gradle 8.9): die
+  Android-Build-Werkzeuge (`aapt2`) gibt es nur für x86_64 — im aarch64-Sandkasten
+  gemessen (20.12.2026): `aapt2` startet dort nicht (ELF-Interpreter x86_64).
+  Der Workflow baut `assembleDebug` und `assembleRelease` und lädt beide APKs als
+  Artefakt hoch.
+- Derselbe Mechanismus lässt sich später für `ci-runner` übernehmen (nur eigene
+  Secrets dort).
+
 ## 3. Oberfläche — übersichtlich, intuitiv, schön
 
 **Keine CLI-Optik.** Keine Textausgaben, keine Befehlsnamen in der Oberfläche. Große

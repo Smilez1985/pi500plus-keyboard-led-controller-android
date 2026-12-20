@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pi 500+ Keyboard</string>
+    <string name="toolbar_title">Pi 500+ Keyboard</string>
+
+    <string name="nav_light">Light</string>
+    <string name="nav_patterns">Patterns</string>
+    <string name="nav_firmware">Firmware</string>
+    <string name="nav_info">Info</string>
+
+    <string name="action_check_firmware">Check for firmware update</string>
+
+    <string name="light_title">Light</string>
+    <string name="light_placeholder">Brightness, colour and effects will appear here.</string>
+    <string name="patterns_title">Patterns</string>
+    <string name="patterns_placeholder">Gallery and pattern editor will appear here.</string>
+    <string name="firmware_title">Firmware</string>
+    <string name="firmware_placeholder">Keyboard version and update will appear here.</string>
+    <string name="info_title">Info</string>
+    <string name="info_placeholder">Permissions and device details will appear here.</string>
+    <string name="firmware_check_not_yet">Firmware check is not built yet.</string>
+</resources>

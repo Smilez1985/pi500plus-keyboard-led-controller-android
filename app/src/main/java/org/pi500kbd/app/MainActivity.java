@@ -1,0 +1,79 @@
+package org.pi500kbd.app;
+
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final String KEY_TAB = "tab";
+    private int currentTab = R.id.nav_light;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        if (savedInstanceState != null) {
+            currentTab = savedInstanceState.getInt(KEY_TAB, R.id.nav_light);
+        }
+        nav.setOnItemSelectedListener(item -> {
+            show(item.getItemId());
+            return true;
+        });
+        if (savedInstanceState == null) {
+            show(currentTab);
+        }
+        nav.setSelectedItemId(currentTab);
+    }
+
+    private void show(int id) {
+        currentTab = id;
+        Fragment fragment;
+        if (id == R.id.nav_patterns) {
+            fragment = new PatternsFragment();
+        } else if (id == R.id.nav_firmware) {
+            fragment = new FirmwareFragment();
+        } else if (id == R.id.nav_info) {
+            fragment = new InfoFragment();
+        } else {
+            fragment = new LightFragment();
+        }
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .commit();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.main_menu, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_check_firmware) {
+            Toast.makeText(this, R.string.firmware_check_not_yet, Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_TAB, currentTab);
+    }
+}
