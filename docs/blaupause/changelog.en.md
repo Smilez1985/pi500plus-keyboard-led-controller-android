@@ -24,6 +24,9 @@
 - **Press colour visible in the preview**: keys with a press colour now show their caption
   **bold, underlined and in the press colour** (before the press colour was stored but
   not visible).
+- **Press colour stays visible for at least 250 ms** (also on a short tap); key handler
+  with in-memory caches (keymap, press colours, direct buffer) and a serial queue — no
+  prefs read and no full `readDirectLeds` per keystroke any more.
 
 [0.14.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.14.1
 

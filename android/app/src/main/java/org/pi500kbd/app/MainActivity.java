@@ -1,6 +1,7 @@
 package org.pi500kbd.app;
 
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
@@ -23,6 +24,11 @@ public class MainActivity extends AppCompatActivity {
     private final Set<Integer> pressedKeys = new HashSet<>();
     private boolean comboFired;
     private final java.util.Map<Integer, int[]> pressBase = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Integer, Long> pressDownAt = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ExecutorService pressExec = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final android.os.Handler pressHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Minimum time the press colour stays visible (so a quick tap is seen). */
+    private static final long PRESS_MIN_MS = 250;
     private int[] keycodes;
 
     @Override
@@ -148,7 +154,7 @@ public class MainActivity extends AppCompatActivity {
         if (kc < 0) {
             return;
         }
-        new Thread(() -> {
+        pressExec.execute(() -> {
             try {
                 if (keycodes == null) {
                     keycodes = Keyboard.getKeycodes();
@@ -175,21 +181,35 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 if (down) {
-                    int[] cur = Keyboard.readDirectLeds();
+                    // base colour: cached direct buffer (updated by every send/read), read once if unknown
+                    int[] cur = Keyboard.getCachedDirect();
+                    if (cur == null || led * 3 + 2 >= cur.length) {
+                        cur = Keyboard.readDirectLeds();
+                    }
                     if (cur != null && led * 3 + 2 < cur.length) {
                         pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
                     }
+                    pressDownAt.put(led, SystemClock.elapsedRealtime());
                     Keyboard.setDirectMode(false);
                     Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
                 } else {
-                    int[] base = pressBase.remove(led);
-                    if (base != null) {
+                    Long t0 = pressDownAt.remove(led);
+                    long dt = t0 == null ? PRESS_MIN_MS : SystemClock.elapsedRealtime() - t0;
+                    long wait = Math.max(0, PRESS_MIN_MS - dt);
+                    final int[] base = pressBase.remove(led);
+                    if (base == null) {
+                        return;
+                    }
+                    if (wait == 0) {
                         Keyboard.sendSingleLed(led, base[0], base[1], base[2]);
+                    } else {
+                        pressHandler.postDelayed(() -> pressExec.execute(
+                                () -> Keyboard.sendSingleLed(led, base[0], base[1], base[2])), wait);
                     }
                 }
             } catch (Throwable ignored) {
             }
-        }).start();
+        });
     }
 
     @Override

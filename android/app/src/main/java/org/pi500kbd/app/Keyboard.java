@@ -53,6 +53,7 @@ public final class Keyboard {
     private static Info cachedInfo;
     private static List<Led> cachedLeds;
     private static int[] cachedKeycodes;
+    private static int[] cachedDirect;
 
     private Keyboard() {
     }
@@ -309,7 +310,20 @@ public final class Keyboard {
             }
             retrieved += count;
         }
+        cachedDirect = out.clone();
         return out;
+    }
+
+    /** Last known direct LED colours (updated by readDirectLeds/sendDirectLeds), or null. */
+    public static synchronized int[] getCachedDirect() {
+        return cachedDirect;
+    }
+
+    /** Updates the cache after the app changed all direct colours itself (e.g. preset loaded). */
+    public static synchronized void setCachedDirect(int[] hsv) {
+        if (hsv != null) {
+            cachedDirect = hsv.clone();
+        }
     }
 
     /** Sends direct LED colours to the keyboard (VialRGB 0x07/0x42, 9 LEDs per packet). */
@@ -335,6 +349,7 @@ public final class Keyboard {
             }
             sent += count;
         }
+        cachedDirect = hsv.clone();
         return true;
     }
 

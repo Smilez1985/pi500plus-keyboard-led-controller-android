@@ -11,7 +11,17 @@ public final class PressColours {
     private static final String PREFS = "pi500prefs";
     private static final String KEY = "press_colors";
 
+    private static Map<Integer, int[]> cache;
+
     private PressColours() {
+    }
+
+    /** In-memory cache (loaded once from prefs; updated by set/clear). */
+    public static synchronized Map<Integer, int[]> cached(Context ctx) {
+        if (cache == null) {
+            cache = load(ctx);
+        }
+        return cache;
     }
 
     public static Map<Integer, int[]> load(Context ctx) {
@@ -34,16 +44,17 @@ public final class PressColours {
     }
 
     public static int[] get(Context ctx, int idx) {
-        return load(ctx).get(idx);
+        return cached(ctx).get(idx);
     }
 
     public static void set(Context ctx, int idx, int h, int s, int v) {
-        Map<Integer, int[]> m = load(ctx);
+        Map<Integer, int[]> m = cached(ctx);
         m.put(idx, new int[]{h, s, v});
         save(ctx, m);
     }
 
     public static void clear(Context ctx) {
+        cached(ctx).clear();
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply();
     }
 

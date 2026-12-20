@@ -24,6 +24,9 @@
 - **Druckfarbe sichtbar in der Vorschau**: Tasten mit einer Druckfarbe zeigen ihr Kürzel
   jetzt **fett, unterstrichen und in der Druckfarbe** (vorher war die Druckfarbe nur
   gespeichert, nicht sichtbar).
+- **Druckfarbe bleibt mindestens 250 ms sichtbar** (auch beim kurzen Tippen); Tastenhandler
+  mit In-Memory-Caches (Keymap, Druckfarben, Direct-Puffer) und serieller Abarbeitung —
+  kein Prefs-Lesen und kein voller `readDirectLeds` mehr je Tastendruck.
 
 [0.14.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.14.1
 
