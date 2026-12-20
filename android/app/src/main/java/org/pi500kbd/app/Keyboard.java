@@ -360,8 +360,10 @@ public final class Keyboard {
 
     /** Saves the current direct LED colours (and the preset index) in the keyboard EEPROM. */
     public static synchronized boolean saveLighting() {
-        boolean ok = setCurrentPresetIndex(7, true);
-        ok &= checked(0xFC, 0x0D, null) != null;
+        // Save the direct LEDs FIRST: setting the preset index with save=1 reloads the
+        // previously saved LEDs into the current buffer (measured 20.12.2026).
+        boolean ok = checked(0xFC, 0x0D, null) != null;
+        ok &= setCurrentPresetIndex(7, true);
         return ok;
     }
 
