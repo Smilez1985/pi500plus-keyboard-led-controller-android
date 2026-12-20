@@ -89,9 +89,9 @@
 
 ### Stage 10 — Press colours & continuous operation
 
-- [ ] **10.7 Firmware wish `key_colors`**: issue text to `raspberrypi/vial-qmk`
-      (per-key base for effects). Done: issue referencing the recon.
-
+- [ ] **10.7 File the `key_colors` firmware wish**: issue text is ready in
+      `docs/issues/key_colors-upstream.md` — file it at `raspberrypi/vial-qmk`.
+      Done: issue is online (link noted here).
 ### Later (after V1, not part of a stage)
 
 - Keymap editing (VIA/Vial) and unlock/lock on user action.

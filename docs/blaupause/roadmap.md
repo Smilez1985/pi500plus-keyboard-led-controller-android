@@ -89,9 +89,9 @@
 
 ### Etappe 10 — Druckfarben & Dauerbetrieb
 
-- [ ] **10.7 Firmware-Wunsch `key_colors`**: Issue-Text an `raspberrypi/vial-qmk`
-      (Per-Tasten-Basis für Effekte). Fertig: Issue mit Bezug auf Recon.
-
+- [ ] **10.7 Firmware-Wunsch `key_colors` abschicken**: Issue-Text liegt bereit unter
+      `docs/issues/key_colors-upstream.md` — bei `raspberrypi/vial-qmk` einstellen.
+      Fertig: Issue ist online (Link hier notiert).
 ### Später (nach V1, nicht Teil einer Etappe)
 
 - Keymap-Bearbeitung (VIA/Vial) und Unlock/Lock auf Nutzeraktion.
