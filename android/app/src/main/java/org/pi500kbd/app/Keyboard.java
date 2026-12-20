@@ -123,7 +123,8 @@ public final class Keyboard {
                 cachedInfo = info;
                 return info;
             }
-            info.viaProtocol = ((r[2] & 0xFF) << 8) | (r[3] & 0xFF);
+            // Response "01 00 09 00": 16-bit big-endian version at bytes [1..2], as the Linux tool reads raw[1:3].
+            info.viaProtocol = ((r[1] & 0xFF) << 8) | (r[2] & 0xFF);
 
             byte[] vial = raw(new byte[]{(byte) 0xFE, 0x00});
             if (vial != null && vial.length >= 10) {
