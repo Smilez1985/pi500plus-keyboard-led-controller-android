@@ -80,4 +80,10 @@
     <string name="light_shortcut_capture">Jetzt die neue Tastenkombination drücken (Esc bricht ab)</string>
     <string name="light_shortcut_saved">Kürzel gespeichert: %1$s</string>
     <string name="light_shortcut_label">Kürzel: %1$s</string>
+    <string name="patterns_hint">Effekt antippen, um ihn auf der Tastatur zu testen</string>
+    <string name="patterns_preview">Vorschau: %1$s — behalten oder zurücksetzen</string>
+    <string name="patterns_keep">Behalten</string>
+    <string name="patterns_revert">Zurücksetzen</string>
+    <string name="patterns_kept">Behalten: %1$s</string>
+    <string name="patterns_reverted">Auf vorherigen Zustand zurückgesetzt</string>
 </resources>

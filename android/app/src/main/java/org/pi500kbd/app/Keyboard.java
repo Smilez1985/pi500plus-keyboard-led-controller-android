@@ -385,6 +385,33 @@ public final class Keyboard {
         return setCurrentPresetIndex(7, false);
     }
 
+    /** Raw 9-byte preset configuration (idx, flags, effect LE16, speed, fixed_hue, startup, hue, sat) or null. */
+    public static synchronized byte[] getPresetRaw(int idx) {
+        byte[] r = checked(0xFC, 0x05, new byte[]{(byte) idx});
+        if (r == null || r.length < 11) {
+            return null;
+        }
+        byte[] out = new byte[9];
+        System.arraycopy(r, 2, out, 0, 9);
+        return out;
+    }
+
+    /** Writes a raw 9-byte preset back (0xFC/0x06). */
+    public static synchronized boolean setPresetRaw(byte[] data9) {
+        return data9 != null && data9.length == 9 && checked(0xFC, 0x06, data9) != null;
+    }
+
+    /** Current preset index (0xFC/0x03, byte 2). */
+    public static synchronized int currentIndex() {
+        byte[] r = checked(0xFC, 0x03, null);
+        return (r != null && r.length >= 4) ? (r[2] & 0xFF) : -1;
+    }
+
+    /** Persists the temp preset 7 index (the effect currently shown on the keyboard). */
+    public static synchronized boolean keepEffect() {
+        return setCurrentPresetIndex(7, true);
+    }
+
     /** Applies a firmware effect (VialRGB effect id) to temp preset 7, global hue/sat used. */
     public static synchronized boolean applyEffect(int effectId, int speed) {
         byte[] preset = new byte[9];

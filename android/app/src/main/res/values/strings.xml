@@ -80,4 +80,10 @@
     <string name="light_shortcut_capture">Press the new key combination now (Esc cancels)</string>
     <string name="light_shortcut_saved">Shortcut saved: %1$s</string>
     <string name="light_shortcut_label">Shortcut: %1$s</string>
+    <string name="patterns_hint">Tap an effect to preview it on the keyboard</string>
+    <string name="patterns_preview">Preview: %1$s — keep or reset</string>
+    <string name="patterns_keep">Keep</string>
+    <string name="patterns_revert">Reset</string>
+    <string name="patterns_kept">Kept: %1$s</string>
+    <string name="patterns_reverted">Reset to the previous state</string>
 </resources>

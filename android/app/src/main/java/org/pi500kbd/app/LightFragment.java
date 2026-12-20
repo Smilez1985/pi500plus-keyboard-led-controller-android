@@ -127,7 +127,6 @@ public class LightFragment extends Fragment {
         view.findViewById(R.id.preset_export_button).setOnClickListener(v -> promptExportPreset());
         view.findViewById(R.id.preset_import_button)
                 .setOnClickListener(v -> importLauncher.launch(new String[]{"application/json", "*/*"}));
-        view.findViewById(R.id.light_effect_button).setOnClickListener(v -> promptEffect());
         return view;
     }
 
@@ -303,32 +302,6 @@ public class LightFragment extends Fragment {
                 }
                 if (caption != null) {
                     caption.setText(ok ? R.string.light_saved : R.string.light_save_failed);
-                }
-            });
-        }).start();
-    }
-
-    private void promptEffect() {
-        Context ctx = getContext();
-        if (ctx == null) {
-            return;
-        }
-        new AlertDialog.Builder(ctx)
-                .setTitle(R.string.light_effect_title)
-                .setItems(KeyEffects.NAMES, (d, i) -> applyEffect(i))
-                .show();
-    }
-
-    private void applyEffect(int effectId) {
-        new Thread(() -> {
-            boolean ok = Keyboard.applyEffect(effectId, 255);
-            if (getActivity() == null) {
-                return;
-            }
-            getActivity().runOnUiThread(() -> {
-                if (caption != null) {
-                    caption.setText(ok ? getString(R.string.light_effect_applied, KeyEffects.NAMES[effectId])
-                            : getString(R.string.light_send_failed));
                 }
             });
         }).start();
