@@ -294,26 +294,18 @@ public class PatternsFragment extends Fragment {
     /** Effect laid over the user's preset colours: the app animates it and sends Direct frames. */
     private void startSoftwarePreview(int effectId, String name) {
         if (!previewActive) {
+            previewActive = true;
             new Thread(() -> {
                 savedIndex = Keyboard.currentIndex();
                 savedPreset7 = Keyboard.getPresetRaw(7);
-                if (getActivity() == null) {
-                    return;
-                }
-                getActivity().runOnUiThread(() -> {
-                    previewActive = true;
-                    previewName = name;
-                    caption.setText(getString(R.string.patterns_preview_preset, name, customPresetName));
-                    keepButton.setEnabled(true);
-                    revertButton.setEnabled(true);
-                });
             }).start();
-        } else {
-            previewName = name;
-            if (caption != null) {
-                caption.setText(getString(R.string.patterns_preview_preset, name, customPresetName));
-            }
         }
+        previewName = name;
+        if (caption != null) {
+            caption.setText(getString(R.string.patterns_preview_preset, name, customPresetName));
+        }
+        keepButton.setEnabled(true);
+        revertButton.setEnabled(true);
         stopAnimation();
         softwareRunning = true;
         previewStart = SystemClock.elapsedRealtime();
