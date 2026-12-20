@@ -15,27 +15,14 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.2.0 veröffentlicht (Etappe 1 fertig); als Nächstes Etappe 2
+## Stand: 2026-12-20 — 0.3.0 veröffentlicht (Etappe 2.1–2.4 fertig); offen: 2.5 (Messung), dann Etappe 3
 
-### Etappe 2 — Erkennung (was hängt dran?)
+### Etappe 2 — Erkennung (Rest)
 
-- [ ] **2.1 Tastatur erkennen**: VID/PID, Produktstring → Modell (500/500+), Layout
-      (ISO/ANSI/JIS), Firmware-Version aus `bcdDevice`. Fertig: Karte „Tastatur:
-      Pi 500+ Keyboard (ISO), Firmware 1.20" auf dem Firmware-Bildschirm.
-- [ ] **2.2 `hidraw` dynamisch finden und öffnen**: alle
-      `/sys/class/hidraw/hidraw*/device/report_descriptor` nach VID `2e8a`, PID `0011`
-      und Usage Page `0xFF60`/`0x61` absuchen — **kein festes `hidraw3`** (nach
-      Update/Reset kann es `hidraw4` sein). Puffer leeren, Testabfrage (`0x01` →
-      VIA 9). Fertig: Antwort `01 00 09 …` erscheint auch nach Neu-Erkennung.
-- [ ] **2.5 Persistenter HID-Helfer** (Shizuku `UserService` oder dauerhafter
-      Root-Prozess) hält den `hidraw`-FD offen; Reports gehen über einen lokalen
-      Kanal hin und zurück, kein Prozess-Spawn pro Paket. Fertig: 10 Pakete
-      (85 LEDs) in einem Zug, messbar unter 5 ms je Paket (Vorgabe aus Messung:
-      offener FD 2,1 ms/Roundtrip, Spawn ~8 ms).
-- [ ] **2.3 Vial/VialRGB-Info lesen**: Protokoll 6, VialRGB-Flag, max. Helligkeit,
-      LED-Anzahl (85). Fertig: Werte stehen in der Info-Seite.
-- [ ] **2.4 LED-Geometrie laden** (`0x44` für 0–84): x, y, Flags, Reihe/Spalte.
-      Fertig: Geometrie ist im Speicher, einmalig gecacht.
+- [ ] **2.5 Latenz des persistenten HID-Helfers messen** — der UserService hält den
+      `hidraw`-FD offen (gebaut in 0.3.0); gemessen fehlt noch: 10 Pakete (85 LEDs,
+      ein Frame) im Zug, unter 5 ms je Paket. Fertig: Messwert notiert, Ergebnis
+      entweder bestätigt oder Kanal angepasst.
 
 ### Etappe 3 — Vorschau (das Bild)
 

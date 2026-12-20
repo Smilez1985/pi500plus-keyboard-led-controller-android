@@ -15,6 +15,30 @@
 
 ---
 
+## [0.3.0] - 2026-12-20
+
+Etappe 2: Erkennung. Auf dem Pi 500+ installiert und geprüft.
+
+### Added
+
+- **Tastatur-Erkennung** — USB-Gerät `2e8a:0011`/`0010` über sysfs: Modell, Layout
+  (ISO/ANSI/JIS), Firmware-Version aus `bcdDevice` (BCD). Firmware-Seite mit Knopf
+  „Tastatur erkennen“ zeigt z. B. „Tastatur: Pi 500+ Keyboard (ISO) / Firmware: 1.20“.
+- **hidraw dynamisch finden** — alle `/sys/class/hidraw/hidraw*/device/report_descriptor`
+  auf Usage Page `0xFF60`/`0x61` + `uevent` auf `2E8A`/`0011` absuchen (kein festes
+  `hidraw3`).
+- **Protokoll-Info** — VIA-Protokoll (9), Vial-Info (6, UID, VialRGB-Flag), VialRGB
+  (1, max. 255), LED-Anzahl (85) auf Firmware- und Info-Seite.
+- **LED-Geometrie** — `0x08/0x44` für alle LEDs (x, y, Flags, Row, Col), im Speicher
+  gecacht (`Keyboard.getLeds()`).
+
+### Changed
+
+- **UserService hält den hidraw-FD offen** (`hidOpen`/`hidExchange`/`hidClose` über
+  AIDL) — kein neuer Prozess pro Report.
+
+[0.3.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.3.0
+
 ## [0.2.0] - 2026-12-20
 
 Etappe 1: Shizuku + Root. Auf dem Pi 500+ installiert und geprüft.
