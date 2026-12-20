@@ -249,6 +249,16 @@ public class KeyboardView extends View {
         return c;
     }
 
+    public void selectAll() {
+        for (int i = 0; i < selected.length; i++) {
+            selected[i] = true;
+        }
+        invalidate();
+        if (selectionListener != null) {
+            selectionListener.onSelectionChanged(getSelectedCount());
+        }
+    }
+
     public void clearSelection() {
         for (int i = 0; i < selected.length; i++) {
             selected[i] = false;

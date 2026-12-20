@@ -92,4 +92,8 @@
     <string name="light_pipette">Pipette: pick a key colour</string>
     <string name="light_pipette_on">Pipette active — tap a coloured key</string>
     <string name="light_picked">Colour picked</string>
+    <string name="light_brightness">Brightness</string>
+    <string name="light_global_hue">Global hue</string>
+    <string name="light_all">All</string>
+    <string name="light_none">None</string>
 </resources>

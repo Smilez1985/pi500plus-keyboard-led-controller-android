@@ -92,4 +92,8 @@
     <string name="light_pipette">Pipette: Farbe einer Taste aufnehmen</string>
     <string name="light_pipette_on">Pipette aktiv — eine gefärbte Taste antippen</string>
     <string name="light_picked">Farbe aufgenommen</string>
+    <string name="light_brightness">Helligkeit</string>
+    <string name="light_global_hue">Farbton global</string>
+    <string name="light_all">Alle</string>
+    <string name="light_none">Keine</string>
 </resources>

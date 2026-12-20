@@ -42,6 +42,11 @@ public class LightFragment extends Fragment {
     private LinearLayout historyRow;
     private MaterialButton pipetteButton;
     private boolean pipetting;
+    private SeekBar seekBrightness;
+    private TextView valBrightness;
+    private HueBarView globalHueBar;
+    private long lastBrightSend;
+    private long lastHueSend;
     private final InputListener captureListener = new InputListener();
     private boolean lightingOn = true;
     private int[] undoState;
@@ -97,6 +102,12 @@ public class LightFragment extends Fragment {
         colorPicker = view.findViewById(R.id.sv_view);
         swatch = view.findViewById(R.id.custom_swatch);
         historyRow = view.findViewById(R.id.light_history_row);
+        seekBrightness = view.findViewById(R.id.seek_brightness);
+        valBrightness = view.findViewById(R.id.val_brightness);
+        globalHueBar = view.findViewById(R.id.global_hue_bar);
+        setupGlobalControls();
+        view.findViewById(R.id.light_all_button).setOnClickListener(v -> keyboardView.selectAll());
+        view.findViewById(R.id.light_none_button).setOnClickListener(v -> keyboardView.clearSelection());
         pipetteButton = view.findViewById(R.id.light_pipette_button);
         pipetteButton.setOnClickListener(v -> togglePipette());
         keyboardView.setOnLedPickListener(this::onKeyPicked);
@@ -150,6 +161,43 @@ public class LightFragment extends Fragment {
         loadFromKeyboard();
     }
 
+    /** Brightness (0xFC/0x09/0x0A) and global hue (0xFC/0x07/0x08): sliders affect the keyboard at once. */
+    private void setupGlobalControls() {
+        seekBrightness.setProgress(255);
+        valBrightness.setText("255");
+        seekBrightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                valBrightness.setText(String.valueOf(progress));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                final int value = seekBar.getProgress();
+                new Thread(() -> Keyboard.setBrightness(value)).start();
+            }
+        });
+        globalHueBar.setHue(0f);
+        globalHueBar.setListener((hueDeg, finished) -> {
+            int hue = Math.round(hueDeg * 255f / 360f);
+            long now = SystemClock.elapsedRealtime();
+            if (!finished && now - lastHueSend < 150) {
+                return;
+            }
+            lastHueSend = now;
+            new Thread(() -> Keyboard.setHue(hue)).start();
+            if (finished) {
+                customHueDeg = hueDeg;
+                colorPicker.setHue(hueDeg);
+                updateSwatch();
+            }
+        });
+    }
+
     private void loadFromKeyboard() {
         new Thread(() -> {
             List<Keyboard.Led> leds = Keyboard.getLeds();
@@ -164,6 +212,8 @@ public class LightFragment extends Fragment {
             }
             final List<Keyboard.Led> finalLeds = leds;
             final int[] direct = Keyboard.readDirectLeds();
+            final int brightness = Keyboard.getBrightness();
+            final int hue = Keyboard.getHue();
             final int[] kcs = Keyboard.getKeycodes();
             final int effect = Keyboard.currentEffect();
             final boolean german = Locale.getDefault().getLanguage().equals("de");
@@ -182,6 +232,12 @@ public class LightFragment extends Fragment {
                     labels[i] = KeyLabels.label(kc, german);
                 }
                 keyboardView.setLabels(labels);
+                if (seekBrightness != null) {
+                    seekBrightness.setProgress(brightness);
+                }
+                if (globalHueBar != null) {
+                    globalHueBar.setHue(hue * 360f / 255f);
+                }
                 if (effect >= 0) {
                     lightingOn = effect != 0;
                     updateLightToggle();

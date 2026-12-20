@@ -385,6 +385,22 @@ public final class Keyboard {
         return setCurrentPresetIndex(7, false);
     }
 
+    /** Global brightness (0xFC/0x09, byte 2; 0..255). */
+    public static synchronized int getBrightness() {
+        byte[] r = checked(0xFC, 0x09, null);
+        return (r != null && r.length >= 3) ? (r[2] & 0xFF) : 255;
+    }
+
+    /** Sets the global brightness (0xFC/0x0A, byte 2; 0..255). */
+    public static synchronized boolean setBrightness(int value) {
+        return checked(0xFC, 0x0A, new byte[]{(byte) (value & 0xFF)}) != null;
+    }
+
+    /** Sets the global hue (0xFC/0x08, byte 2; 0..255). */
+    public static synchronized boolean setHue(int value) {
+        return checked(0xFC, 0x08, new byte[]{(byte) (value & 0xFF)}) != null;
+    }
+
     /** Global hue (0xFC/0x07, byte 2; 0..255). */
     public static synchronized int getHue() {
         byte[] r = checked(0xFC, 0x07, null);
