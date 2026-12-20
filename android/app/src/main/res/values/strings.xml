@@ -38,6 +38,12 @@
     <string name="firmware_protocol_line">VIA %1$d · Vial %2$d · VialRGB %3$d (max %4$d) · %5$d LEDs · %6$s</string>
     <string name="firmware_error_line">Error: %1$s</string>
     <string name="kv_hint">Detecting keyboard…</string>
-    <string name="light_caption_test">Test state: all LEDs red — controls follow in stage 4</string>
     <string name="light_selected">Selected: %1$d</string>
+    <string name="light_select_hint">Tap keys, then choose a colour</string>
+    <string name="light_preview_applied">Preview sent to the keyboard — not saved yet</string>
+    <string name="light_send_failed">Could not send to the keyboard</string>
+    <string name="light_custom">Mix your own colour</string>
+    <string name="light_save">Apply &amp; save</string>
+    <string name="light_saved">Saved on the keyboard</string>
+    <string name="light_save_failed">Saving failed</string>
 </resources>

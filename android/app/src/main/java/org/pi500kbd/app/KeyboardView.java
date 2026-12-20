@@ -174,6 +174,29 @@ public class KeyboardView extends View {
         invalidate();
     }
 
+    /** Replaces the whole HSV state (3 values per LED, 0..255 like the keyboard). */
+    public void setHsvState(int[] state) {
+        int n = leds == null ? 0 : leds.size();
+        hsv = new float[n * 3];
+        if (state != null) {
+            System.arraycopy(state, 0, hsv, 0, Math.min(hsv.length, state.length));
+        }
+        invalidate();
+    }
+
+    /** Indices of all currently selected LEDs. */
+    public int[] getSelectedIndices() {
+        int c = getSelectedCount();
+        int[] out = new int[c];
+        int k = 0;
+        for (int i = 0; i < selected.length; i++) {
+            if (selected[i]) {
+                out[k++] = i;
+            }
+        }
+        return out;
+    }
+
     public void setLedHsv(int idx, int h, int s, int v) {
         if (leds == null || idx < 0 || idx >= leds.size()) {
             return;

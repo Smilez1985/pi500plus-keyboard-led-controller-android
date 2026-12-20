@@ -1,14 +1,20 @@
 package org.pi500kbd.app;
 
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
 import java.util.Locale;
@@ -17,6 +23,33 @@ public class LightFragment extends Fragment {
 
     private KeyboardView keyboardView;
     private TextView caption;
+    private LinearLayout paletteRow;
+    private SeekBar seekR;
+    private SeekBar seekG;
+    private SeekBar seekB;
+    private TextView valR;
+    private TextView valG;
+    private TextView valB;
+    private View swatch;
+
+    /** HSV 0..255, three values per LED -- the state the keyboard shows. */
+    private int[] state;
+    private boolean busy;
+
+    private static final int[][] PALETTE = {
+            {0, 0, 255},      // white (light only)
+            {0, 255, 255},    // red
+            {16, 255, 255},   // orange
+            {32, 255, 255},   // yellow
+            {64, 255, 255},   // lime
+            {85, 255, 255},   // green
+            {128, 255, 255},  // cyan
+            {170, 255, 255},  // blue
+            {191, 255, 255},  // violet
+            {213, 255, 255},  // magenta
+            {235, 255, 255},  // pink
+            {0, 0, 0}         // off
+    };
 
     @Nullable
     @Override
@@ -25,42 +58,205 @@ public class LightFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_light, container, false);
         keyboardView = view.findViewById(R.id.keyboard_view);
         caption = view.findViewById(R.id.light_caption);
-        keyboardView.setOnSelectionChangedListener(count ->
-                caption.setText(getString(R.string.light_selected, count)));
+        paletteRow = view.findViewById(R.id.palette_row);
+        seekR = view.findViewById(R.id.seek_r);
+        seekG = view.findViewById(R.id.seek_g);
+        seekB = view.findViewById(R.id.seek_b);
+        valR = view.findViewById(R.id.val_r);
+        valG = view.findViewById(R.id.val_g);
+        valB = view.findViewById(R.id.val_b);
+        swatch = view.findViewById(R.id.custom_swatch);
+        MaterialButton saveButton = view.findViewById(R.id.light_save_button);
+
+        keyboardView.setOnSelectionChangedListener(count -> updateCaption(count));
+        buildPalette();
+        setupSeekBar(seekR);
+        setupSeekBar(seekG);
+        setupSeekBar(seekB);
+        seekR.setProgress(255);
+        seekG.setProgress(255);
+        seekB.setProgress(255);
+        updateSwatch();
+
+        saveButton.setOnClickListener(v -> saveOnKeyboard());
         return view;
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        List<Keyboard.Led> leds = Keyboard.getLeds();
-        if (leds != null && !leds.isEmpty()) {
-            show(leds);
-        } else if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
-            new Thread(() -> {
-                Keyboard.detect();
-                final List<Keyboard.Led> loaded = Keyboard.getLeds();
-                if (getActivity() == null || loaded == null) {
+        loadFromKeyboard();
+    }
+
+    private void loadFromKeyboard() {
+        new Thread(() -> {
+            List<Keyboard.Led> leds = Keyboard.getLeds();
+            if (leds == null || leds.isEmpty()) {
+                if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
+                    Keyboard.detect();
+                    leds = Keyboard.getLeds();
+                }
+            }
+            if (leds == null || leds.isEmpty() || getActivity() == null) {
+                return;
+            }
+            final List<Keyboard.Led> finalLeds = leds;
+            final int[] direct = Keyboard.readDirectLeds();
+            final int[] kcs = Keyboard.getKeycodes();
+            final boolean german = Locale.getDefault().getLanguage().equals("de");
+            getActivity().runOnUiThread(() -> {
+                if (keyboardView == null) {
                     return;
                 }
-                getActivity().runOnUiThread(() -> show(loaded));
-            }).start();
+                keyboardView.setLeds(finalLeds);
+                if (direct != null) {
+                    state = direct;
+                    keyboardView.setHsvState(state);
+                }
+                String[] labels = new String[finalLeds.size()];
+                for (int i = 0; i < finalLeds.size(); i++) {
+                    int kc = (kcs != null && i < kcs.length) ? kcs[i] : 0;
+                    labels[i] = KeyLabels.label(kc, german);
+                }
+                keyboardView.setLabels(labels);
+                updateCaption(keyboardView.getSelectedCount());
+            });
+        }).start();
+    }
+
+    private void buildPalette() {
+        if (getActivity() == null) {
+            return;
+        }
+        int dp = Math.round(getResources().getDisplayMetrics().density);
+        int size = 42 * dp;
+        for (int i = 0; i < PALETTE.length; i++) {
+            View v = new View(getActivity());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins(4 * dp, 0, 4 * dp, 0);
+            v.setLayoutParams(lp);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(hsvColor(PALETTE[i][0], PALETTE[i][1], PALETTE[i][2]));
+            g.setStroke(dp, 0x55FFFFFF);
+            v.setBackground(g);
+            final int idx = i;
+            v.setOnClickListener(x -> applyColor(PALETTE[idx][0], PALETTE[idx][1], PALETTE[idx][2]));
+            paletteRow.addView(v);
         }
     }
 
-    private void show(List<Keyboard.Led> leds) {
-        if (keyboardView == null) {
+    private void setupSeekBar(SeekBar bar) {
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateSwatch();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                applyCustomRgb();
+            }
+        });
+    }
+
+    private void updateSwatch() {
+        int r = seekR.getProgress();
+        int g = seekG.getProgress();
+        int b = seekB.getProgress();
+        valR.setText(String.valueOf(r));
+        valG.setText(String.valueOf(g));
+        valB.setText(String.valueOf(b));
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(Color.rgb(r, g, b));
+        d.setCornerRadius(6 * getResources().getDisplayMetrics().density);
+        d.setStroke(Math.round(getResources().getDisplayMetrics().density), 0x44FFFFFF);
+        swatch.setBackground(d);
+    }
+
+    private static int hsvColor(int h, int s, int v) {
+        return Color.HSVToColor(new float[]{h * 360f / 255f, s / 255f, v / 255f});
+    }
+
+    private void applyCustomRgb() {
+        int r = seekR.getProgress();
+        int g = seekG.getProgress();
+        int b = seekB.getProgress();
+        float[] hsv = new float[3];
+        Color.RGBToHSV(r, g, b, hsv);
+        int h = Math.round(hsv[0] * 255f / 360f);
+        int s = Math.round(hsv[1] * 255f);
+        int v = Math.round(hsv[2] * 255f);
+        applyColor(h, s, v);
+    }
+
+    /** Preview: colour the selected keys on the preview AND on the real keyboard at once. */
+    private void applyColor(int h, int s, int v) {
+        int[] sel = keyboardView.getSelectedIndices();
+        if (sel.length == 0) {
+            caption.setText(R.string.light_select_hint);
             return;
         }
-        keyboardView.setLeds(leds);
-        keyboardView.setAllHsv(0, 255, 255);   // test state: all LEDs red
-        boolean german = Locale.getDefault().getLanguage().equals("de");
-        int[] kcs = Keyboard.getKeycodes();
-        String[] labels = new String[leds.size()];
-        for (int i = 0; i < leds.size(); i++) {
-            int kc = (kcs != null && i < kcs.length) ? kcs[i] : 0;
-            labels[i] = KeyLabels.label(kc, german);
+        if (state == null) {
+            return;
         }
-        keyboardView.setLabels(labels);
+        for (int idx : sel) {
+            if (idx * 3 + 2 < state.length) {
+                state[idx * 3] = h;
+                state[idx * 3 + 1] = s;
+                state[idx * 3 + 2] = v;
+                keyboardView.setLedHsv(idx, h, s, v);
+            }
+        }
+        sendPreview();
+    }
+
+    private void sendPreview() {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        final int[] snapshot = state.clone();
+        new Thread(() -> {
+            boolean ok = Keyboard.setDirectMode(false) && Keyboard.sendDirectLeds(snapshot);
+            busy = false;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (caption != null) {
+                    caption.setText(ok ? R.string.light_preview_applied : R.string.light_send_failed);
+                }
+            });
+        }).start();
+    }
+
+    private void saveOnKeyboard() {
+        new Thread(() -> {
+            boolean ok = state != null && Keyboard.saveLighting();
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (caption != null) {
+                    caption.setText(ok ? R.string.light_saved : R.string.light_save_failed);
+                }
+            });
+        }).start();
+    }
+
+    private void updateCaption(int count) {
+        if (caption == null) {
+            return;
+        }
+        if (count == 0) {
+            caption.setText(R.string.light_select_hint);
+        } else {
+            caption.setText(getString(R.string.light_selected, count));
+        }
     }
 }

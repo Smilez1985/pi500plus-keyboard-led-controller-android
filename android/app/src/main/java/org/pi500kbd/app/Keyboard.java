@@ -273,6 +273,98 @@ public final class Keyboard {
         return null;
     }
 
+    // ---------------------------------------------------------------- lighting ----
+
+    /**
+     * Reads the current direct LED colours (RPi 0xFC/0x0B), 9 LEDs per packet.
+     * Returns HSV triples 0..255 per LED (length 3 * n) or null when no keyboard is cached.
+     */
+    public static synchronized int[] readDirectLeds() {
+        List<Led> leds = cachedLeds;
+        if (leds == null || leds.isEmpty()) {
+            return null;
+        }
+        int n = leds.size();
+        int[] out = new int[n * 3];
+        int retrieved = 0;
+        while (retrieved < n) {
+            int count = Math.min(9, n - retrieved);
+            byte[] data = {(byte) (retrieved & 0xFF), (byte) ((retrieved >> 8) & 0xFF), 9};
+            byte[] resp = checked(0xFC, 0x0B, data);
+            if (resp == null) {
+                return out;
+            }
+            for (int i = 0; i < count; i++) {
+                int off = 5 + i * 3;
+                if (off + 2 >= resp.length) {
+                    break;
+                }
+                out[(retrieved + i) * 3] = resp[off] & 0xFF;
+                out[(retrieved + i) * 3 + 1] = resp[off + 1] & 0xFF;
+                out[(retrieved + i) * 3 + 2] = resp[off + 2] & 0xFF;
+            }
+            retrieved += count;
+        }
+        return out;
+    }
+
+    /** Sends direct LED colours to the keyboard (VialRGB 0x07/0x42, 9 LEDs per packet). */
+    public static synchronized boolean sendDirectLeds(int[] hsv) {
+        List<Led> leds = cachedLeds;
+        if (leds == null || hsv == null || hsv.length < leds.size() * 3) {
+            return false;
+        }
+        int n = leds.size();
+        int sent = 0;
+        while (sent < n) {
+            int count = Math.min(9, n - sent);
+            byte[] data = new byte[3 + count * 3];
+            data[0] = (byte) (sent & 0xFF);
+            data[1] = (byte) ((sent >> 8) & 0xFF);
+            data[2] = (byte) count;
+            for (int i = 0; i < count * 3; i++) {
+                data[3 + i] = (byte) hsv[sent * 3 + i];
+            }
+            if (checked(0x07, 0x42, data) == null) {
+                return false;
+            }
+            sent += count;
+        }
+        return true;
+    }
+
+    /**
+     * Switches the keyboard to the direct LED effect (preset 7, effect 1 = DIRECT).
+     * saveIndex=true writes the preset index into the keyboard's EEPROM.
+     */
+    public static synchronized boolean setDirectMode(boolean saveIndex) {
+        byte[] preset = new byte[9];
+        preset[0] = 7;               // temp preset index
+        preset[1] = (byte) 0xFF;     // flags: all LEDs
+        preset[2] = 1;               // effect = VIALRGB_EFFECT_DIRECT (uint16 LE)
+        preset[3] = 0;
+        preset[4] = (byte) 255;      // speed
+        preset[5] = 1;               // fixed hue
+        preset[6] = 2;               // startup animation B_FADE_VAL
+        preset[7] = (byte) 255;      // hue
+        preset[8] = (byte) 255;      // sat
+        if (checked(0xFC, 0x06, preset) == null) {
+            return false;
+        }
+        return setCurrentPresetIndex(7, saveIndex);
+    }
+
+    public static synchronized boolean setCurrentPresetIndex(int index, boolean saveIndex) {
+        return checked(0xFC, 0x04, new byte[]{(byte) index, (byte) (saveIndex ? 1 : 0)}) != null;
+    }
+
+    /** Saves the current direct LED colours (and the preset index) in the keyboard EEPROM. */
+    public static synchronized boolean saveLighting() {
+        boolean ok = setCurrentPresetIndex(7, true);
+        ok &= checked(0xFC, 0x0D, null) != null;
+        return ok;
+    }
+
     private static byte[] buildReport(int cmd, int sub, byte[] data) {
         byte[] report = new byte[33];
         report[0] = 0x00;
