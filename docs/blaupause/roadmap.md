@@ -15,19 +15,10 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.12.0 veröffentlicht (Effekte nach QMK, „Kein Effekt“, RAINDROPS über Preset); offen: 4.5 Zustand merken, 2.5 Latenz, 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
-
-### Etappe 2 — Erkennung (Rest)
-
-- [ ] **2.5 Latenz des persistenten HID-Helfers messen** — der UserService hält den
-      `hidraw`-FD offen (gebaut in 0.3.0); gemessen fehlt noch: 10 Pakete (85 LEDs,
-      ein Frame) im Zug, unter 5 ms je Paket. Fertig: Messwert notiert, Ergebnis
-      entweder bestätigt oder Kanal angepasst.
+## Stand: 2026-12-20 — 0.13.0 veröffentlicht (Zustand gemerkt, Latenz gemessen); offen: 10.3 Druckfarben, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
-- [ ] **4.5 Zustand merken**: letzter Zustand lokal gespeichert, beim Start
-      wiederhergestellt. Fertig: App-Neustart stellt den Zustand wieder her.
 
 ### Etappe 5 — Firmware-Update
 

@@ -72,7 +72,29 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
         if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
             shortcutListener.start(this::onShortcutKey);
+            restoreLastState();
         }
+    }
+
+    /** 4.5: re-applies the last kept effect after an app restart (keyboard lost its temp preset). */
+    private void restoreLastState() {
+        if (!LastState.MODE_EFFECT.equals(LastState.mode(this))) {
+            return;
+        }
+        final int effect = LastState.effect(this);
+        if (effect <= 0) {
+            return;
+        }
+        new Thread(() -> {
+            Keyboard.detect();
+            if (Keyboard.getLeds().isEmpty()) {
+                return;
+            }
+            int cur = Keyboard.currentEffect();
+            if (cur != effect) {
+                Keyboard.applyEffect(effect, SoftwareEffect.Engine.SPEED);
+            }
+        }).start();
     }
 
     @Override

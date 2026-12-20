@@ -13,7 +13,7 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.12.0 — keyboard detection, KeyboardView preview with physical ISO key
+> **Status:** 0.13.0 — keyboard detection, KeyboardView preview with physical ISO key
 > shapes and DE/EN captions, light page with palette, paint-style picker, live preview
 > on the real keyboard, apply & save, global on/off, undo/cancel, own presets with
 > JSON export/import, colour history and pipette, firmware effects in the Patterns tab

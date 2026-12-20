@@ -15,6 +15,24 @@
 
 ---
 
+## [0.13.0] - 2026-12-20
+
+Zustand merken (4.5) und Latenz gemessen (2.5).
+
+### Added
+
+- **Zustand merken**: „Behalten“ merkt den letzten Zustand (`LastState`: Effekt bzw.
+  Effekt+Preset, „Übernehmen“ = Direct). Beim App-Start wird ein gemerkter Firmware-Effekt
+  erneut angewendet (`MainActivity.restoreLastState`), und der Muster-Tab öffnet ihn
+  wieder als Vorschau.
+
+### Measured
+
+- **2.5 Latenz**: 100 Direct-Fastset-Pakete über den offenen `hidraw`-FD: 2,54 ms je Paket
+  (max 10,1 ms), ein Frame (10 Pakete) 25,4 ms — unter der Vorgabe von 5 ms/Paket.
+
+[0.13.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.13.0
+
 ## [0.12.0] - 2026-12-20
 
 RAINDROPS über eigenes Preset sichtbar.

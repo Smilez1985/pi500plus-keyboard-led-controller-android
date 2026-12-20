@@ -430,6 +430,9 @@ public class LightFragment extends Fragment {
             if (getActivity() == null) {
                 return;
             }
+            if (ok && getContext() != null) {
+                LastState.saveDirect(getContext());
+            }
             getActivity().runOnUiThread(() -> {
                 if (ok && keyboardView != null) {
                     // Selection is done: the next colour goes to newly tapped keys only.

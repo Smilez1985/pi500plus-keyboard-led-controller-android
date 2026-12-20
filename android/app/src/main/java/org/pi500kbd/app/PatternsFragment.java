@@ -139,6 +139,13 @@ public class PatternsFragment extends Fragment {
                     labels[i] = KeyLabels.label(kc, german);
                 }
                 keyboardView.setLabels(labels);
+                if (!previewActive && getContext() != null
+                        && LastState.MODE_EFFECT.equals(LastState.mode(getContext()))) {
+                    int lastEffect = LastState.effect(getContext());
+                    if (lastEffect > 0 && lastEffect < KeyEffects.NAMES.length) {
+                        preview(lastEffect);
+                    }
+                }
             });
         }).start();
     }
@@ -432,6 +439,7 @@ public class PatternsFragment extends Fragment {
                         .putInt("mix_effect", currentEffectId)
                         .putString("mix_preset", customPresetName)
                         .apply();
+                LastState.saveMix(getContext(), currentEffectId, customPresetName);
             }
             keepButton.setEnabled(false);
             revertButton.setEnabled(true);
@@ -447,6 +455,9 @@ public class PatternsFragment extends Fragment {
                 if (!ok) {
                     caption.setText(R.string.light_send_failed);
                     return;
+                }
+                if (getContext() != null) {
+                    LastState.saveEffect(getContext(), currentEffectId);
                 }
                 previewActive = false;
                 stopAnimation();

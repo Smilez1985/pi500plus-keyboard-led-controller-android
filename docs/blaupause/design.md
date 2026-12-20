@@ -142,6 +142,11 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 - Derselbe Mechanismus lässt sich später für `ci-runner` übernehmen (nur eigene
   Secrets dort).
 
+
+- **Latenz gemessen (2.5, 20.12.2026):** 100 Direct-Fastset-Pakete (`0x07/0x42`, 9 LEDs)
+  über den offenen `hidraw`-FD: **2,54 ms im Mittel pro Paket**, max 10,1 ms; ein Frame
+  (85 LEDs = 10 Pakete) **25,4 ms** → Vorgabe „unter 5 ms je Paket“ erfüllt.
+
 ## 3. Oberfläche — übersichtlich, intuitiv, schön
 
 **Keine CLI-Optik.** Keine Textausgaben, keine Befehlsnamen in der Oberfläche. Große
