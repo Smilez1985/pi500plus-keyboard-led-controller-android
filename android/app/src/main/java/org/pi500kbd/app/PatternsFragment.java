@@ -1,11 +1,12 @@
 package org.pi500kbd.app;
 
+import android.app.AlertDialog;
+import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -14,8 +15,6 @@ import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
 
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -43,6 +42,12 @@ public class PatternsFragment extends Fragment {
     private boolean customColor = false;
     private int customHue = 0;
     private String customColorName = "";
+    private String customPresetName = "";
+    private int[] customPresetHsv;
+    private MaterialButton stdButton;
+    private MaterialButton presetButton;
+    private boolean softwareRunning;
+    private boolean softwareBusy;
     private KeyboardView keyboardView;
     private List<Keyboard.Led> ledList;
     private int previewBaseHue = 255;
@@ -168,33 +173,85 @@ public class PatternsFragment extends Fragment {
         }
     }
 
-    /** Colour choices for the effect: firmware default or one of the palette colours (hue fixed). */
+    /**
+     * Colour source for an effect: firmware default, or one of the user's saved presets
+     * (the effect is then laid over the preset colours as a software animation).
+     */
     private void buildColorRow(LinearLayout row) {
         if (getContext() == null || row == null) {
             return;
         }
-        int dp = Math.round(getResources().getDisplayMetrics().density);
-        MaterialButton std = new MaterialButton(requireContext(), null,
+        stdButton = new MaterialButton(requireContext(), null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        std.setText(R.string.patterns_color_default);
-        std.setAllCaps(false);
-        std.setOnClickListener(v -> selectColor(false, 0, ""));
-        row.addView(std);
-        for (int k = 0; k < COLOR_HUES.length; k++) {
-            View v = new View(requireContext());
-            int size = 40 * dp;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-            lp.setMargins(3 * dp, 0, 3 * dp, 0);
-            v.setLayoutParams(lp);
-            GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(4 * dp);
-            g.setColor(Color.HSVToColor(new float[]{COLOR_HUES[k] * 360f / 255f, 1f, 1f}));
-            g.setStroke(dp, 0x55FFFFFF);
-            v.setBackground(g);
-            final int hue = COLOR_HUES[k];
-            final String name = COLOR_NAMES[k];
-            v.setOnClickListener(x -> selectColor(true, hue, name));
-            row.addView(v);
+        stdButton.setText(R.string.patterns_color_default);
+        stdButton.setAllCaps(false);
+        stdButton.setOnClickListener(v -> selectColor(false, 0, ""));
+        row.addView(stdButton);
+
+        presetButton = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        presetButton.setText(R.string.patterns_color_preset);
+        presetButton.setAllCaps(false);
+        presetButton.setOnClickListener(v -> promptPresetChoice());
+        row.addView(presetButton);
+    }
+
+    private void promptPresetChoice() {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        final List<String> names = new PatternStore(ctx).list();
+        if (names.isEmpty()) {
+            if (caption != null) {
+                caption.setText(R.string.preset_none);
+            }
+            return;
+        }
+        new AlertDialog.Builder(ctx)
+                .setTitle(R.string.patterns_color_preset_title)
+                .setItems(names.toArray(new String[0]), (d, i) -> choicePreset(names.get(i)))
+                .show();
+    }
+
+    private void choicePreset(String name) {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return;
+        }
+        int[] hsv = new PatternStore(ctx).load(name);
+        if (hsv == null) {
+            if (caption != null) {
+                caption.setText(R.string.preset_none);
+            }
+            return;
+        }
+        customColor = true;
+        customPresetName = name;
+        customPresetHsv = hsv;
+        if (presetButton != null) {
+            presetButton.setText(getString(R.string.patterns_color_preset_named, name));
+        }
+        if (previewActive && currentEffectId > 0) {
+            preview(currentEffectId);
+        }
+    }
+
+    private void selectColor(boolean custom, int hue, String name) {
+        customColor = custom;
+        if (!custom) {
+            customPresetName = "";
+            customPresetHsv = null;
+            if (presetButton != null) {
+                presetButton.setText(R.string.patterns_color_preset);
+            }
+        }
+        if (caption != null) {
+            caption.setText(custom ? getString(R.string.patterns_color_custom, name)
+                    : getString(R.string.patterns_color_default));
+        }
+        if (previewActive && currentEffectId > 0) {
+            preview(currentEffectId);
         }
     }
 
@@ -214,6 +271,11 @@ public class PatternsFragment extends Fragment {
     private void preview(int effectId) {
         currentEffectId = effectId;
         final String name = KeyEffects.NAMES[effectId];
+        if (customColor && customPresetHsv != null) {
+            startSoftwarePreview(effectId, name);
+            return;
+        }
+        stopSoftwarePreview();
         new Thread(() -> {
             if (!previewActive) {
                 savedIndex = Keyboard.currentIndex();
@@ -242,8 +304,77 @@ public class PatternsFragment extends Fragment {
         }).start();
     }
 
+    /** Effect laid over the user's preset colours: the app animates it and sends Direct frames. */
+    private void startSoftwarePreview(int effectId, String name) {
+        if (!previewActive) {
+            new Thread(() -> {
+                savedIndex = Keyboard.currentIndex();
+                savedPreset7 = Keyboard.getPresetRaw(7);
+                if (getActivity() == null) {
+                    return;
+                }
+                getActivity().runOnUiThread(() -> {
+                    previewActive = true;
+                    previewName = name;
+                    caption.setText(getString(R.string.patterns_preview_preset, name, customPresetName));
+                    keepButton.setEnabled(true);
+                    revertButton.setEnabled(true);
+                });
+            }).start();
+        } else {
+            previewName = name;
+            if (caption != null) {
+                caption.setText(getString(R.string.patterns_preview_preset, name, customPresetName));
+            }
+        }
+        stopAnimation();
+        softwareRunning = true;
+        previewStart = SystemClock.elapsedRealtime();
+        animHandler.post(softwareTick);
+    }
+
+    private void stopSoftwarePreview() {
+        softwareRunning = false;
+        animHandler.removeCallbacks(softwareTick);
+    }
+
+    private final Runnable softwareTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!softwareRunning || !previewActive || keyboardView == null || ledList == null) {
+                softwareRunning = false;
+                return;
+            }
+            long t = SystemClock.elapsedRealtime() - previewStart;
+            final int[] frame = SoftwareEffect.render(currentEffectId, ledList, t, customPresetHsv);
+            keyboardView.setHsvState(frame);
+            if (!softwareBusy) {
+                softwareBusy = true;
+                new Thread(() -> {
+                    Keyboard.setDirectMode(false);
+                    Keyboard.sendDirectLeds(frame);
+                    softwareBusy = false;
+                }).start();
+            }
+            animHandler.postDelayed(this, 60);
+        }
+    };
+
     private void keepPreview() {
         final String name = previewName;
+        if (softwareRunning) {
+            // A software mix cannot be stored in the keyboard firmware: remember it in the app.
+            if (getContext() != null) {
+                getContext().getSharedPreferences("pi500prefs", Context.MODE_PRIVATE).edit()
+                        .putInt("mix_effect", currentEffectId)
+                        .putString("mix_preset", customPresetName)
+                        .apply();
+            }
+            keepButton.setEnabled(false);
+            revertButton.setEnabled(true);
+            caption.setText(getString(R.string.patterns_kept_preset, name, customPresetName));
+            return;
+        }
         new Thread(() -> {
             boolean ok = Keyboard.keepEffect();
             if (getActivity() == null) {
@@ -264,6 +395,9 @@ public class PatternsFragment extends Fragment {
     }
 
     private void revertPreview() {
+        if (softwareRunning) {
+            stopSoftwarePreview();
+        }
         new Thread(() -> {
             boolean ok = true;
             if (savedPreset7 != null) {
@@ -276,7 +410,7 @@ public class PatternsFragment extends Fragment {
             if (getActivity() == null) {
                 return;
             }
-            final int[] direct = result ? Keyboard.readDirectLeds() : null;
+            final int[] direct = (result && !previewActive && customPresetHsv != null) ? null : (result ? Keyboard.readDirectLeds() : null);
             getActivity().runOnUiThread(() -> {
                 previewActive = false;
                 stopAnimation();

@@ -96,4 +96,9 @@
     <string name="light_global_hue">Farbton global</string>
     <string name="light_all">Alle</string>
     <string name="light_none">Keine</string>
+    <string name="patterns_color_preset">Farbe: eigenes Preset…</string>
+    <string name="patterns_color_preset_named">Farbe: Preset %1$s</string>
+    <string name="patterns_color_preset_title">Farben welches Presets nutzen?</string>
+    <string name="patterns_preview_preset">Vorschau: %1$s über Preset %2$s — behalten oder zurücksetzen</string>
+    <string name="patterns_kept_preset">Behalten: %1$s über Preset %2$s (läuft, solange die App offen ist)</string>
 </resources>
