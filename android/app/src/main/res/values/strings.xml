@@ -88,4 +88,8 @@
     <string name="patterns_reverted">Reset to the previous state</string>
     <string name="patterns_color_default">Colour: firmware default</string>
     <string name="patterns_color_custom">Colour: own (%1$s)</string>
+    <string name="light_history">Recently mixed</string>
+    <string name="light_pipette">Pipette: pick a key colour</string>
+    <string name="light_pipette_on">Pipette active — tap a coloured key</string>
+    <string name="light_picked">Colour picked</string>
 </resources>

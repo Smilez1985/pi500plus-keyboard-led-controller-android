@@ -25,6 +25,10 @@ public class KeyboardView extends View {
         void onSelectionChanged(int count);
     }
 
+    public interface OnLedPickListener {
+        void onLedPicked(int idx);
+    }
+
     private static final float MARGIN = 0.2f;        // world units (u)
     private static final float WORLD_W = 16.4f;      // 16u keyboard + 2 * margin
     private static final float WORLD_H = 6.4f;       // 6 rows + 2 * margin
@@ -44,6 +48,8 @@ public class KeyboardView extends View {
     private boolean[] keyEnter = new boolean[0];
     private float[] notchLeft = new float[0];
     private OnSelectionChangedListener selectionListener;
+    private OnLedPickListener pickListener;
+    private boolean pickMode;
 
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -224,6 +230,15 @@ public class KeyboardView extends View {
         this.selectionListener = l;
     }
 
+    /** Eyedropper mode: the next tap reports the tapped LED instead of toggling selection. */
+    public void setPickMode(boolean on) {
+        this.pickMode = on;
+    }
+
+    public void setOnLedPickListener(OnLedPickListener l) {
+        this.pickListener = l;
+    }
+
     public int getSelectedCount() {
         int c = 0;
         for (boolean b : selected) {
@@ -387,6 +402,12 @@ public class KeyboardView extends View {
             }
         }
         if (best >= 0) {
+            if (pickMode) {
+                if (pickListener != null) {
+                    pickListener.onLedPicked(best);
+                }
+                return true;
+            }
             selected[best] = !selected[best];
             invalidate();
             if (selectionListener != null) {

@@ -88,4 +88,8 @@
     <string name="patterns_reverted">Auf vorherigen Zustand zurückgesetzt</string>
     <string name="patterns_color_default">Farbe: Standard (Firmware)</string>
     <string name="patterns_color_custom">Farbe: eigene (%1$s)</string>
+    <string name="light_history">Zuletzt gemischt</string>
+    <string name="light_pipette">Pipette: Farbe einer Taste aufnehmen</string>
+    <string name="light_pipette_on">Pipette aktiv — eine gefärbte Taste antippen</string>
+    <string name="light_picked">Farbe aufgenommen</string>
 </resources>

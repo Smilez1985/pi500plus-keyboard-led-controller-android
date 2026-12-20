@@ -39,6 +39,9 @@ public class LightFragment extends Fragment {
     private View swatch;
     private MaterialButton onOffButton;
     private MaterialButton shortcutButton;
+    private LinearLayout historyRow;
+    private MaterialButton pipetteButton;
+    private boolean pipetting;
     private final InputListener captureListener = new InputListener();
     private boolean lightingOn = true;
     private int[] undoState;
@@ -93,6 +96,10 @@ public class LightFragment extends Fragment {
         hueBar = view.findViewById(R.id.hue_bar);
         colorPicker = view.findViewById(R.id.sv_view);
         swatch = view.findViewById(R.id.custom_swatch);
+        historyRow = view.findViewById(R.id.light_history_row);
+        pipetteButton = view.findViewById(R.id.light_pipette_button);
+        pipetteButton.setOnClickListener(v -> togglePipette());
+        keyboardView.setOnLedPickListener(this::onKeyPicked);
         MaterialButton saveButton = view.findViewById(R.id.light_save_button);
         onOffButton = view.findViewById(R.id.light_onoff_button);
         onOffButton.setOnClickListener(v -> toggleLighting());
@@ -103,18 +110,25 @@ public class LightFragment extends Fragment {
 
         keyboardView.setOnSelectionChangedListener(count -> updateCaption(count));
         buildPalette();
+        buildHistory();
 
         hueBar.setListener((hueDeg, finished) -> {
             customHueDeg = hueDeg;
             colorPicker.setHue(hueDeg);
             updateSwatch();
             applyToSelection(Math.round(hueDeg * 255f / 360f), customSat, customVal, finished);
+            if (finished) {
+                rememberColor(Math.round(hueDeg * 255f / 360f), customSat, customVal);
+            }
         });
         colorPicker.setListener((h, s, v, finished) -> {
             customSat = s;
             customVal = v;
             updateSwatch();
             applyToSelection(h, s, v, finished);
+            if (finished) {
+                rememberColor(h, s, v);
+            }
         });
 
         saveButton.setOnClickListener(v -> saveOnKeyboard());
@@ -209,6 +223,70 @@ public class LightFragment extends Fragment {
 
     private static int hsvColor(int h, int s, int v) {
         return Color.HSVToColor(new float[]{h * 360f / 255f, s / 255f, v / 255f});
+    }
+
+    private void rememberColor(int h, int s, int v) {
+        if (getContext() == null) {
+            return;
+        }
+        ColorHistory.add(getContext(), h, s, v);
+        buildHistory();
+    }
+
+    /** Recently mixed colours (max 10), tap = apply to the selected keys. */
+    private void buildHistory() {
+        if (historyRow == null || getContext() == null) {
+            return;
+        }
+        historyRow.removeAllViews();
+        int dp = Math.round(getResources().getDisplayMetrics().density);
+        for (int[] c : ColorHistory.get(getContext())) {
+            View v = new View(getContext());
+            int size = 46 * dp;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins(3 * dp, 0, 3 * dp, 0);
+            v.setLayoutParams(lp);
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(4 * dp);
+            g.setColor(hsvColor(c[0], c[1], c[2]));
+            g.setStroke(dp, 0x55FFFFFF);
+            v.setBackground(g);
+            v.setOnClickListener(x -> applyColor(c[0], c[1], c[2]));
+            historyRow.addView(v);
+        }
+    }
+
+    private void togglePipette() {
+        pipetting = !pipetting;
+        keyboardView.setPickMode(pipetting);
+        if (pipetting) {
+            caption.setText(R.string.light_pipette_on);
+        } else {
+            updateCaption(keyboardView.getSelectedCount());
+        }
+    }
+
+    /** Eyedropper: take the colour of the tapped key; selected keys get it at once. */
+    private void onKeyPicked(int idx) {
+        if (state == null || idx * 3 + 2 >= state.length) {
+            return;
+        }
+        int h = state[idx * 3];
+        int s = state[idx * 3 + 1];
+        int v = state[idx * 3 + 2];
+        pipetting = false;
+        keyboardView.setPickMode(false);
+        customHueDeg = h * 360f / 255f;
+        customSat = s;
+        customVal = v;
+        hueBar.setHue(customHueDeg);
+        colorPicker.setHsv(h, s, v);
+        updateSwatch();
+        if (keyboardView.getSelectedCount() > 0) {
+            applyToSelection(h, s, v, true);
+        } else if (caption != null) {
+            caption.setText(R.string.light_picked);
+        }
     }
 
     private void updateSwatch() {
