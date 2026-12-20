@@ -414,16 +414,25 @@ public final class Keyboard {
 
     /** Applies a firmware effect (VialRGB effect id) to temp preset 7, global hue/sat used. */
     public static synchronized boolean applyEffect(int effectId, int speed) {
+        return applyEffect(effectId, speed, false, 255, 255);
+    }
+
+    /**
+     * Applies a firmware effect to temp preset 7.
+     * fixedHue=false: the effect uses the global hue (firmware default colouring);
+     * fixedHue=true: the effect uses the given hue/sat (own colour) instead.
+     */
+    public static synchronized boolean applyEffect(int effectId, int speed, boolean fixedHue, int hue, int sat) {
         byte[] preset = new byte[9];
         preset[0] = 7;
         preset[1] = (byte) 0xFF;
         preset[2] = (byte) (effectId & 0xFF);
         preset[3] = (byte) ((effectId >> 8) & 0xFF);
         preset[4] = (byte) (speed & 0xFF);
-        preset[5] = 0;               // fixed hue = false -> global hue/sat
+        preset[5] = (byte) (fixedHue ? 1 : 0);
         preset[6] = 2;               // startup animation B_FADE_VAL
-        preset[7] = (byte) 255;
-        preset[8] = (byte) 255;
+        preset[7] = (byte) (hue & 0xFF);
+        preset[8] = (byte) (sat & 0xFF);
         if (checked(0xFC, 0x06, preset) == null) {
             Log.w("Pi500Kbd", "applyEffect: SET_MODE fehlgeschlagen");
             return false;

@@ -86,4 +86,6 @@
     <string name="patterns_revert">Zurücksetzen</string>
     <string name="patterns_kept">Behalten: %1$s</string>
     <string name="patterns_reverted">Auf vorherigen Zustand zurückgesetzt</string>
+    <string name="patterns_color_default">Farbe: Standard (Firmware)</string>
+    <string name="patterns_color_custom">Farbe: eigene (%1$s)</string>
 </resources>

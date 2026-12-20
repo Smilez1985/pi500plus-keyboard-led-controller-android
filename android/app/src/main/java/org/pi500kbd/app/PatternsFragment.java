@@ -3,9 +3,13 @@ package org.pi500kbd.app;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +33,14 @@ public class PatternsFragment extends Fragment {
     private byte[] savedPreset7;
     private int savedIndex = -1;
     private String previewName = "";
+    private int currentEffectId = -1;
+    private boolean customColor = false;
+    private int customHue = 0;
+    private String customColorName = "";
+    private static final int[][] COLOR_CHOICES = {
+            {0, "White"}, {0, "Red"}, {16, "Orange"}, {32, "Yellow"}, {64, "Lime"}, {85, "Green"},
+            {128, "Cyan"}, {170, "Blue"}, {191, "Violet"}, {213, "Magenta"}, {235, "Pink"}
+    };
 
     @Nullable
     @Override
@@ -41,6 +53,7 @@ public class PatternsFragment extends Fragment {
         revertButton = view.findViewById(R.id.patterns_revert_button);
         keepButton.setOnClickListener(v -> keepPreview());
         revertButton.setOnClickListener(v -> revertPreview());
+        buildColorRow();
         buildList();
         return view;
     }
@@ -67,14 +80,59 @@ public class PatternsFragment extends Fragment {
         }
     }
 
+    /** Colour choices for the effect: firmware default or one of the palette colours (hue fixed). */
+    private void buildColorRow() {
+        if (getContext() == null) {
+            return;
+        }
+        LinearLayout row = requireView().findViewById(R.id.patterns_color_list);
+        int dp = Math.round(getResources().getDisplayMetrics().density);
+        MaterialButton std = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        std.setText(R.string.patterns_color_default);
+        std.setAllCaps(false);
+        std.setOnClickListener(v -> selectColor(false, 0, ""));
+        row.addView(std);
+        for (int[] c : COLOR_CHOICES) {
+            View v = new View(requireContext());
+            int size = 40 * dp;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins(3 * dp, 0, 3 * dp, 0);
+            v.setLayoutParams(lp);
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(4 * dp);
+            g.setColor(Color.HSVToColor(new float[]{c[0] * 360f / 255f, 1f, 1f}));
+            g.setStroke(dp, 0x55FFFFFF);
+            v.setBackground(g);
+            final int hue = c[0];
+            final String name = c[1];
+            v.setOnClickListener(x -> selectColor(true, hue, name));
+            row.addView(v);
+        }
+    }
+
+    private void selectColor(boolean custom, int hue, String name) {
+        customColor = custom;
+        customHue = hue;
+        customColorName = name;
+        if (caption != null) {
+            caption.setText(custom ? getString(R.string.patterns_color_custom, name)
+                    : getString(R.string.patterns_color_default));
+        }
+        if (previewActive && currentEffectId > 0) {
+            preview(currentEffectId);
+        }
+    }
+
     private void preview(int effectId) {
+        currentEffectId = effectId;
         final String name = KeyEffects.NAMES[effectId];
         new Thread(() -> {
             if (!previewActive) {
                 savedIndex = Keyboard.currentIndex();
                 savedPreset7 = Keyboard.getPresetRaw(7);
             }
-            boolean ok = Keyboard.applyEffect(effectId, 255);
+            boolean ok = Keyboard.applyEffect(effectId, 255, customColor, customHue, 255);
             if (getActivity() == null) {
                 return;
             }
@@ -121,6 +179,7 @@ public class PatternsFragment extends Fragment {
             if (savedIndex >= 0) {
                 ok &= Keyboard.setCurrentPresetIndex(savedIndex, false);
             }
+            final boolean result = ok;
             if (getActivity() == null) {
                 return;
             }
@@ -128,7 +187,7 @@ public class PatternsFragment extends Fragment {
                 previewActive = false;
                 keepButton.setEnabled(false);
                 revertButton.setEnabled(false);
-                caption.setText(ok ? getString(R.string.patterns_reverted)
+                caption.setText(result ? getString(R.string.patterns_reverted)
                         : getString(R.string.light_send_failed));
             });
         }).start();
