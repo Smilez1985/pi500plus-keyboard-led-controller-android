@@ -10,4 +10,9 @@ public class InfoFragment extends PlaceholderFragment {
     protected int bodyRes() {
         return R.string.info_placeholder;
     }
+
+    @Override
+    protected boolean showLogo() {
+        return true;
+    }
 }

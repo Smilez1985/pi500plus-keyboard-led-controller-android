@@ -19,4 +19,5 @@
     <string name="info_title">Info</string>
     <string name="info_placeholder">Permissions and device details will appear here.</string>
     <string name="firmware_check_not_yet">Firmware check is not built yet.</string>
+    <string name="logo_content_description">App logo: mirrored Raspberry Pi logo glowing in RGB colours above a glowing keyboard</string>
 </resources>

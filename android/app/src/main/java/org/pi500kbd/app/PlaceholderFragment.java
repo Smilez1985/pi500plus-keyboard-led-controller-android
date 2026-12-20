@@ -19,6 +19,10 @@ abstract class PlaceholderFragment extends Fragment {
     @StringRes
     protected abstract int bodyRes();
 
+    protected boolean showLogo() {
+        return false;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -26,6 +30,8 @@ abstract class PlaceholderFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_placeholder, container, false);
         ((TextView) view.findViewById(R.id.placeholder_title)).setText(titleRes());
         ((TextView) view.findViewById(R.id.placeholder_body)).setText(bodyRes());
+        view.findViewById(R.id.placeholder_logo)
+                .setVisibility(showLogo() ? View.VISIBLE : View.GONE);
         return view;
     }
 }

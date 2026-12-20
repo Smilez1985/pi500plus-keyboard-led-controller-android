@@ -177,7 +177,19 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   Direct-LED-Muster schickt. Alle sind bearbeitbar/duplizierbar („Duplizieren" →
   eigenes Muster).
 
-### 3.4 Warum so
+### 3.4 App-Symbol und Logo
+
+- **Symbol (Launcher):** gespiegeltes Raspberry-Pi-Logo in leuchtenden RGB-Farben
+  über einer weiß leuchtenden Tastatur mit RGB-Streulicht, dunkler Hintergrund.
+  Erzeugt aus einem eigenen SVG (`tools/logo/`), nicht aus einem fremden Bild:
+  `make_logo.py` → `logo.svg`/`logo-1024.png`, `make_icons.py` → Legacy-Mipmaps
+  (mdpi–xxxhdpi) und adaptives Vordergrundbild (`drawable-nodpi/ic_launcher_foreground.png`);
+  das adaptive Icon (`mipmap-anydpi-v26`) setzt Hintergrund `#0B0B10`.
+- Die Logo-Form stammt aus Simple Icons (`raspberrypi.svg`, CC0); die Marke bleibt
+  Raspberry Pis Marke — die App ist inoffiziell (siehe README).
+- **In der App** wird das Logo auf der Info-Seite angezeigt (`drawable-nodpi/logo.png`).
+
+### 3.5 Warum so
 
 - **Antippen statt Formulare**: Der Nutzer sieht die Tastatur vor sich; er tippt die
   Taste an, die er meint. Das ist schneller als Matrixzeilen aus dem CLI.
