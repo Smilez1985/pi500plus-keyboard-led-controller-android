@@ -2,13 +2,13 @@ package org.pi500kbd.app;
 
 import android.content.Context;
 import android.os.RemoteException;
-import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
 
 import androidx.annotation.Keep;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FileDescriptor;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
@@ -22,7 +22,7 @@ public class UserService extends IUserService.Stub {
 
     private static final long TIMEOUT_SECONDS = 20;
 
-    private int hidFd = -1;
+    private FileDescriptor hidFd;
 
     @Keep
     public UserService() {
@@ -81,16 +81,16 @@ public class UserService extends IUserService.Stub {
         closeHid();
         try {
             hidFd = Os.open(path, OsConstants.O_RDWR, 0);
-            return hidFd;
+            return 0;
         } catch (Throwable t) {
-            hidFd = -1;
+            hidFd = null;
             return -1;
         }
     }
 
     @Override
     public byte[] hidExchange(byte[] report) {
-        if (hidFd < 0 || report == null) {
+        if (hidFd == null || report == null) {
             return null;
         }
         try {
@@ -106,8 +106,6 @@ public class UserService extends IUserService.Stub {
             byte[] out = new byte[n];
             System.arraycopy(buf, 0, out, 0, n);
             return out;
-        } catch (ErrnoException e) {
-            return null;
         } catch (Throwable t) {
             return null;
         }
@@ -119,12 +117,12 @@ public class UserService extends IUserService.Stub {
     }
 
     private void closeHid() {
-        if (hidFd >= 0) {
+        if (hidFd != null) {
             try {
                 Os.close(hidFd);
             } catch (Throwable ignored) {
             }
-            hidFd = -1;
+            hidFd = null;
         }
     }
 }
