@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Generate the Pi 500+ Keyboard LED app icon.
+"""Generate the Pi 500+ Keyboard LED app icon (trademark-free).
 
-Design: mirrored Raspberry Pi logo in glowing RGB colours above a white glowing
-keyboard that also spills RGB light.  Renders 1024x1024 PNG via cairosvg.
+Design: a neutral stylised glowing RGB keycap above a white glowing keyboard
+with RGB ambient light on a dark #0D0E12 background. No brand logos.
+Renders 1024x1024 PNG via cairosvg.
 """
-import re
-import sys
-import cairosvg
 from pathlib import Path
+import cairosvg
 
 OUT = Path(__file__).resolve().parent
-logo_svg = (Path(__file__).resolve().parent / "raspberrypi.svg").read_text()
-m = re.search(r'<path d="([^"]+)"', logo_svg)
-PATH = m.group(1)
 
 # ---------------------------------------------------------------- keyboard ----
 KB_W = 760.0
@@ -22,14 +18,13 @@ KEY_H = 46.0
 GAP = 7.0
 ROW_GAP = 10.0
 
-# width units per key: 1.0 = one unit key. ISO-ish rows.
 rows = [
-    (0.72, [1] + [1] * 13 + [1]),                      # function row
-    (1.0, [1] * 13 + [2.0]),                          # number row + backspace
-    (1.0, [1.5] + [1] * 12 + [1.5]),                  # tab row
-    (1.0, [1.75] + [1] * 11 + [2.25]),                # caps row + enter
-    (1.0, [1.25] + [1] * 11 + [2.75]),                # shift row
-    (1.0, [1.25, 1.25, 1.25] + [6.25] + [1.25, 1.25, 1.25]),  # space bar row
+    (0.72, [1] + [1] * 13 + [1]),                               # function row
+    (1.0, [1] * 13 + [2.0]),                                   # number row + backspace
+    (1.0, [1.5] + [1] * 12 + [1.5]),                           # tab row
+    (1.0, [1.75] + [1] * 11 + [2.25]),                         # caps row + enter
+    (1.0, [1.25] + [1] * 11 + [2.75]),                         # shift row
+    (1.0, [1.25, 1.25, 1.25] + [6.25] + [1.25, 1.25, 1.25]),   # space bar row
 ]
 
 keys = []
@@ -40,7 +35,7 @@ for k_scale, widths in rows:
     unit = (KB_W - (len(widths) - 1) * GAP) / units
     x = KB_X0
     for w in widths:
-        kw = w * unit if w == max(widths) else w * unit
+        kw = w * unit
         keys.append((x, y, kw, h))
         x += kw + GAP
     y += h + ROW_GAP
@@ -49,20 +44,20 @@ keys_svg = "\n".join(
     f'<rect x="{x:.1f}" y="{yy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="9" ry="9"/>'
     for (x, yy, w, h) in keys
 )
-kb_bottom = y - ROW_GAP
-kb_center_x = 512
-kb_center_y = (KB_Y0 + kb_bottom) / 2
 
-# ---------------------------------------------------------------- svg ---------
+# ---------------------------------------------------------------- keycap ------
+KEY_TOP = (386.0, 168.0, 252.0, 252.0)      # x, y, w, h
+KEY_INNER = (420.0, 202.0, 184.0, 184.0)    # inner top face outline
+
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#191a22"/>
-      <stop offset="1" stop-color="#07070b"/>
+      <stop offset="0" stop-color="#13141c"/>
+      <stop offset="1" stop-color="#0d0e12"/>
     </linearGradient>
-    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.65">
-      <stop offset="0" stop-color="#2b2c38" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.68">
+      <stop offset="0" stop-color="#232434" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#0d0e12" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="rgb" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0.00" stop-color="#ff2d55"/>
@@ -83,9 +78,18 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" vie
       <stop offset="0" stop-color="#ffffff"/>
       <stop offset="1" stop-color="#dfe3ee"/>
     </linearGradient>
-    <filter id="glowLogo" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="18" result="b1"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b2"/>
+    <linearGradient id="skirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d1f29"/>
+      <stop offset="1" stop-color="#12131a"/>
+    </linearGradient>
+    <radialGradient id="spillRed"><stop offset="0" stop-color="#ff2d55" stop-opacity="0.95"/><stop offset="1" stop-color="#ff2d55" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spillYellow"><stop offset="0" stop-color="#ffe600" stop-opacity="0.95"/><stop offset="1" stop-color="#ffe600" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spillCyan"><stop offset="0" stop-color="#1fe6ff" stop-opacity="0.95"/><stop offset="1" stop-color="#1fe6ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spillGreen"><stop offset="0" stop-color="#38e56f" stop-opacity="0.95"/><stop offset="1" stop-color="#38e56f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spillViolet"><stop offset="0" stop-color="#c33cff" stop-opacity="0.95"/><stop offset="1" stop-color="#c33cff" stop-opacity="0"/></radialGradient>
+    <filter id="glowLogo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b2"/>
       <feMerge>
         <feMergeNode in="b1"/><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/>
       </feMerge>
@@ -100,18 +104,13 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" vie
     <filter id="rgbSpillSmall" x="-60%" y="-120%" width="220%" height="340%">
       <feGaussianBlur stdDeviation="18"/>
     </filter>
-    <radialGradient id="spillRed"><stop offset="0" stop-color="#ff2d55" stop-opacity="0.95"/><stop offset="1" stop-color="#ff2d55" stop-opacity="0"/></radialGradient>
-    <radialGradient id="spillYellow"><stop offset="0" stop-color="#ffe600" stop-opacity="0.95"/><stop offset="1" stop-color="#ffe600" stop-opacity="0"/></radialGradient>
-    <radialGradient id="spillCyan"><stop offset="0" stop-color="#1fe6ff" stop-opacity="0.95"/><stop offset="1" stop-color="#1fe6ff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="spillGreen"><stop offset="0" stop-color="#38e56f" stop-opacity="0.95"/><stop offset="1" stop-color="#38e56f" stop-opacity="0"/></radialGradient>
-    <radialGradient id="spillViolet"><stop offset="0" stop-color="#c33cff" stop-opacity="0.95"/><stop offset="1" stop-color="#c33cff" stop-opacity="0"/></radialGradient>
   </defs>
 
-  <!-- background -->
+  <!-- background (adaptive background layer colour is #0D0E12) -->
   <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230" fill="url(#bg)"/>
   <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230" fill="url(#vignette)"/>
 
-  <!-- ambient RGB spill behind the logo and keyboard -->
+  <!-- ambient RGB spill -->
   <g filter="url(#rgbSpill)" opacity="0.55">
     <circle cx="300" cy="330" r="170" fill="url(#spillRed)"/>
     <circle cx="512" cy="260" r="170" fill="url(#spillYellow)"/>
@@ -121,16 +120,19 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" vie
     <ellipse cx="512" cy="790" rx="420" ry="80" fill="url(#spillCyan)"/>
   </g>
 
-  <!-- mirrored Raspberry Pi logo, glowing RGB -->
-  <g filter="url(#glowLogo)" transform="translate(308,108) scale(17) translate(24,0) scale(-1,1)">
-    <path d="{PATH}" fill="url(#rgb)"/>
+  <!-- keycap: glowing RGB top face with skirt -->
+  <polygon points="386,390 638,390 682,470 342,470" fill="url(#skirt)"/>
+  <polygon points="386,390 638,390 682,470 342,470" fill="none" stroke="url(#rgb)" stroke-width="5" opacity="0.65"
+           filter="url(#glowKey)"/>
+  <g filter="url(#glowLogo)">
+    <rect x="{KEY_TOP[0]}" y="{KEY_TOP[1]}" width="{KEY_TOP[2]}" height="{KEY_TOP[3]}" rx="52" ry="52" fill="url(#rgb)"/>
   </g>
-  <!-- crisp top layer for definition -->
-  <g transform="translate(308,108) scale(17) translate(24,0) scale(-1,1)">
-    <path d="{PATH}" fill="url(#rgb)" opacity="0.95"/>
-  </g>
+  <rect x="{KEY_TOP[0]}" y="{KEY_TOP[1]}" width="{KEY_TOP[2]}" height="{KEY_TOP[3]}" rx="52" ry="52" fill="url(#rgb)" opacity="0.95"/>
+  <rect x="{KEY_INNER[0]}" y="{KEY_INNER[1]}" width="{KEY_INNER[2]}" height="{KEY_INNER[3]}" rx="34" ry="34"
+        fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="7"/>
+  <rect x="424" y="206" width="120" height="26" rx="13" fill="#ffffff" opacity="0.28"/>
 
-  <!-- keyboard RGB spill (coloured, blurred) -->
+  <!-- keyboard RGB spill -->
   <g filter="url(#rgbSpillSmall)" opacity="0.9" fill="url(#rgb2)">
     {keys_svg}
   </g>
@@ -140,7 +142,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" vie
     {keys_svg}
   </g>
 
-  <!-- subtle RGB rim-light lines on the keyboard top edge -->
+  <!-- RGB rim-light line on the keyboard top edge -->
   <rect x="{KB_X0 - 10:.0f}" y="{KB_Y0 - 22:.0f}" width="{KB_W + 20:.0f}" height="10" rx="5" fill="url(#rgb)" filter="url(#glowKey)" opacity="0.9"/>
 </svg>
 '''

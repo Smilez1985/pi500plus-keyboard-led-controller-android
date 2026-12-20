@@ -179,14 +179,20 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 
 ### 3.4 App-Symbol und Logo
 
-- **Symbol (Launcher):** gespiegeltes Raspberry-Pi-Logo in leuchtenden RGB-Farben
-  über einer weiß leuchtenden Tastatur mit RGB-Streulicht, dunkler Hintergrund.
-  Erzeugt aus einem eigenen SVG (`tools/logo/`), nicht aus einem fremden Bild:
-  `make_logo.py` → `logo.svg`/`logo-1024.png`, `make_icons.py` → Legacy-Mipmaps
-  (mdpi–xxxhdpi) und adaptives Vordergrundbild (`drawable-nodpi/ic_launcher_foreground.png`);
-  das adaptive Icon (`mipmap-anydpi-v26`) setzt Hintergrund `#0B0B10`.
-- Die Logo-Form stammt aus Simple Icons (`raspberrypi.svg`, CC0); die Marke bleibt
-  Raspberry Pis Marke — die App ist inoffiziell (siehe README).
+- **Symbol (Launcher):** ein **eigenes, markenfreies Motiv** — eine stilisierte,
+  leuchtende RGB-Tastenkappe (Keycap) über einer weiß leuchtenden Tastatur mit
+  RGB-Streulicht auf dunklem Grund. **Kein Raspberry-Pi-Logo, kein ®** — damit für
+  F-Droid / IzzyOnDroid und eine spätere Aufnahme bei KonstaKANG kein Markenproblem
+  entsteht. Erzeugt aus einem eigenen SVG (`tools/logo/`): `make_logo.py` →
+  `logo.svg`/`logo-1024.png`, `make_icons.py` → Legacy-Mipmaps (mdpi–xxxhdpi) und
+  adaptives Vordergrundbild (`drawable-nodpi/ic_launcher_foreground.png`).
+- **Adaptive-Icon-Safe-Zone:** Leinwand 108 dp (432 px), Motiv um 33 % kleiner als
+  die Vollversion skaliert und mittig zentriert, sodass die feste Motiv-Bounding-Box
+  vollständig im **66-dp-Sicherheitskreis** (Radius 132 px) liegt (gemessen: größter
+  Eckradius 130,1 px) — runde/Squircle-Masken schneiden keine Tastenecken ab.
+- **Hintergrund** ist ein eigener Adaptive-Icon-Layer (`@color/ic_launcher_background`
+  = `#0D0E12`, `mipmap-anydpi-v26/ic_launcher*.xml`), damit beim Maskieren nirgends
+  ein schwarzer Rand durchblitzt.
 - **In der App** wird das Logo auf der Info-Seite angezeigt (`drawable-nodpi/logo.png`).
 
 ### 3.5 Warum so
