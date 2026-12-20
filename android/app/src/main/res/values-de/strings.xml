@@ -20,4 +20,14 @@
     <string name="info_placeholder">Rechte und Gerätedetails erscheinen hier.</string>
     <string name="firmware_check_not_yet">Die Firmware-Prüfung ist noch nicht eingebaut.</string>
     <string name="logo_content_description">App-Logo: gespiegeltes Raspberry-Pi-Logo in leuchtenden RGB-Farben über einer leuchtenden Tastatur</string>
+    <string name="info_shizuku_running">Shizuku: läuft</string>
+    <string name="info_shizuku_missing">Shizuku: nicht erreichbar</string>
+    <string name="info_perm_granted">Shizuku-Berechtigung: erteilt</string>
+    <string name="info_perm_denied">Shizuku-Berechtigung: nicht erteilt</string>
+    <string name="info_root_unknown">Root-Befehl: noch nicht geprüft</string>
+    <string name="info_root_ok">Root-Befehl: OK über %2$s (%1$s)</string>
+    <string name="info_root_failed">Root-Befehl: fehlgeschlagen (%1$s)</string>
+    <string name="info_request_permission">Shizuku-Berechtigung anfordern</string>
+    <string name="info_test_root">Root-Befehl testen (id)</string>
+    <string name="info_testing">Prüfe…</string>
 </resources>
