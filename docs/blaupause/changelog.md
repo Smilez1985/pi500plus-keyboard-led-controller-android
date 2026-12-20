@@ -15,6 +15,34 @@
 
 ---
 
+## [0.5.0] - 2026-12-20
+
+Licht-Steuerung mit Palette, Malpalette und Sofort-Vorschau. Auf dem Pi 500+ geprüft.
+
+### Added
+
+- **Echter Zustand im Bild** — die Licht-Seite liest die direkten LED-Farben aus der
+  Tastatur (`0xFC/0x0B`) und zeigt sie als HSV: v=0 schwarz/aus, s=0 weiß (nur Licht).
+- **Farbpalette** rechts neben der Vorschau: 12 quadratische Felder (52 dp, eng
+  gesetzt), Weiß/Rot/Orange/Gelb/Limette/Grün/Cyan/Blau/Violett/Magenta/Pink/Aus.
+- **Malpalette** — Farbton-Leiste (`HueBarView`) und Sättigungs-/Helligkeitsfeld
+  (`ColorPickerView`, wie im Malprogramm) mit Marker und Mischfeld-Vorschau.
+- **Sofort-Vorschau auf der echten Tastatur** — Farbe wählen färbt die ausgewählten
+  Tasten in der Vorschau und sofort an der Tastatur (Direct-Modus Preset 7,
+  Direct-Fastset `0x07/0x42`, 9 LEDs/Paket; während des Ziehens auf 150 ms gedrosselt).
+- **„Übernehmen“** speichert die Direct-LEDs (`0xFC/0x0D`) und den Preset-Index
+  (`0xFC/0x04`, save=1) im EEPROM der Tastatur.
+
+### Fixed
+
+- Absturz beim Öffnen der Licht-Seite (`int[]`→`float[]`-Kopie in `setHsvState`).
+- Absturz in `InfoFragment`, wenn der Tab während des Hintergrund-Threads verlassen
+  wurde (`getString` auf abgetrenntem Fragment).
+- Speicher-Reihenfolge: `saveLighting` speichert erst die Direct-LEDs, dann den
+  Preset-Index — vorher lud `setCurrentPresetIndex(7, save=1)` die alten Werte zurück.
+
+[0.5.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.5.0
+
 ## [0.4.0] - 2026-12-20
 
 Etappe 3: Vorschau (KeyboardView). Auf dem Pi 500+ installiert und geprüft.

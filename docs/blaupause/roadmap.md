@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.4.0 veröffentlicht (Etappe 3 fertig); offen: 2.5 (Messung), dann Etappe 4
+## Stand: 2026-12-20 — 0.5.0 veröffentlicht (Licht-Steuerung, Teile von Etappe 6); offen: Etappe 4 (Helligkeit/Effekte/Zustand), 2.5, 6-Rest, 5 (Firmware)
 
 ### Etappe 2 — Erkennung (Rest)
 
@@ -64,18 +64,14 @@
 - [ ] **5.7 Gerätetest**: 1.11→1.20 durch die App (oder Rückweg 1.20→1.11→1.20).
       Fertig: App meldet danach 1.20 und LEDs sind steuerbar.
 
-### Etappe 6 — Eigene Muster
+### Etappe 6 — Eigene Muster (Rest)
 
-- [ ] **6.1 Direct-Fastset senden**: 85 LED-Farben in 9er-Paketen (`0x07/0x42`).
-      Fertig: ein selbst gerechnetes Muster erscheint auf der Tastatur.
-- [ ] **6.2 Auswahlmodus im `KeyboardView`**: Tippen wählt aus/ab, „Alle"/„Keine",
-      sichtbarer Auswahlmodus. Fertig: mehrere Tasten gleichzeitig auswählbar.
-- [ ] **6.3 Farbwähler** (Farbrad oder Hue/Sättigung/Helligkeit) mit Vorschau.
-      Fertig: gewählte Farbe wird auf ausgewählte Tasten angewendet.
+- [ ] **6.2b Auswahl schnell**: „Alle“/„Keine“-Knöpfe neben der Vorschau
+      (Tippen wählt aus/ab — gebaut in 0.5.0).
 - [ ] **6.4 `PatternStore`**: Muster als JSON app-lokal speichern/laden/umbenennen/
       löschen. Fertig: Speichern und App-Neustart behält das Muster.
-- [ ] **6.5 „In Tastatur speichern"/„laden"** (`0xFC/0x0D/0x0E`), soweit das
-      Protokoll es zulässt; Grenzen messen. Fertig: Muster überlebt Einschalten.
+- [ ] **6.5b „Aus Tastatur laden“** (`0xFC/0x0E`): das im EEPROM gespeicherte Muster
+      zurück in die App holen (Speichern `0xFC/0x0D` ist gebaut).
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 
