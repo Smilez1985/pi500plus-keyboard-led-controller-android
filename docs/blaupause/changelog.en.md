@@ -17,6 +17,24 @@
 
 ---
 
+## [0.17.0] - 2026-12-21
+
+Snapshot (10.6) and light-off against the background mix.
+
+### Added
+
+- **Snapshot on "Keep" of a software mix**: the current frame is also written to the
+  keyboard as direct LEDs (`0xFC/0x0D`, index 7) — after a reboot without the service the
+  colours glow as a still image.
+
+### Fixed
+
+- **Light on/off stayed on, shortcut had no effect**: the background software mix kept
+  sending frames (incl. `ensureDirect`) and switched the light on again. Switching off now
+  stops the mix first; switching on restarts a remembered mix (`LastState` mode=mix).
+
+[0.17.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.17.0
+
 ## [0.16.0] - 2026-12-20
 
 Background service (10.5): shortcut, press colours and software mix keep running with the app closed.

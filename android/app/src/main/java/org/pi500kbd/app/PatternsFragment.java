@@ -444,6 +444,17 @@ public class PatternsFragment extends Fragment {
             if (getContext() != null) {
                 LightingService.startMix(getContext(), currentEffectId, customPresetName);
             }
+            // 10.6 snapshot: write the current frame to the keyboard flash as a still image
+            final int[] frame = engine != null
+                    ? engine.render(currentEffectId, SystemClock.elapsedRealtime() - previewStart)
+                    : customPresetHsv;
+            if (frame != null) {
+                new Thread(() -> {
+                    Keyboard.setDirectMode(false);
+                    Keyboard.sendDirectLeds(frame);
+                    Keyboard.saveLighting();
+                }).start();
+            }
             stopSoftwarePreview();
             keepButton.setEnabled(false);
             revertButton.setEnabled(true);

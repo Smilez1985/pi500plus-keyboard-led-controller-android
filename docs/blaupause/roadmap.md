@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.16.0 veröffentlicht (Hintergrunddienst 10.5); offen: 10.6 Snapshot, 10.7 Firmware-Wunsch, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
+## Stand: 2026-12-21 — 0.17.0 veröffentlicht (Hintergrunddienst, Snapshot); offen: 10.7 Firmware-Wunsch, Etappe 5 (Firmware), 7 (Galerie), 8 (Feinschliff/Release 1.0.0), 9 (KonstaKANG)
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -89,9 +89,6 @@
 
 ### Etappe 10 — Druckfarben & Dauerbetrieb
 
-- [ ] **10.6 Snapshot-Option**: „Beim Beenden als Standbild in die Tastatur schreiben“
-      (letzter Frame per `0xFC/0x0D` + Index 7) — Farbe bleibt garantiert nach Neustart.
-      Fertig: Schalter + Test mit Reboot.
 - [ ] **10.7 Firmware-Wunsch `key_colors`**: Issue-Text an `raspberrypi/vial-qmk`
       (Per-Tasten-Basis für Effekte). Fertig: Issue mit Bezug auf Recon.
 

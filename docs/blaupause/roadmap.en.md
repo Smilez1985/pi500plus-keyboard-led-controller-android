@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-20 — 0.16.0 released (background service 10.5); open: 10.6 snapshot, 10.7 firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
+## Status: 2026-12-21 — 0.17.0 released (background service, snapshot); open: 10.7 firmware wish, stage 5 (firmware), 7 (gallery), 8 (polish/release 1.0.0), 9 (KonstaKANG)
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -89,9 +89,6 @@
 
 ### Stage 10 — Press colours & continuous operation
 
-- [ ] **10.6 Snapshot option**: "write to the keyboard as a still image on exit"
-      (last frame via `0xFC/0x0D` + index 7) — colours remain after reboot for sure.
-      Done: toggle + test with reboot.
 - [ ] **10.7 Firmware wish `key_colors`**: issue text to `raspberrypi/vial-qmk`
       (per-key base for effects). Done: issue referencing the recon.
 

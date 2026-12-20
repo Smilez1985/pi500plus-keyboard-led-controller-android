@@ -740,8 +740,21 @@ public class LightFragment extends Fragment {
     /** Global on/off: effect OFF or DIRECT — the direct LED colours stay untouched. */
     private void toggleLighting() {
         final boolean target = !lightingOn;
+        final android.content.Context ctx = getContext();
         new Thread(() -> {
-            boolean ok = Keyboard.setLightingOn(target);
+            boolean ok;
+            if (!target) {
+                // a running software mix would turn the light on again: stop it first
+                if (ctx != null) {
+                    LightingService.stopMix(ctx);
+                }
+                ok = Keyboard.setLightingOn(false);
+            } else {
+                ok = Keyboard.setLightingOn(true);
+                if (ok && ctx != null && LastState.MODE_MIX.equals(LastState.mode(ctx))) {
+                    LightingService.startMix(ctx, LastState.effect(ctx), LastState.preset(ctx));
+                }
+            }
             if (getActivity() == null) {
                 return;
             }

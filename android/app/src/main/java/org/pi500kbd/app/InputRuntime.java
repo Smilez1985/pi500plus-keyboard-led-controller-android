@@ -84,7 +84,20 @@ public final class InputRuntime {
         pressExec.execute(() -> {
             int eff = Keyboard.currentEffect();
             final boolean targetOn = eff == 0;      // off -> on, everything else -> off
-            boolean ok = Keyboard.setLightingOn(targetOn);
+            final Context ctxMix = appContext;
+            boolean ok;
+            if (!targetOn) {
+                // switching off: a running software mix must stop, it would switch the light on again
+                if (ctxMix != null) {
+                    LightingService.stopMix(ctxMix);
+                }
+                ok = Keyboard.setLightingOn(false);
+            } else {
+                ok = Keyboard.setLightingOn(true);
+                if (ok && ctxMix != null && LastState.MODE_MIX.equals(LastState.mode(ctxMix))) {
+                    LightingService.startMix(ctxMix, LastState.effect(ctxMix), LastState.preset(ctxMix));
+                }
+            }
             final int msg = ok ? (targetOn ? R.string.light_is_on : R.string.light_is_off)
                     : R.string.light_send_failed;
             final Context ctx = appContext;

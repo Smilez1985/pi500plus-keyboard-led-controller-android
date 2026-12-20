@@ -17,6 +17,25 @@
 
 ---
 
+## [0.17.0] - 2026-12-21
+
+Snapshot (10.6) und Licht-aus gegen den Hintergrund-Mix.
+
+### Added
+
+- **Snapshot beim „Behalten“ eines Software-Mixes**: der aktuelle Frame wird zusätzlich
+  per `0xFC/0x0D` als Direct-LEDs in die Tastatur geschrieben (Index 7) — nach einem
+  Neustart ohne Dienst leuchten die Farben als Standbild.
+
+### Fixed
+
+- **Licht an/aus blieb an, Kürzel wirkte nicht**: Der gestartete Software-Mix im
+  Hintergrunddienst schickte weiter Frames (inkl. `ensureDirect`) und drehte das Licht
+  wieder ein. Beim Ausschalten wird der Mix jetzt zuerst gestoppt; beim Einschalten wird
+  ein gemerkter Mix (`LastState` mode=mix) wieder gestartet.
+
+[0.17.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.17.0
+
 ## [0.16.0] - 2026-12-20
 
 Hintergrunddienst (10.5): Kürzel, Druckfarben und Software-Mix laufen bei geschlossener App weiter.
