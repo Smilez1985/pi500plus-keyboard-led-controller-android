@@ -49,6 +49,7 @@ public final class SoftwareEffect {
         private long dropNext = 0;
         private long heatNext = 0;
         private final int[] heat;
+        private final long[] raindropOff;
         private int lastEffect = -1;
         private boolean inited = false;
 
@@ -66,6 +67,10 @@ public final class SoftwareEffect {
                 hitAt[i] = -1;
             }
             heat = new int[n];
+            raindropOff = new long[n];
+            for (int i = 0; i < n; i++) {
+                raindropOff[i] = -1;
+            }
 
             int rows = 0;
             int cols = 0;
@@ -470,19 +475,35 @@ public final class SoftwareEffect {
 
         // ------------------------------------------------- stateful effects ----
 
-        /** RAINDROPS: every trigger one random LED shifts its hue a little; all others keep their colour. */
+        /**
+         * RAINDROPS: every trigger one random LED is hit. Over the firmware default hue QMK
+         * nudges its hue; over an own preset the hit LED switches off briefly (visible in
+         * the preset colours too) and comes back after ~180 ms.
+         */
         private void raindrops(long tMs) {
             if (rainNext < 0) {
                 for (int i = 0; i < n; i++) {
-                    set(i, base[i * 3] + (rnd.nextInt(7) - 3), base[i * 3 + 1], base[i * 3 + 2]);
+                    set(i, base[i * 3], base[i * 3 + 1], base[i * 3 + 2]);
+                    raindropOff[i] = -1;
                 }
                 rainNext = tMs;
             }
+            boolean restored = false;
+            for (int i = 0; i < n; i++) {
+                if (raindropOff[i] >= 0 && tMs >= raindropOff[i]) {
+                    raindropOff[i] = -1;
+                    set(i, base[i * 3], base[i * 3 + 1], base[i * 3 + 2]);
+                    restored = true;
+                }
+            }
+            if (restored) {
+                // state already updated above
+            }
             if (tMs >= rainNext) {
-                rainNext = tMs + 10;
+                rainNext = tMs + 18;          // QMK trigger rate at speed 128 (~18 ms)
                 int i = rnd.nextInt(n);
-                int h = cur[i * 3] + (rnd.nextInt(19) - 9);
-                set(i, h, base[i * 3 + 1], base[i * 3 + 2]);
+                set(i, base[i * 3], base[i * 3 + 1], 0);
+                raindropOff[i] = tMs + 180;
             }
         }
 
