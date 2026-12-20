@@ -1,5 +1,9 @@
 # Pi 500+ Keyboard LED Controller for Android
 
+<p align="center">
+  <img src="tools/logo/logo-1024.png" width="144" height="144" alt="Pi 500+ Keyboard LED Controller app icon: a glowing RGB keycap above a white glowing keyboard" />
+</p>
+
 An Android app for the **Raspberry Pi 500+** (LineageOS / Android on Raspberry Pi 5)
 that controls the RGB backlight of the built-in mechanical keyboard, lets you build
 your own colour patterns key by key, and updates the keyboard firmware.
