@@ -1,3 +1,5 @@
+import com.android.build.api.variant.impl.VariantOutputImpl
+
 plugins {
     id("com.android.application")
 }
@@ -58,9 +60,11 @@ dependencies {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
-            output.outputFileName?.set(
-                "pi500plus-keyboard-led-controller-$appVersionName-${variant.name}.apk"
-            )
+            if (output is VariantOutputImpl) {
+                output.outputFileName.set(
+                    "pi500plus-keyboard-led-controller-$appVersionName-${variant.name}.apk"
+                )
+            }
         }
     }
 }
