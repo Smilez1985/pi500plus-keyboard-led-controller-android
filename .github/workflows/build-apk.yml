@@ -15,6 +15,10 @@ concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    working-directory: android
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -54,6 +58,6 @@ jobs:
         with:
           name: pi500plus-kbd-apk
           path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error

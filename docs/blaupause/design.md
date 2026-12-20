@@ -49,6 +49,9 @@ System/Consumer) — jede LED-Steuerung setzt das Firmware-Update voraus.
 
 - **Sprache/Bau**: Java, Gradle, wie `ci-runner` (Android-Plugin 8.7.3, compileSdk 35,
   minSdk 23). Build per GitHub Actions (JDK 21, Gradle 8.9), wie im Nachbar-Repo.
+  **Ablage:** Das Android-Projekt liegt unter `android/` (`settings.gradle.kts`,
+  `build.gradle.kts`, `gradle.properties`, `app/`); die Repo-Wurzel trägt nur README,
+  LICENSE, `docs/` und `.github/`.
 - **UI-Stapel**: AndroidX + **Material 3** (Material Components for Android), Layouts
   in XML, eine `MainActivity` mit Fragmenten/Seiten. **Kein Compose** — XML + Material 3
   reicht, hält den Bau klein und ist auf diesem Gerät erprobt.

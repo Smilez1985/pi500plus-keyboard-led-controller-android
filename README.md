@@ -55,8 +55,11 @@ prerequisite for LED control — which is why the updater is built into the app.
 
 ## Building
 
-The Android project will be built with Gradle (Java, Material 3) via GitHub Actions,
-like the sibling `ci-runner` project. Instructions follow once the scaffold exists.
+The Android project lives in [`android/`](android) (Gradle, Java, Material 3).
+Every push to `main` runs the `build-apk` GitHub Actions workflow, which builds
+the debug APK and a release APK signed with the project's own release keystore
+(stored only as GitHub Secrets — never in the repository) and uploads both as
+artifacts. Local builds need a JDK 21 and an Android SDK on an x86_64 host.
 
 ## Credits
 
