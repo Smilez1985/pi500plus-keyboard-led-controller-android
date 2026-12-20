@@ -15,6 +15,33 @@
 
 ---
 
+## [0.10.0] - 2026-12-20
+
+Effekt-Engine nach QMK-Vorlage (kein Flackern mehr). Auf dem Pi 500+ geprüft.
+
+### Changed
+
+- **`SoftwareEffect.Engine`** ersetzt die Standbild-Näherung (`EffectPreview`): alle 45
+  VialRGB-Effekte sind aus den QMK-Quellen nachgebildet (`vial-qmk/quantum/rgb_matrix/
+  animations/*.h`) — zustandsbehaftete Effekte (Pixel Rain, Pixel Fractal, Raindrops,
+  Jellybean, Digital Rain, Typing Heatmap) führen ihren Puffer und ändern pro Tick nur
+  die vorgesehenen LEDs; key-reaktive Effekte (Solid Reactive\*, Splash\*) reagieren auf
+  echte Tastendrücke (InputListener, Linux-Code → VIA-Code → LED).
+- **QMK-Speed 128** (Standard) für Firmware-Effekt und Software-Frames — vorher 255
+  (Maximum, wirkte wie „Disco“).
+- **Frame-Synchronisation**: Direct-Modus einmal beim Start, dann strikt ein Frame pro
+  Sendung (nächster Tick 20 ms nach dem Senden); Vorschau zeigt genau den Frame, der
+  auf der Tastatur liegt.
+
+### Fixed
+
+- Splash-Welle: `tick − dist` als `uint16_t` (Unterlauf → 255 → kein Licht) korrekt
+  nachgebildet; zuvor leuchteten alle LEDs statt der Welle.
+- Recon-Dokument [`docs/research/qmk-effects-recon.md`](research/qmk-effects-recon.md)
+  mit Tabelle aller 45 Effekte.
+
+[0.10.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.10.0
+
 ## [0.9.0] - 2026-12-20
 
 Effekt über eigenes Preset (Software-Animation). Auf dem Pi 500+ geprüft.

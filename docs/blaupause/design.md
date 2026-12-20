@@ -243,10 +243,14 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   Per-Tasten-Farben, sondern rechnen aus `rgb_matrix_config.hsv` (Quelle in
   `vial-qmk/quantum/rgb_matrix/animations/*`). Ein Preset lässt sich also nur färben,
   indem die App die Animation selbst rechnet und Direct-Frames schickt.
-- **`SoftwareEffect.render(effectId, leds, t, presetHsv)`**: Effektmuster über
-  `EffectPreview` (Basis 255, voller Bereich) → Farbton = Preset-Hue + Effekt-Versatz,
-  Sättigung = Preset-Sättigung × Effektwelle (Weiß bleibt Weiß), Helligkeit = Preset ×
-  Effektwelle. Frames alle 60 ms per `0x07/0x42` (10 Pakete), Vorschau zeigt dasselbe.
+- **`SoftwareEffect.Engine`** (0.10.0): QMK-Nachbildung aller 45 Effekte aus den
+  Quellen in `vial-qmk/quantum/rgb_matrix/animations/*.h` (Recon:
+  `docs/research/qmk-effects-recon.md`). Zustandsbehaftete Effekte (Pixel Rain,
+  Fractal, Raindrops, Jellybean, Digital Rain, Typing Heatmap) führen ihren Puffer;
+  key-reaktive (Solid Reactive\*, Splash\*) nutzen echte Tastendrücke
+  (`InputListener` → VIA-Code → LED). Speed 128 (QMK-Standard) für Tastatur **und**
+  Vorschau, Direct-Modus einmal, dann ein Frame pro Sendung (nächster Tick 20 ms nach
+  dem Senden) — Vorschau und Tastatur zeigen denselben Frame.
 - **Behalten** speichert nur das Paar (Effekt, Preset) in `pi500prefs`
   (`mix_effect`, `mix_preset`) — die Firmware kann eine Software-Animation nicht halten;
   **Zurücksetzen** stoppt sie und stellt den vorherigen Puffer her.
