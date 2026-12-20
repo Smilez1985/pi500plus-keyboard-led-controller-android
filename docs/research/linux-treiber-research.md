@@ -1,6 +1,7 @@
 # Linux-Treiber-/Tool-Recherche — Pi 500+ Tastatur (LED, Keymap, Firmware)
 
-Stand: 20.12.2026. Quellen lokal geklont: `raspberrypi/rpi-keyboard-config`,
+Stand: 20.12.2026. Gegenüberstellung Android ↔ Linux (was übernehmbar, was selbst zu bauen): siehe `android-vs-linux.md`.
+Quellen lokal geklont: `raspberrypi/rpi-keyboard-config`,
 `raspberrypi/keyboard-firmware`, `wobbo/rpi500plus-led` (alle GitHub, Stand 20.12.2026).
 
 > **Regeln dieser Datei**

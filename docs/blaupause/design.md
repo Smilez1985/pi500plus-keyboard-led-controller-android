@@ -26,7 +26,9 @@ für Touch gebauter Oberfläche.
 **Grundsatz:** Es ist ein **Steuerungsprogramm**, kein Treiber. Der Kernel stellt
 `usbhid`/`hidraw` bereits bereit; die App redet aus dem Userspace darüber mit der
 Tastatur. Das Protokoll ist vollständig dokumentiert in
-`../research/linux-treiber-research.md`.
+`../research/linux-treiber-research.md`; die Gegenüberstellung Android ↔ Linux
+(was direkt übernehmbar ist, was selbst gebaut wird) in
+`../research/android-vs-linux.md`.
 
 ## 2. Baugerüst
 
