@@ -48,6 +48,9 @@ public class PatternsFragment extends Fragment {
     private MaterialButton presetButton;
     private boolean softwareRunning;
     private boolean softwareBusy;
+    private SoftwareEffect.Engine engine;
+    private final InputListener keyListener = new InputListener();
+    private int[] keycodesCache;
     private KeyboardView keyboardView;
     private List<Keyboard.Led> ledList;
     private int previewBaseHue = 255;
@@ -63,9 +66,11 @@ public class PatternsFragment extends Fragment {
                 return;
             }
             long t = SystemClock.elapsedRealtime() - previewStart;
-            keyboardView.setHsvState(EffectPreview.render(currentEffectId, ledList, t,
-                    previewBaseHue, previewFullRange));
-            animHandler.postDelayed(this, 50);
+            if (engine == null) {
+                engine = new SoftwareEffect.Engine(ledList, customBase());
+            }
+            keyboardView.setHsvState(engine.render(currentEffectId, t));
+            animHandler.postDelayed(this, 33);
         }
     };
     private static final int[] COLOR_HUES = {0, 0, 16, 32, 64, 85, 128, 170, 191, 213, 235};
@@ -149,6 +154,46 @@ public class PatternsFragment extends Fragment {
     private void stopAnimation() {
         animating = false;
         animHandler.removeCallbacks(animTick);
+        keyListener.stop();
+    }
+
+    /** Uniform base colour for the firmware-default preview (global hue, brightness 255). */
+    private int[] customBase() {
+        int hue = Keyboard.getHue();
+        int[] b = new int[(ledList == null ? 0 : ledList.size()) * 3];
+        for (int i = 0; i < b.length; i += 3) {
+            b[i] = hue;
+            b[i + 1] = 255;
+            b[i + 2] = 255;
+        }
+        return b;
+    }
+
+    private void prepareEngine(boolean ownPreset) {
+        if (ledList == null) {
+            return;
+        }
+        engine = new SoftwareEffect.Engine(ledList, ownPreset ? customPresetHsv : customBase());
+        keycodesCache = Keyboard.getKeycodes();
+        keyListener.start((code, down) -> {
+            if (!down || engine == null) {
+                return;
+            }
+            int kc = KeyLabels.linuxToKeycode(code);
+            if (kc < 0 || keycodesCache == null) {
+                return;
+            }
+            int led = -1;
+            for (int i = 0; i < keycodesCache.length && i < ledList.size(); i++) {
+                if (keycodesCache[i] == kc) {
+                    led = i;
+                    break;
+                }
+            }
+            if (led >= 0) {
+                engine.hit(led, SystemClock.elapsedRealtime() - previewStart);
+            }
+        });
     }
 
     private void buildList() {
@@ -281,8 +326,7 @@ public class PatternsFragment extends Fragment {
                 }
                 previewActive = true;
                 previewName = name;
-                previewBaseHue = baseHue;
-                previewFullRange = fullRange;
+                prepareEngine(false);
                 caption.setText(getString(R.string.patterns_preview, name));
                 keepButton.setEnabled(true);
                 revertButton.setEnabled(true);
@@ -307,6 +351,7 @@ public class PatternsFragment extends Fragment {
         keepButton.setEnabled(true);
         revertButton.setEnabled(true);
         stopAnimation();
+        prepareEngine(true);
         softwareRunning = true;
         previewStart = SystemClock.elapsedRealtime();
         animHandler.post(softwareTick);
@@ -325,7 +370,10 @@ public class PatternsFragment extends Fragment {
                 return;
             }
             long t = SystemClock.elapsedRealtime() - previewStart;
-            final int[] frame = SoftwareEffect.render(currentEffectId, ledList, t, customPresetHsv);
+            if (engine == null) {
+                engine = new SoftwareEffect.Engine(ledList, customPresetHsv);
+            }
+            final int[] frame = engine.render(currentEffectId, t);
             keyboardView.setHsvState(frame);
             if (!softwareBusy) {
                 softwareBusy = true;
