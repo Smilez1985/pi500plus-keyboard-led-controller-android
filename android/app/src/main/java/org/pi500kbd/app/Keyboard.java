@@ -50,6 +50,7 @@ public final class Keyboard {
 
     private static Info cachedInfo;
     private static List<Led> cachedLeds;
+    private static int[] cachedKeycodes;
 
     private Keyboard() {
     }
@@ -60,6 +61,10 @@ public final class Keyboard {
 
     public static synchronized List<Led> getLeds() {
         return cachedLeds;
+    }
+
+    public static synchronized int[] getKeycodes() {
+        return cachedKeycodes;
     }
 
     /** Scan sysfs for the Raspberry Pi keyboard with the raw-HID (0xFF60/0x61) interface. */
@@ -155,6 +160,13 @@ public final class Keyboard {
                         li[5] & 0xFF, li[6] & 0xFF));
             }
             cachedLeds = leds;
+            int[] kcs = new int[leds.size()];
+            for (int i = 0; i < leds.size(); i++) {
+                Led led = leds.get(i);
+                byte[] kc = keycodeCommand(0, led.row, led.col);
+                kcs[i] = kc == null ? 0 : (((kc[4] & 0xFF) << 8) | (kc[5] & 0xFF));
+            }
+            cachedKeycodes = kcs;
             info.ok = true;
         } catch (Throwable t) {
             info.error = t.getClass().getSimpleName() + ": " + t.getMessage();
@@ -221,6 +233,27 @@ public final class Keyboard {
                 continue;
             }
             if ((resp[0] & 0xFF) == cmd && (sub < 0 || (resp[1] & 0xFF) == sub)) {
+                return resp;
+            }
+        }
+        return null;
+    }
+
+    /** VIA GET_KEYCODE (0x04) for layer/row/col; echoes 04 layer row col keycodeHi keycodeLo. */
+    static byte[] keycodeCommand(int layer, int row, int col) {
+        byte[] report = new byte[33];
+        report[0] = 0x00;
+        report[1] = 0x04;
+        report[2] = (byte) layer;
+        report[3] = (byte) row;
+        report[4] = (byte) col;
+        for (int attempt = 0; attempt < 6; attempt++) {
+            byte[] resp = ShizukuShell.hidExchange(report);
+            if (resp != null && resp.length >= 6
+                    && (resp[0] & 0xFF) == 0x04
+                    && (resp[1] & 0xFF) == layer
+                    && (resp[2] & 0xFF) == row
+                    && (resp[3] & 0xFF) == col) {
                 return resp;
             }
         }

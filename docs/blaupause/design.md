@@ -207,6 +207,14 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 - **Hintergrund** ist ein eigener Adaptive-Icon-Layer (`@color/ic_launcher_background`
   = `#0D0E12`, `mipmap-anydpi-v26/ic_launcher*.xml`), damit beim Maskieren nirgends
   ein schwarzer Rand durchblitzt.
+- **Tastenformen und Beschriftung (20.12.2026, nach Abnahme):** Positionsdaten kommen
+  aus der LED-Geometrie (`xc = (x+7,5)/15 u`, Reihe = `row`), die Breiten aus der
+  physischen Pi-500+-ISO-Belegung: Leertaste 6,25 u, Backspace 2 u, Tab 1,5 u,
+  Caps Lock 1,75 u, linke/rechte Shift 1,25/1,75 u, Ctrl/GUI/Alt links 1,25 u,
+  ISO-Enter als **eine durchgehende gerundete L-Form** (Radius 0,18 u, Aussparung aus
+  der echten Nachbar-Geometrie + `gap`). Einheitlicher Abstand 0,14 u waagerecht und
+  senkrecht. Beschriftung DE (QWERTZ) / EN (QWERTY) aus dem VIA-Keymap (`0x04`),
+  gewählt über die Systemsprache, Textfarbe nach Helligkeit des Tastenhintergrunds.
 - **In der App** wird das Logo auf der Info-Seite angezeigt (`drawable-nodpi/logo.png`).
 
 ### 3.5 Warum so

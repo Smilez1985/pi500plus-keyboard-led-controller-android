@@ -37,4 +37,7 @@
     <string name="firmware_firmware_line">Firmware: %1$s</string>
     <string name="firmware_protocol_line">VIA %1$d · Vial %2$d · VialRGB %3$d (max %4$d) · %5$d LEDs · %6$s</string>
     <string name="firmware_error_line">Fehler: %1$s</string>
+    <string name="kv_hint">Tastatur wird erkannt…</string>
+    <string name="light_caption_test">Testzustand: alle LEDs rot — Steuerung folgt in Etappe 4</string>
+    <string name="light_selected">Ausgewählt: %1$d</string>
 </resources>

@@ -37,4 +37,7 @@
     <string name="firmware_firmware_line">Firmware: %1$s</string>
     <string name="firmware_protocol_line">VIA %1$d · Vial %2$d · VialRGB %3$d (max %4$d) · %5$d LEDs · %6$s</string>
     <string name="firmware_error_line">Error: %1$s</string>
+    <string name="kv_hint">Detecting keyboard…</string>
+    <string name="light_caption_test">Test state: all LEDs red — controls follow in stage 4</string>
+    <string name="light_selected">Selected: %1$d</string>
 </resources>
