@@ -153,6 +153,10 @@ public class MainActivity extends AppCompatActivity {
                 if (keycodes == null) {
                     keycodes = Keyboard.getKeycodes();
                 }
+                if (keycodes == null || keycodes.length == 0) {
+                    Keyboard.detect();
+                    keycodes = Keyboard.getKeycodes();
+                }
                 if (keycodes == null) {
                     return;
                 }
