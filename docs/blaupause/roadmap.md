@@ -15,7 +15,7 @@
 
 ---
 
-## Stand: 2026-12-20 — 0.5.0 veröffentlicht (Licht-Steuerung, Teile von Etappe 6); offen: Etappe 4 (Helligkeit/Effekte/Zustand), 2.5, 6-Rest, 5 (Firmware)
+## Stand: 2026-12-20 — 0.6.0 veröffentlicht (Licht-Steuerung mit Presets/an-aus/undo); offen: Etappe 4 (Helligkeit/Effekte/Zustand), 2.5, 6.2b, 5 (Firmware)
 
 ### Etappe 2 — Erkennung (Rest)
 
@@ -32,8 +32,6 @@
       Fertig: Farbe ändert sich sofort an der Tastatur.
 - [ ] **4.3 Effekt**: 45 Effekte (Liste), anwenden über Modus-Befehl (`0x08/0x41`).
       Fertig: Effekt wechseln wirkt sichtbar.
-- [ ] **4.4 An/Aus** (Effekt OFF / Direct dunkel). Fertig: Knopf schaltet die
-      Beleuchtung aus und wieder an.
 - [ ] **4.5 Zustand merken**: letzter Zustand lokal gespeichert, beim Start
       wiederhergestellt. Fertig: App-Neustart stellt den Zustand wieder her.
 
@@ -67,11 +65,7 @@
 ### Etappe 6 — Eigene Muster (Rest)
 
 - [ ] **6.2b Auswahl schnell**: „Alle“/„Keine“-Knöpfe neben der Vorschau
-      (Tippen wählt aus/ab — gebaut in 0.5.0).
-- [ ] **6.4 `PatternStore`**: Muster als JSON app-lokal speichern/laden/umbenennen/
-      löschen. Fertig: Speichern und App-Neustart behält das Muster.
-- [ ] **6.5b „Aus Tastatur laden“** (`0xFC/0x0E`): das im EEPROM gespeicherte Muster
-      zurück in die App holen (Speichern `0xFC/0x0D` ist gebaut).
+      (Tippen wählt aus/ab, Presets/Export/Import/Abbrechen sind gebaut in 0.6.0).
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 

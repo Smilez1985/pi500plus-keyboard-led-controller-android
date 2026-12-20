@@ -13,10 +13,11 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.5.0 — Shizuku/root access, keyboard detection, KeyboardView preview
-> with physical ISO key shapes and DE/EN captions, and a light page with palette,
-> paint-style colour picker, live preview on the real keyboard and apply & save;
-> four tabs, English/German, signed release APK, trademark-free app icon.
+> **Status:** 0.6.0 — Shizuku/root access, keyboard detection, KeyboardView preview
+> with physical ISO key shapes and DE/EN captions, light page with palette,
+> paint-style picker, live preview on the real keyboard, apply & save, global on/off,
+> undo/cancel and own presets with JSON export/import; four tabs, English/German,
+> signed release APK, trademark-free app icon.
 > LED control and firmware update are next; the plan lives in
 > [`docs/blaupause/`](docs/blaupause) (design and roadmap are in German; the app itself
 > is multilingual: English and German at least).

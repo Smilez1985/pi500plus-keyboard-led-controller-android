@@ -15,6 +15,36 @@
 
 ---
 
+## [0.6.0] - 2026-12-20
+
+Licht-Steuerung: an/aus, rückgängig, abbrechen, eigene Presets mit Datei-Export/-Import.
+Auf dem Pi 500+ geprüft.
+
+### Added
+
+- **Licht an/aus** — eigener Knopf schaltet global zwischen Effekt OFF und DIRECT um,
+  ohne den Direct-LED-Puffer oder ein Preset zu verändern; Zustand wird beim Öffnen
+  aus der Tastatur gelesen (Effekt 0 = aus).
+- **Rückgängig / Abbrechen** — *Rückgängig* stellt den Zustand vor der letzten
+  Farbänderung wieder her; *Abbrechen* holt die gespeicherten Direct-LEDs (`0xFC/0x0E`)
+  und den gespeicherten Preset-Index zurück und leert die Auswahl.
+- **Eigene Presets** — `PatternStore` legt je Preset eine JSON-Datei an
+  (`files/presets/<name>.json`, Format `pi500kbd-preset` v1 mit 255 HSV-Werten);
+  Knöpfe „Als Preset speichern“, „Preset laden“, „Exportieren“, „Importieren“
+  (Android-Dateiauswahl).
+- **Auswahl leeren nach „Übernehmen“** — die nächste Farbwahl trifft nur neu
+  angetippte Tasten.
+
+### Fixed
+
+- **Weiß blieb dunkel / „Senden fehlgeschlagen“ / „Speichern fehlgeschlagen“** —
+  Ursache war ein Antwort-Queue-Desync im `hidraw`-Puffer: veraltete Reports ließen
+  jede Antwort eins hinterherlaufen, `0xFC/0x06` (SET_MODE) bekam keine passende
+  Antwort mehr. `UserService.hidExchange` öffnet jetzt nicht-blockierend, verwirft
+  vor jedem Kommando veraltete Reports und wartet bis 400 ms auf die Antwort.
+
+[0.6.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.6.0
+
 ## [0.5.0] - 2026-12-20
 
 Licht-Steuerung mit Palette, Malpalette und Sofort-Vorschau. Auf dem Pi 500+ geprüft.
