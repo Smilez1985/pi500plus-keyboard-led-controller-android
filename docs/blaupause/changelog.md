@@ -15,6 +15,19 @@
 
 ---
 
+## [0.12.0] - 2026-12-20
+
+RAINDROPS über eigenes Preset sichtbar.
+
+### Fixed
+
+- **RAINDROPS im Custom-Modus**: Die getroffene LED (Trigger ~18 ms, QMK bei Speed 128)
+  schaltet jetzt kurz aus (v = 0) und kommt nach 180 ms auf ihre Preset-Farbe zurück —
+  vorher änderte sich nur der Hue minimal und war über einem bunten Preset nicht zu
+  sehen. Firmware-Standardfarbe behält das QMK-Verhalten (Hue-Nudge).
+
+[0.12.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.12.0
+
 ## [0.11.0] - 2026-12-20
 
 Muster-Tab: „Kein Effekt“ und sauberer Wechsel zwischen Vorschauen.
