@@ -255,19 +255,6 @@ public class PatternsFragment extends Fragment {
         }
     }
 
-    private void selectColor(boolean custom, int hue, String name) {
-        customColor = custom;
-        customHue = hue;
-        customColorName = name;
-        if (caption != null) {
-            caption.setText(custom ? getString(R.string.patterns_color_custom, name)
-                    : getString(R.string.patterns_color_default));
-        }
-        if (previewActive && currentEffectId > 0) {
-            preview(currentEffectId);
-        }
-    }
-
     private void preview(int effectId) {
         currentEffectId = effectId;
         final String name = KeyEffects.NAMES[effectId];
