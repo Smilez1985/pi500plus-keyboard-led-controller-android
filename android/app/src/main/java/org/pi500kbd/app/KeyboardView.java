@@ -41,6 +41,7 @@ public class KeyboardView extends View {
     private float[] hsv = new float[0];      // 3 values per LED, 0..255 like the keyboard
     private boolean[] selected = new boolean[0];
     private String[] labels = new String[0];
+    private int[] press = new int[0];      // press colour HSV per LED (-1 = none)
     private float[] keyLeft = new float[0];  // per LED: world rect in u (drawing + hit test)
     private float[] keyTop = new float[0];
     private float[] keyRight = new float[0];
@@ -216,6 +217,31 @@ public class KeyboardView extends View {
         invalidate();
     }
 
+    /** Press colours (HSV 0..255) per LED, h = -1 when none: label is drawn bold+underlined in it. */
+    public void setPressColours(int[] colours) {
+        int n = leds == null ? 0 : leds.size();
+        press = new int[n * 3];
+        for (int i = 0; i < press.length; i++) {
+            press[i] = (colours != null && i < colours.length) ? colours[i] : -1;
+        }
+        invalidate();
+    }
+
+    private void labelPaintFor(int i) {
+        boolean hasPress = i * 3 + 2 < press.length && press[i * 3] >= 0;
+        if (hasPress) {
+            labelPaint.setColor(Color.HSVToColor(new float[]{
+                    press[i * 3] * 360f / 255f,
+                    press[i * 3 + 1] / 255f,
+                    press[i * 3 + 2] / 255f}));
+            labelPaint.setUnderlineText(true);
+        } else {
+            labelPaint.setColor(contrastColor(hsv[i * 3 + 1] / 255f, hsv[i * 3 + 2] / 255f));
+            labelPaint.setUnderlineText(false);
+        }
+        labelPaint.setFakeBoldText(true);
+    }
+
     /** Key captions (one per LED), e.g. from {@link KeyLabels}. */
     public void setLabels(String[] labels) {
         int n = leds == null ? 0 : leds.size();
@@ -237,6 +263,10 @@ public class KeyboardView extends View {
 
     public void setOnLedPickListener(OnLedPickListener l) {
         this.pickListener = l;
+    }
+
+    public int getLedCount() {
+        return leds == null ? 0 : leds.size();
     }
 
     public int getSelectedCount() {
@@ -291,7 +321,7 @@ public class KeyboardView extends View {
         if (label != null && !label.isEmpty()) {
             float textSize = 0.40f * scale;
             labelPaint.setTextSize(textSize);
-            labelPaint.setColor(contrastColor(hsv[i * 3 + 1] / 255f, hsv[i * 3 + 2] / 255f));
+            labelPaintFor(i);
             float cx = (l + r) / 2f;
             float cy = offY + (2.5f + MARGIN) * scale
                     - (labelPaint.ascent() + labelPaint.descent()) / 2f;
@@ -381,7 +411,7 @@ public class KeyboardView extends View {
                 if (labelPaint.measureText(label) > maxW) {
                     labelPaint.setTextSize(textSize * maxW / labelPaint.measureText(label));
                 }
-                labelPaint.setColor(contrastColor(hsv[i * 3 + 1] / 255f, hsv[i * 3 + 2] / 255f));
+                labelPaintFor(i);
                 float cx = (rect.left + rect.right) / 2f;
                 float cy = (rect.top + rect.bottom) / 2f
                         - (labelPaint.ascent() + labelPaint.descent()) / 2f;

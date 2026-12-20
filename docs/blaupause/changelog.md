@@ -17,6 +17,16 @@
 
 ---
 
+## [0.14.1] - 2026-12-20
+
+### Changed
+
+- **Druckfarbe sichtbar in der Vorschau**: Tasten mit einer Druckfarbe zeigen ihr Kürzel
+  jetzt **fett, unterstrichen und in der Druckfarbe** (vorher war die Druckfarbe nur
+  gespeichert, nicht sichtbar).
+
+[0.14.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.14.1
+
 ## [0.14.0] - 2026-12-20
 
 Druckfarben (10.3). Auf dem Pi 500+ geprüft.

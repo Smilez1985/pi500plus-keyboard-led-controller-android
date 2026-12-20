@@ -128,6 +128,7 @@ public class LightFragment extends Fragment {
             if (caption != null) {
                 caption.setText(R.string.light_press_cleared);
             }
+            refreshPressColours();
             return true;
         });
         keyboardView.setOnLedPickListener(this::onKeyPicked);
@@ -301,6 +302,28 @@ public class LightFragment extends Fragment {
         return Color.HSVToColor(new float[]{h * 360f / 255f, s / 255f, v / 255f});
     }
 
+    /** Marks LEDs with a press colour in the preview (label bold, underlined, in the press colour). */
+    private void refreshPressColours() {
+        if (keyboardView == null || getContext() == null) {
+            return;
+        }
+        java.util.Map<Integer, int[]> m = PressColours.load(getContext());
+        int n = keyboardView.getLedCount();
+        int[] arr = new int[n * 3];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = -1;
+        }
+        for (java.util.Map.Entry<Integer, int[]> e : m.entrySet()) {
+            int idx = e.getKey();
+            if (idx >= 0 && idx * 3 + 2 < arr.length) {
+                arr[idx * 3] = e.getValue()[0];
+                arr[idx * 3 + 1] = e.getValue()[1];
+                arr[idx * 3 + 2] = e.getValue()[2];
+            }
+        }
+        keyboardView.setPressColours(arr);
+    }
+
     private void rememberColor(int h, int s, int v) {
         if (getContext() == null) {
             return;
@@ -402,6 +425,7 @@ public class LightFragment extends Fragment {
                 if (caption != null) {
                     caption.setText(getString(R.string.light_press_set, sel.length));
                 }
+                refreshPressColours();
             }
             return;
         }

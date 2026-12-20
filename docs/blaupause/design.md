@@ -216,7 +216,7 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 - **Geplant (Etappe 7)**: Galerie mit allen 45 Firmware-Effekten als Kacheln und eine
   eingebaute Farbmuster-Sammlung (Verläufe, Wellen, Regenbogen, Zonen), duplizierbar.
 
-### 3.3a Firmware-Effekte, Tastenkürzel, Druckfarben (Stand 0.7.0: Effekte + Kürzel gebaut, Druckfarben geplant)
+### 3.3a Firmware-Effekte, Tastenkürzel, Druckfarben (Stand 0.14.0: alles gebaut)
 
 - **Firmware-Effekte**: Preset 7 bekommt per `0xFC/0x06` eine Effekt-ID aus der
   VialRGB-Liste (0 = OFF, 1 = Direct, 2 = Solid, 4/5 = Gradient Up/Down bzw.
@@ -227,7 +227,11 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   und schaltet beim erkannten Kombi (Standard Strg+Alt+F6, in der UI änderbar)
   denselben Weg wie der An/Aus-Knopf. Damit es auch im Hintergrund wirkt:
   Foreground-Service + `BOOT_COMPLETED`. Kein Firmware-Umbau, keine Keymap-Änderung.
-- **Druckfarben (Switch colour on press)**: pro LED Basisfarbe + optionale Druckfarbe.
+- **Druckfarben (Switch colour on press, gebaut in 0.14.0)**: pro LED Basisfarbe +
+  optionale Druckfarbe (`press_colors` in den Prefs, `PressColours`; Knopf „Druckfarbe“
+  auf der Licht-Seite setzt sie für die Auswahl, Langdruck löscht; `sendSingleLed`
+  schickt 1 LED per `0x07/0x42`; Tasten mit Druckfarbe tragen ihr Kürzel **fett,
+  unterstrichen in der Druckfarbe**).
   Der Listener liefert Down/Up; bei Down geht ein Direct-Fastset nur für diese LED
   auf die Druckfarbe, bei Up zurück auf die Basisfarbe. Die Basisfarbe kommt aus dem
   aktuellen Zustand/Muster; die Druckfarbe wird pro ausgewählter Taste gesetzt.
@@ -242,7 +246,7 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   „Beleuchtung ist aus“), Pipette („Farbe aufgenommen“), Farbhistorie-Eintrag.
 - **Offen:** Latenz Tastendruck → LED (Ziel < 30 ms); Kürzel im Hintergrund
   (Service + `BOOT_COMPLETED`) – heute nur solange die App im Vordergrund ist;
-  Druckfarben (10.3).
+  Latenz Druck→LED (10.4), Hintergrund/Snapshot (10.5/10.6), Firmware-Wunsch (10.7).
 
 ### 3.3b Effekt über eigenes Preset (Software-Animation, 0.9.0)
 

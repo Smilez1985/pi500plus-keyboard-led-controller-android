@@ -216,7 +216,7 @@ callable at any time from any screen, changes nothing, only shows the result
 - **Planned (stage 7)**: gallery with all 45 firmware effects as tiles and a
   built-in colour pattern collection (gradients, waves, rainbow, zones), duplicable.
 
-### 3.3a Firmware effects, keyboard shortcuts, press colours (as of 0.7.0: effects + shortcuts built, press colours planned)
+### 3.3a Firmware effects, keyboard shortcuts, press colours (as of 0.14.0: all built)
 
 - **Firmware effects**: preset 7 gets an effect ID from the
   VialRGB list via `0xFC/0x06` (0 = OFF, 1 = Direct, 2 = Solid, 4/5 = Gradient Up/Down resp.
@@ -227,7 +227,11 @@ callable at any time from any screen, changes nothing, only shows the result
   and toggles on the detected combination (default Ctrl+Alt+F6, changeable in the UI)
   the same way as the on/off button. So that it also works in the background:
   foreground service + `BOOT_COMPLETED`. No firmware change, no keymap change.
-- **Press colours (switch colour on press)**: per LED a base colour + optional press colour.
+- **Press colours (switch colour on press, built in 0.14.0)**: per LED a base colour +
+  optional press colour (`press_colors` in the prefs, `PressColours`; button "Press colour"
+  on the light page sets it for the selection, long press clears; `sendSingleLed` sends
+  1 LED per `0x07/0x42`; keys with a press colour show their caption **bold, underlined
+  in the press colour**).
   The listener supplies down/up; on down a direct-fastset only for that LED
   goes to the press colour, on up back to the base colour. The base colour comes from the
   current state/pattern; the press colour is set per selected key.
@@ -242,7 +246,7 @@ callable at any time from any screen, changes nothing, only shows the result
   "Lighting is off"), eyedropper ("Colour picked"), colour history entry.
 - **Open:** latency key press → LED (goal < 30 ms); shortcut in the background
   (service + `BOOT_COMPLETED`) – today only while the app is in the foreground;
-  press colours (10.3).
+  latency key→LED (10.4), background/snapshot (10.5/10.6), firmware wish (10.7).
 
 ### 3.3b Effect via own preset (software animation, 0.9.0)
 

@@ -17,6 +17,16 @@
 
 ---
 
+## [0.14.1] - 2026-12-20
+
+### Changed
+
+- **Press colour visible in the preview**: keys with a press colour now show their caption
+  **bold, underlined and in the press colour** (before the press colour was stored but
+  not visible).
+
+[0.14.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.14.1
+
 ## [0.14.0] - 2026-12-20
 
 Press colours (10.3). Tested on the Pi 500+.
