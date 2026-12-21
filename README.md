@@ -13,7 +13,7 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.25.0 — keyboard detection, KeyboardView preview with physical ISO key
+> **Status:** 0.26.0 — keyboard detection, KeyboardView preview with physical ISO key
 > shapes and DE/EN captions, light page with palette, paint-style picker, live preview
 > on the real keyboard, apply & save, global on/off, undo/cancel, own presets with
 > JSON export/import, colour history and pipette, firmware effects in the Patterns tab
@@ -36,7 +36,7 @@ UI instead of a terminal.
 
 Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has an English UI too).
 
-## What it does today (0.25.0)
+## What it does today (0.26.0)
 
 - **Light** — brightness and global hue sliders on top; the keyboard is the canvas: tap keys (single or multi-select), pick a
   colour from the 12-swatch palette or mix your own with the hue bar and the
@@ -56,8 +56,9 @@ Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has a
 - **Firmware** — *Check for firmware update* (manifest with sha256 and `requires`
   steps), *Update* downloads the UF2 and verifies size + sha256, *Flash now* writes it
   over BOOTSEL via `/vendor/bin/pinctrl` without rebooting the Pi; *Re-flash* repairs.
-  A version dropdown offers 1.20 (recommended), 1.11 (factory, no RGB control) and 1.10
-  (older, no RGB control); a downgrade asks first. After flashing the app re-applies the
+  A version dropdown offers 1.20 (recommended) and the older versions 1.11 / 1.10
+  (no RGB control); "factory state" marks whichever version this keyboard had on first
+  start. A downgrade asks first. After flashing the app re-applies the
   last saved lighting state.
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
   versions, keyboard input test (shows key presses for 8 s).

@@ -77,6 +77,9 @@ public class FirmwareFragment extends Fragment {
         } else if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
             detect();
         }
+        if (cached != null && cached.ok && getContext() != null) {
+            FirstSeen.record(getContext(), cached.firmware);
+        }
     }
 
     private void detect() {
@@ -260,14 +263,27 @@ public class FirmwareFragment extends Fragment {
                 FirmwareManifest m = FirmwareManifest.parse(readAsset("firmware/manifest.json"));
                 java.util.List<String> vs = new java.util.ArrayList<>(m.releases.keySet());
                 vs.sort((a, b) -> FirmwareManifest.compareVersions(b, a));
+                // "factory state" = the version this keyboard had when the app first saw it
+                String factory = FirstSeen.get(ctx);
+                if (factory == null) {
+                    Keyboard.Info info = Keyboard.getInfo();
+                    if (info != null && info.ok && info.firmware != null && !info.firmware.isEmpty()) {
+                        FirstSeen.record(ctx, info.firmware);
+                        factory = info.firmware;
+                    }
+                }
                 for (String v : vs) {
                     versions.add(v);
-                    if (v.equals(m.latest)) {
+                    boolean latest = v.equals(m.latest);
+                    boolean older = FirmwareManifest.compareVersions(v, m.latest) < 0;
+                    boolean isFactory = v.equals(factory);
+                    if (latest && isFactory) {
+                        labels.add(getString(R.string.firmware_version_recommended_factory, v));
+                    } else if (latest) {
                         labels.add(getString(R.string.firmware_version_recommended, v));
-                    } else if ("1.11".equals(v)) {
-                        // the Pi 500+ shipped with 1.11 (measured on the device before the update)
+                    } else if (isFactory) {
                         labels.add(getString(R.string.firmware_version_factory, v));
-                    } else if (FirmwareManifest.compareVersions(v, "1.20") < 0) {
+                    } else if (older) {
                         labels.add(getString(R.string.firmware_version_older, v));
                     } else {
                         labels.add(v);

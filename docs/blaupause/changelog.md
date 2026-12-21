@@ -17,6 +17,20 @@
 
 ---
 
+## [0.26.0] - 2026-12-21
+
+„Werkszustand“ richtet sich nach der Firmware, die beim ersten Start erkannt wurde.
+
+### Changed
+
+- **`FirstSeen`**: beim ersten Erkennen der Tastatur wird deren Firmware-Version in den
+  Prefs gespeichert (`first_firmware`); nur dieser Stand bekommt im Dropdown
+  „(Werkszustand …)“. Ein Gerät, das schon mit 1.20 ausgeliefert wurde, zeigt dann
+  „1.20 (empfohlen, Werkszustand)“, ein Gerät mit 1.11 wie unseres weiterhin
+  „1.11 (Werkszustand, keine RGB-Steuerung)“. Frühere Stände ohne Marke heißen „älter“.
+
+[0.26.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.26.0
+
 ## [0.25.0] - 2026-12-21
 
 Firmware-Liste: nur 1.11 ist Werkszustand; README mit Bedienungsanleitung.
