@@ -15,7 +15,84 @@
 > - Every version names its comparison link at the end (`[x.y.z]: …`).
 > - History, reasons and measured values: `design.md`.
 
----
+
+## [0.20.0] - 2026-12-21
+
+Flashing firmware from the app (5.5, 5.6) and re-flashing the same version.
+
+### Added
+
+- **`FirmwareFlasher`**: runs the proven path as a detached root script — verify UF2
+  sha256, `pinctrl` (121 RUN, 118 BOOTSEL), wait for USB `2e8a:0003`, find the new `sd`
+  block device, mount vfat at `/data/local/tmp/rpi-rp2`, copy `FW.UF2`, `sync`, `umount`,
+  wait for `2e8a:0011` with the target `bcdDevice`, keyboard reset via GPIO 121 if
+  needed. Log at `/data/local/tmp/pi500kbd-flash.log`.
+- **UI**: after a successful download the button becomes **"Flash now"**; progress (last
+  log line) appears in the result text and ends with `ERFOLG` or `FEHLGESCHLAGEN: …`
+  (5.6 error path via the log line).
+- **Re-flash**: when the keyboard is already on the latest version the button offers
+  "… re-flash" (same flow, same sha check) — also for repair. **Verified on device**:
+  re-flash of 1.20 via the app (`ERFOLG: Firmware 0120 aktiv`), afterwards the app finds
+  the keyboard at its new `hidraw4` (was `hidraw3`).
+- **`INTERNET`** permission in the manifest (download needs network).
+- **Mirror + retry**: manifest field `mirror` (jsDelivr mirror of the same file, verified
+  identical sha256); `FirmwareFetch` tries primary URL and mirror twice each.
+- **Own name resolution as fallback**: if the system resolver fails (measured: the app
+  uid cannot resolve, the root shell can), `FirmwareFetch` queries the active network's
+  DNS servers itself via UDP (A record) and fetches the file over a TLS socket with SNI
+  and `Host` header from the IP (Content-Length and chunked).
+- **`ACCESS_NETWORK_STATE`** permission (read the active network's DNS servers).
+- **Clear message without network**: when the app detects restricted networking mode
+  (EPERM / unresolved), it shows an explanatory text instead of the raw exception.
+- **Display after flash**: after `ERFOLG` the app re-detects the keyboard
+  (`Keyboard.detect`) and repaints the values.
+
+### Fixed
+
+- **Private IP in source** (local CI finding): the DNS fallback briefly carried a
+  hard-coded private router address; replaced by public resolvers and the commit was
+  amended so the address is not in the history.
+
+[0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
+
+## [0.19.0] - 2026-12-21
+
+Fetch and verify the UF2 (5.4a).
+
+### Added
+
+- **`FirmwareFetch`**: downloads the UF2 from the manifest URL via HTTPS into the app
+  cache (`cache/firmware/<layout>-<sha256>.uf2`, progress in percent), checks **size and
+  sha256** against the manifest and deletes on mismatch (`FetchException`).
+- **"Update"** on the firmware tab downloads the first planned step and reports
+  "UF2 verified: … (size + sha256 ok)" or the error.
+- Unit tests for `sha256Hex` ("abc" and empty).
+
+[0.19.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.19.0
+
+## [0.18.0] - 2026-12-21
+
+Firmware update foundations (5.1–5.4): manifest, version compare, planner, check UI.
+
+### Added
+
+- **`assets/firmware/manifest.json`**: release 1.20 for ISO/ANSI/JIS with URL, size,
+  sha256 and `requires` field (values from `raspberrypi/keyboard-firmware`).
+- **`FirmwareManifest`**: parser, version compare (`1.20` > `1.11`), state
+  (up to date / update / no connection) and `requires` chain planner (recursive, cycle
+  and error detection); **unit tests** (`FirmwareManifestTest`, run in CI via
+  `testDebugUnitTest`).
+- **Firmware screen**: button "Check firmware update" shows the result and the steps
+  (e.g. "Update available: 1.20 (installed 1.11) — steps: 1.20") without flashing;
+  menu item "Check firmware update" opens the tab. On device: "Up to date: 1.20 is the
+  newest version".
+
+### Fixed
+
+- Unit tests needed `org.json` on the test classpath (the `android.jar` stub throws
+  "Method not mocked"); `testImplementation("org.json:json:20240303")` added.
+
+[0.18.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.18.0
 
 ## [0.17.0] - 2026-12-21
 

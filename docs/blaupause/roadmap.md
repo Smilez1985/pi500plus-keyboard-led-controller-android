@@ -17,22 +17,17 @@
 
 ---
 
-## Stand: 2026-12-21 — 0.19.0 veröffentlicht (UF2-Download 5.4a); offen: 5.5 Flash, 5.6 Fehlerpfad, 5.7 Gerätetest, 10.7 Issue, 7 Galerie, 8, 9
+## Stand: 2026-12-21 — 0.20.0 veröffentlicht (Flash aus der App, 5.5/5.6); offen: 5.7 Gerätetest 1.11→1.20, 10.7 Issue, 7 Galerie, 8, 9
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
 
 ### Etappe 5 — Firmware-Update
 
-- [ ] **5.5 Flash-Schritt über `ShizukuShell`**: UF2 prüfen → `pinctrl` → warten
-      auf `2e8a:0003` und neues Blockgerät → `mount` → kopieren → `sync` →
-      `umount` → auf `2e8a:0011` mit Zielversion warten → `0xFF60` prüfen.
-      Fertig: Schritt liefert Erfolg/Misserfolg mit Messwerten.
-- [ ] **5.6 Fehlerpfad**: Schritt fehlgeschlagen → Diagnose anzeigen, Tastatur-Reset
-      versuchen, nichts als Erfolg melden; Hinweis auf Rollback-Datei.
-      Fertig: Fehlerfall simuliert (schlechte sha) endet sauber vor dem Flash.
-- [ ] **5.7 Gerätetest**: 1.11→1.20 durch die App (oder Rückweg 1.20→1.11→1.20).
-      Fertig: App meldet danach 1.20 und LEDs sind steuerbar.
+- [ ] **5.7 Gerätetest 1.11→1.20 durch die App** (und Rückweg 1.20→1.11→1.20).
+      Stand: Weg durch die App am Gerät belegt mit 1.20→1.20 („ERFOLG: Firmware 0120
+      aktiv“, danach `hidraw3` → `hidraw4`); die Strecke 1.11→1.20 braucht eine Tastatur
+      auf 1.11. Fertig: App meldet danach 1.20 und LEDs sind steuerbar.
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 

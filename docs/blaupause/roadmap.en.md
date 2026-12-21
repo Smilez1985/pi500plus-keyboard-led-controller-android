@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-21 — 0.19.0 released (UF2 download 5.4a); open: 5.5 flash, 5.6 error path, 5.7 device test, 10.7 issue, 7 gallery, 8, 9
+## Status: 2026-12-21 — 0.20.0 released (flash from the app, 5.5/5.6); open: 5.7 device test 1.11→1.20, 10.7 issue, 7 gallery, 8, 9
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -28,15 +28,10 @@
       manifest URL (HTTPS, progress, app cache), check size + sha256
       against the manifest; deviation = abort before the flash.
       Done: downloading a UF2 lands checked in the cache, a wrong sha is rejected.
-- [ ] **5.5 Flash step via `ShizukuShell`**: check UF2 → `pinctrl` → wait
-      for `2e8a:0003` and a new block device → `mount` → copy → `sync` →
-      `umount` → wait for `2e8a:0011` with the target version → check `0xFF60`.
-      Done: the step returns success/failure with measured values.
-- [ ] **5.6 Error path**: step failed → show diagnostics, attempt a keyboard reset,
-      do not report anything as success; point to the rollback file.
-      Done: the error case simulated (bad sha) ends cleanly before the flash.
-- [ ] **5.7 Device test**: 1.11→1.20 through the app (or the way back 1.20→1.11→1.20).
-      Done: the app reports 1.20 afterwards and the LEDs are controllable.
+- [ ] **5.7 Device test 1.11→1.20 through the app** (and back 1.20→1.11→1.20).
+      Status: path through the app proven on device with 1.20→1.20 ("ERFOLG: Firmware
+      0120 aktiv", afterwards `hidraw3` → `hidraw4`); the 1.11→1.20 leg needs a keyboard
+      on 1.11. Done: app reports 1.20 afterwards and LEDs are controllable.
 
 ### Stage 7 — Gallery (bring everything finished along)
 

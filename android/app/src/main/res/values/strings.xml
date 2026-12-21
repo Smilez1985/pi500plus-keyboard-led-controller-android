@@ -127,4 +127,5 @@
     <string name="firmware_flash_start_failed">Could not start the flash script</string>
     <string name="firmware_check_button_short">Check again</string>
     <string name="firmware_reflash_hint">Button: re-flash %1$s</string>
+    <string name="firmware_no_network">No network access for this app — Android restricts it (Restricted networking mode). Allow the app there, or place the UF2 in the app cache.</string>
 </resources>

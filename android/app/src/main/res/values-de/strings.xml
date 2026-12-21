@@ -127,4 +127,5 @@
     <string name="firmware_flash_start_failed">Flash-Skript konnte nicht gestartet werden</string>
     <string name="firmware_check_button_short">Erneut prüfen</string>
     <string name="firmware_reflash_hint">Knopf: %1$s erneut flashen</string>
+    <string name="firmware_no_network">Kein Netzwerkzugriff für diese App — Android beschränkt ihn (eingeschränkter Netzwerkmodus). Die App dort freischalten oder die UF2 in den App-Cache legen.</string>
 </resources>

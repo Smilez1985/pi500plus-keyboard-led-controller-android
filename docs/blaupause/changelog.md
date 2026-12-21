@@ -40,6 +40,12 @@ Firmware flashen aus der App (5.5, 5.6) und Neu-Flashen der gleichen Version.
   je zweimal — eine DNS-Flaute der Fritzbox (gemessen: „Unable to resolve host
   raw.githubusercontent.com“) bricht den Download nicht mehr ab.
 
+- **`ACCESS_NETWORK_STATE`**-Berechtigung (DNS-Server des aktiven Netzes lesen).
+- **Klare Meldung ohne Netz**: erkennt die App „eingeschränkter Netzwerkmodus" (EPERM /
+  Unresolved), zeigt sie einen erklärenden Text statt der rohen Ausnahme.
+- **Anzeige nach Flash**: nach `ERFOLG` erkennt die App die Tastatur neu (`Keyboard.detect`)
+  und zeichnet die Werte (neues `hidrawN` — am Gerät `hidraw3` → `hidraw4`) neu.
+
 [0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
 
 ## [0.19.0] - 2026-12-21

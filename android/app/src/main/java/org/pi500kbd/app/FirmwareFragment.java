@@ -215,8 +215,12 @@ public class FirmwareFragment extends Fragment {
                 pendingVersion = step.version;
                 pendingSha = step.file.sha256;
             } catch (Exception e) {
-                text = getString(R.string.firmware_fetch_failed,
-                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                if (msg.contains("KEIN_NETZ")) {
+                    text = getString(R.string.firmware_no_network);
+                } else {
+                    text = getString(R.string.firmware_fetch_failed, msg);
+                }
             }
             final String t = text;
             final boolean good = ok;
@@ -284,7 +288,13 @@ public class FirmwareFragment extends Fragment {
                     updateButton.setEnabled(true);
                     updateButton.setText(R.string.firmware_check_button_short);
                     pendingUf2 = null;
-                    Keyboard.detect();
+                    new Thread(() -> {
+                        Keyboard.Info info = Keyboard.detect();
+                        if (getActivity() == null) {
+                            return;
+                        }
+                        getActivity().runOnUiThread(() -> show(info));
+                    }).start();
                 } else {
                     flashHandler.postDelayed(() -> pollFlashLog(attempt + 1), 700);
                 }

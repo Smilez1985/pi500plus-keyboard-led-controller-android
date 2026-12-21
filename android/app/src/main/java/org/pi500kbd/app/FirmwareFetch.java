@@ -70,6 +70,12 @@ public final class FirmwareFetch {
         return sb.toString();
     }
 
+    /** True when the OS refuses sockets/DNS for this app (restricted networking mode). */
+    static boolean looksLikeNoNetworkPermission(Exception e) {
+        String m = String.valueOf(e.getMessage());
+        return m.contains("EPERM") || m.contains("Unable to resolve host") || m.contains("Permission denied");
+    }
+
     private static void downloadOne(Context ctx, String url, File tmp, Progress p) throws Exception {
         Exception systemError;
         try {
@@ -86,6 +92,9 @@ public final class FirmwareFetch {
         String host = u.getHost();
         String ip = resolveOwnDns(ctx, host);
         if (ip == null) {
+            if (looksLikeNoNetworkPermission(systemError)) {
+                throw new FetchException("KEIN_NETZ: Eingeschränkter Netzwerkmodus");
+            }
             throw systemError;
         }
         Log.i("Pi500Kbd", "eigener DNS: " + host + " -> " + ip);
