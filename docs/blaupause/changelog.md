@@ -17,6 +17,23 @@
 
 ---
 
+## [0.23.0] - 2026-12-21
+
+Licht an/aus bleibt aus, wenn es aus ist (Press-Colour-Bug).
+
+### Fixed
+
+- **Tasten mit Druckfarbe schalteten das Licht wieder ein**: Nach „Licht aus“ (Effekt OFF)
+  rief jeder Tastendruck mit Druckfarbe `ensureDirect()` → Preset 7 zurück auf DIRECT;
+  damit war das Licht wieder an, und das Kürzel schaltete beim nächsten Druck wieder aus.
+  Log-Beleg: `press latency 6–9 ms` bei jedem Tastendruck, ohne Fehlerzeilen.
+  Fix: `Keyboard.lightingOff` (gesetzt von `setLightingOn(false)`, zurückgesetzt von
+  `setLightingOn(true)`/`applyEffect`/`setDirectMode` und beim Lesen von `currentEffect()`);
+  `ensureDirect()` liefert bei ausgeschaltetem Licht `false`, `handlePressColour` kehrt
+  dann sofort zurück.
+
+[0.23.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.23.0
+
 ## [0.22.0] - 2026-12-21
 
 Eingebaute Farbmuster (7.2) und automatisches GitHub-Release bei Tag-Push (8.4).

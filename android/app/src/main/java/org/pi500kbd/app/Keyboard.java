@@ -55,6 +55,8 @@ public final class Keyboard {
     private static int[] cachedKeycodes;
     private static int[] cachedDirect;
     private static boolean directKnown;
+    /** True after the light was switched off (effect OFF): press colours must not wake it. */
+    private static volatile boolean lightingOff;
 
     private Keyboard() {
     }
@@ -378,13 +380,24 @@ public final class Keyboard {
             Log.w("Pi500Kbd", "setDirectMode: Preset-Index fehlgeschlagen");
         }
         directKnown = ok;
+        if (ok) {
+            lightingOff = false;
+        }
         return ok;
+    }
+
+    public static boolean isLightingOff() {
+        return lightingOff;
     }
 
     /** Global lighting on/off without touching the direct LED buffer (effect OFF / DIRECT). */
     public static synchronized boolean setLightingOn(boolean on) {
         if (on) {
-            return setDirectMode(false);
+            boolean ok = setDirectMode(false);
+            if (ok) {
+                lightingOff = false;
+            }
+            return ok;
         }
         directKnown = false;
         byte[] preset = new byte[9];
@@ -400,7 +413,11 @@ public final class Keyboard {
         if (checked(0xFC, 0x06, preset) == null) {
             return false;
         }
-        return setCurrentPresetIndex(7, false);
+        boolean ok = setCurrentPresetIndex(7, false);
+        if (ok) {
+            lightingOff = true;
+        }
+        return ok;
     }
 
     /** Global brightness (0xFC/0x09, byte 2; 0..255). */
@@ -478,7 +495,11 @@ public final class Keyboard {
             return false;
         }
         directKnown = false;
-        return setCurrentPresetIndex(7, false);
+        boolean ok = setCurrentPresetIndex(7, false);
+        if (ok) {
+            lightingOff = false;
+        }
+        return ok;
     }
 
     /** Cancels unsaved changes: reloads the saved direct LEDs (0xFC/0x0E) and saved preset index. */
@@ -501,7 +522,9 @@ public final class Keyboard {
         if (p == null || p.length < 6) {
             return -1;
         }
-        return (p[4] & 0xFF) | ((p[5] & 0xFF) << 8);
+        int eff = (p[4] & 0xFF) | ((p[5] & 0xFF) << 8);
+        lightingOff = (eff == 0);
+        return eff;
     }
 
     /** Sends one LED colour (Direct-Fastset, 1 LED). */
@@ -518,6 +541,9 @@ public final class Keyboard {
 
     /** Makes sure the keyboard is in Direct mode (skips the two commands when already known). */
     public static synchronized boolean ensureDirect() {
+        if (lightingOff) {
+            return false;      // light is off on purpose: do not switch it back on
+        }
         if (directKnown) {
             return true;
         }

@@ -140,6 +140,9 @@ public final class InputRuntime {
                 if (led < 0) {
                     return;
                 }
+                if (Keyboard.isLightingOff()) {
+                    return;      // light is off: typing must not switch it on through a press colour
+                }
                 int[] press = PressColours.get(ctx, led);
                 if (press == null) {
                     return;
