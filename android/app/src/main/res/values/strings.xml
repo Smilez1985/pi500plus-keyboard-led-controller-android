@@ -135,4 +135,10 @@
     <string name="firmware_downgrade_text">Downgrade to %1$s — RGB control is not available below 1.20. Flash anyway?</string>
     <string name="firmware_downgrade_ok">Flash</string>
     <string name="firmware_cancel">Cancel</string>
+    <string name="light_press_none">This key has no press colour</string>
+    <string name="preset_save_choose">Save as which preset?</string>
+    <string name="preset_save_new">New preset…</string>
+    <string name="preset_overwrite_title">Overwrite %1$s?</string>
+    <string name="preset_overwrite_text">The preset "%1$s" already exists. Overwrite it?</string>
+    <string name="preset_overwrite_ok">Overwrite</string>
 </resources>

@@ -371,9 +371,28 @@ public class LightFragment extends Fragment {
         if (state == null || idx * 3 + 2 >= state.length) {
             return;
         }
-        int h = state[idx * 3];
-        int s = state[idx * 3 + 1];
-        int v = state[idx * 3 + 2];
+        int h;
+        int s;
+        int v;
+        if (pressMode && getContext() != null) {
+            // in press-colour mode the eyedropper reads the press colour of the key
+            int[] pc = PressColours.get(getContext(), idx);
+            if (pc == null) {
+                pipetting = false;
+                keyboardView.setPickMode(false);
+                if (caption != null) {
+                    caption.setText(R.string.light_press_none);
+                }
+                return;
+            }
+            h = pc[0];
+            s = pc[1];
+            v = pc[2];
+        } else {
+            h = state[idx * 3];
+            s = state[idx * 3 + 1];
+            v = state[idx * 3 + 2];
+        }
         pipetting = false;
         keyboardView.setPickMode(false);
         customHueDeg = h * 360f / 255f;
@@ -505,6 +524,33 @@ public class LightFragment extends Fragment {
         if (ctx == null || state == null) {
             return;
         }
+        final List<String> names = store.list();
+        if (names.isEmpty()) {
+            promptSavePresetName(ctx);
+            return;
+        }
+        final List<String> entries = new java.util.ArrayList<>(names);
+        final String newEntry = getString(R.string.preset_save_new);
+        entries.add(newEntry);
+        new AlertDialog.Builder(ctx)
+                .setTitle(R.string.preset_save_choose)
+                .setItems(entries.toArray(new String[0]), (d, i) -> {
+                    if (i == entries.size() - 1) {
+                        promptSavePresetName(ctx);
+                    } else {
+                        String name = entries.get(i);
+                        new AlertDialog.Builder(ctx)
+                                .setTitle(getString(R.string.preset_overwrite_title, name))
+                                .setMessage(getString(R.string.preset_overwrite_text, name))
+                                .setPositiveButton(R.string.preset_overwrite_ok, (dd, w) -> savePreset(ctx, name))
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
+                    }
+                })
+                .show();
+    }
+
+    private void promptSavePresetName(Context ctx) {
         EditText input = new EditText(ctx);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
         List<String> names = store.list();
@@ -512,16 +558,18 @@ public class LightFragment extends Fragment {
         new AlertDialog.Builder(ctx)
                 .setTitle(R.string.preset_save_title)
                 .setView(input)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    String name = input.getText().toString();
-                    boolean ok = store.save(name, state);
-                    if (caption != null) {
-                        caption.setText(ok ? getString(R.string.preset_saved, PatternStore.sanitize(name))
-                                : getString(R.string.preset_failed));
-                    }
-                })
+                .setPositiveButton(android.R.string.ok, (d, w) ->
+                        savePreset(ctx, input.getText().toString()))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void savePreset(Context ctx, String name) {
+        boolean ok = store.save(name, state);
+        if (caption != null) {
+            caption.setText(ok ? getString(R.string.preset_saved, PatternStore.sanitize(name))
+                    : getString(R.string.preset_failed));
+        }
     }
 
     private void promptLoadPreset() {

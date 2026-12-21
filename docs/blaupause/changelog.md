@@ -17,6 +17,29 @@
 
 ---
 
+## [0.24.0] - 2026-12-21
+
+Pipette liest die Druckfarbe, Presets überschreibbar; Roadmap/Entwürfe ergänzt.
+
+### Fixed
+
+- **Pipette im Druckfarben-Modus**: Bei aktivem Schalter „Druckfarbe“ liest die Pipette
+  jetzt die **Druckfarbe** der angetippten Taste (`PressColours.get`) statt der
+  Hauptfarbe; hat die Taste keine, meldet sie „Diese Taste hat keine Druckfarbe“.
+- **Bestehendes Preset überschreiben**: „Als Preset speichern“ zeigt zuerst die
+  vorhandenen Presets plus „Neues Preset…“; bei einer vorhandenen folgt der Dialog
+  „… überschreiben?“ — kein Neuanlegen mehr nötig.
+
+### Changed
+
+- README: Abschnitt „Built with“ (entwickelt/getestet auf dem Pi 500+ mit eigenem
+  ci-runner).
+- Roadmap um 9.4–9.7 (Texte/Verteilung, IzzyOnDroid/F-Droid, ShizuStore-Weg,
+  System-App-Option) und 10.8 (AppFunction/Broadcast-Hook) erweitert; Entwürfe für
+  KonstaT-Mail und Forum-Post unter `docs/outreach/` abgelegt (noch nicht abgeschickt).
+
+[0.24.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.24.0
+
 ## [0.23.0] - 2026-12-21
 
 Licht an/aus bleibt aus, wenn es aus ist (Press-Colour-Bug).

@@ -55,13 +55,34 @@
       merge; approach coordinated with the maintainer, not behind their back.
 - [ ] **9.3 Transfer the signing mechanism to `ci-runner`** (own keystore,
       own secrets). Done: the `ci-runner` APK is signed as well.
+- [ ] **9.4 Reach the target audience**: drafts live under `docs/outreach/`
+      (mail to KonstaT, Raspberry Pi forum post). Send only once 1.0.0 is the latest
+      release; revise the texts together first.
+- [ ] **9.5 Propose to IzzyOnDroid and F-Droid** (only when the app is feature-complete
+      and tested): IzzyOnDroid reads GitHub releases (auto-update via tags), F-Droid
+      builds from source. Done: entry/submission online per channel or refusal noted.
+- [ ] **9.6 ShizuStore path (`awesome-shizuku`)**: PR at `timschneeb/awesome-shizuku`
+      in the format `* [Name](link) - description <250 chars \`MIT\`` with tag `Root`.
+      Note: CONTRIBUTING demands maturity (a few months) and warns about AI vibecoding
+      clones — so only after reach/usage time. Then the "Get it on ShizuStore" badge
+      (slug = entry name, copy from shizustore.com). ShizuStore is the store app
+      (GPL-3.0, ~917 stars) indexing the awesome-shizuku list (~11.4k stars).
+- [ ] **9.7 System app option**: (a) ask KonstaT to sign the app with his platform
+      key and include it opt-in in the ROM (then `android.uid.system` is possible,
+      `hidraw` without root); (b) alternative without platform key: set a ueventd rule
+      for `/dev/hidraw*` once via Shizuku/root — then only the firmware update
+      (`pinctrl`) needs root.
 
 ### Stage 10 — Press colours & continuous operation
 
 - [ ] **10.7 File the `key_colors` firmware wish**: issue text is ready in
       `docs/issues/key_colors-upstream.md` — file it at `raspberrypi/vial-qmk`.
       Done: issue is online (link noted here).
-### Later (after V1, not part of a stage)
+
+- [ ] **10.8 AppFunction/Broadcast hook for the agent mesh** (Admin hint, 21.12.):
+      the app accepts status broadcasts/AppFunctions (e.g. "CI green/red",
+      "DeepSeek peak/off-peak") and shows them on one key row (F1–F12).
+      Done: one broadcast colours the row, another clears it.### Later (after V1, not part of a stage)
 
 - Keymap editing (VIA/Vial) and unlock/lock on user action.
 - Read/write/reorder presets (Fn+F4 cycle).
