@@ -30,9 +30,6 @@
       Done: downloading a UF2 lands checked in the cache, a wrong sha is rejected.
 ### Stage 7 — Gallery (bring everything finished along)
 
-- [ ] **7.1 Effect gallery**: all 45 firmware effects as tiles with a painted
-      preview image; tapping applies. Done: 45 tiles, each tapped once and
-      effect seen on the keyboard.
 - [ ] **7.3 Duplicate/edit patterns** from the gallery into the editor.
       Done: tile "Duplicate" opens the editor with the colours.
 

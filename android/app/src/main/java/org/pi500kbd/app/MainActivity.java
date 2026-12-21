@@ -1,5 +1,7 @@
 package org.pi500kbd.app;
 
+import android.app.AlertDialog;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -16,6 +18,11 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String KEY_TAB = "tab";
     private int currentTab = R.id.nav_light;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,6 +106,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_language) {
+            showLanguageDialog();
+            return true;
+        }
         if (item.getItemId() == R.id.action_check_firmware) {
             // 5.4: menu item opens the firmware tab, where "Check for update" shows the result
             BottomNavigationView nav = findViewById(R.id.bottom_nav);
@@ -106,6 +117,33 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /** Overflow menu: language = system default, German or English (applies at once). */
+    private void showLanguageDialog() {
+        final String[] tags = {"", "de", "en"};
+        final String[] labels = {
+                getString(R.string.language_system),
+                getString(R.string.language_german),
+                getString(R.string.language_english)};
+        String cur = AppLanguage.get(this);
+        int checked = 0;
+        for (int i = 0; i < tags.length; i++) {
+            if (tags[i].equals(cur)) {
+                checked = i;
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.action_language)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    d.dismiss();
+                    if (!tags[which].equals(AppLanguage.get(MainActivity.this))) {
+                        AppLanguage.set(MainActivity.this, tags[which]);
+                        recreate();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override

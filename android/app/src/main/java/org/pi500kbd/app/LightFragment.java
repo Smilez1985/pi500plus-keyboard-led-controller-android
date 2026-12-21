@@ -63,6 +63,9 @@ public class LightFragment extends Fragment {
     private int customVal = 255;
     private long lastPreviewSend = 0L;
     private PatternStore store;
+    private android.widget.Spinner presetSpinner;
+    private final java.util.List<String> spinnerPresets = new java.util.ArrayList<>();
+    private boolean spinnerFilling;
     private String pendingExportName;
 
     private final ActivityResultLauncher<String> exportLauncher = registerForActivityResult(
@@ -168,6 +171,24 @@ public class LightFragment extends Fragment {
         view.findViewById(R.id.light_cancel_button).setOnClickListener(v -> cancelChanges());
 
         store = new PatternStore(requireContext());
+        presetSpinner = view.findViewById(R.id.light_preset_spinner);
+        presetSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View v2,
+                                       int position, long id) {
+                if (spinnerFilling || position < 0 || position >= spinnerPresets.size()) {
+                    return;
+                }
+                String name = spinnerPresets.get(position);
+                if (state != null && store != null) {
+                    loadPreset(name);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
         view.findViewById(R.id.preset_save_button).setOnClickListener(v -> promptSavePreset());
         view.findViewById(R.id.preset_load_button).setOnClickListener(v -> promptLoadPreset());
         view.findViewById(R.id.preset_export_button).setOnClickListener(v -> promptExportPreset());
@@ -180,6 +201,23 @@ public class LightFragment extends Fragment {
     public void onStart() {
         super.onStart();
         loadFromKeyboard();
+        refreshPresetSpinner();
+    }
+
+    /** Fills the "Preset:" dropdown under the keyboard with the saved presets. */
+    private void refreshPresetSpinner() {
+        if (presetSpinner == null || store == null || getContext() == null) {
+            return;
+        }
+        List<String> names = store.list();
+        spinnerFilling = true;
+        spinnerPresets.clear();
+        spinnerPresets.addAll(names);
+        android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_spinner_item, names);
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        presetSpinner.setAdapter(ad);
+        spinnerFilling = false;
     }
 
     /** Brightness (0xFC/0x09/0x0A) and global hue (0xFC/0x07/0x08): sliders affect the keyboard at once. */
@@ -566,6 +604,7 @@ public class LightFragment extends Fragment {
 
     private void savePreset(Context ctx, String name) {
         boolean ok = store.save(name, state);
+        refreshPresetSpinner();
         if (caption != null) {
             caption.setText(ok ? getString(R.string.preset_saved, PatternStore.sanitize(name))
                     : getString(R.string.preset_failed));
@@ -669,6 +708,7 @@ public class LightFragment extends Fragment {
                     }
                     return;
                 }
+                refreshPresetSpinner();
                 int[] hsv = store.load(name);
                 if (hsv != null && state != null && hsv.length >= state.length) {
                     System.arraycopy(hsv, 0, state, 0, state.length);

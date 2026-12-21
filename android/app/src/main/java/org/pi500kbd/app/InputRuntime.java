@@ -29,7 +29,11 @@ public final class InputRuntime {
     private final Set<Integer> pressedKeys = new HashSet<>();
     private final Map<Integer, int[]> pressBase = new ConcurrentHashMap<>();
     private final Map<Integer, Long> pressDownAt = new ConcurrentHashMap<>();
+    private final Map<Integer, java.util.concurrent.ScheduledFuture<?>> pressPending =
+            new ConcurrentHashMap<>();
     private final ExecutorService pressExec = Executors.newSingleThreadExecutor();
+    private final java.util.concurrent.ScheduledExecutorService pressSched =
+            Executors.newSingleThreadScheduledExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private Context appContext;
@@ -148,13 +152,22 @@ public final class InputRuntime {
                     return;
                 }
                 if (down) {
-                    // base colour: cached direct buffer (updated by every send/read), read once if unknown
-                    int[] cur = Keyboard.getCachedDirect();
-                    if (cur == null || led * 3 + 2 >= cur.length) {
-                        cur = Keyboard.readDirectLeds();
+                    // a pending restore of this key must not race with the new press
+                    java.util.concurrent.ScheduledFuture<?> pending = pressPending.remove(led);
+                    if (pending != null) {
+                        pending.cancel(false);
                     }
-                    if (cur != null && led * 3 + 2 < cur.length) {
-                        pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
+                    // base colour: keep the one we stored for this press session; only read the
+                    // buffer when there is none (otherwise a quick re-press would read our own
+                    // press colour as the base and the key would stay in the press colour)
+                    if (!pressBase.containsKey(led)) {
+                        int[] cur = Keyboard.getCachedDirect();
+                        if (cur == null || led * 3 + 2 >= cur.length) {
+                            cur = Keyboard.readDirectLeds();
+                        }
+                        if (cur != null && led * 3 + 2 < cur.length) {
+                            pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
+                        }
                     }
                     pressDownAt.put(led, SystemClock.elapsedRealtime());
                     Keyboard.ensureDirect();
@@ -164,16 +177,23 @@ public final class InputRuntime {
                     Long t0 = pressDownAt.remove(led);
                     long dt = t0 == null ? PRESS_MIN_MS : SystemClock.elapsedRealtime() - t0;
                     long wait = Math.max(0, PRESS_MIN_MS - dt);
-                    final int[] base = pressBase.remove(led);
+                    final int[] base = pressBase.get(led);
                     if (base == null) {
                         return;
                     }
                     final int ledF = led;
+                    Runnable restore = () -> pressExec.execute(() -> {
+                        int[] b = pressBase.remove(ledF);
+                        if (b != null && !Keyboard.isLightingOff()) {
+                            Keyboard.sendSingleLed(ledF, b[0], b[1], b[2]);
+                        }
+                    });
                     if (wait == 0) {
-                        Keyboard.sendSingleLed(ledF, base[0], base[1], base[2]);
+                        restore.run();
                     } else {
-                        handler.postDelayed(() -> pressExec.execute(
-                                () -> Keyboard.sendSingleLed(ledF, base[0], base[1], base[2])), wait);
+                        java.util.concurrent.ScheduledFuture<?> f =
+                                pressSched.schedule(restore, wait, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        pressPending.put(ledF, f);
                     }
                 }
             } catch (Throwable ignored) {

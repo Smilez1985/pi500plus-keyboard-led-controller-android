@@ -26,9 +26,6 @@
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 
-- [ ] **7.1 Effekt-Galerie**: alle 45 Firmware-Effekte als Kacheln mit gemaltem
-      Vorschau-Bild; Antippen wendet an. Fertig: 45 Kacheln, jede einmal
-      angetippt und Wirkung auf der Tastatur gesehen.
 - [ ] **7.3 Muster duplizieren/bearbeiten** aus der Galerie in den Editor.
       Fertig: Kachel „Duplizieren" öffnet Editor mit den Farben.
 

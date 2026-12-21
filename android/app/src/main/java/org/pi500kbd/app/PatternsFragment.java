@@ -128,7 +128,13 @@ public class PatternsFragment extends Fragment {
                 if (keyboardView == null) {
                     return;
                 }
+                boolean hadLeds = ledList != null && !ledList.isEmpty();
                 ledList = finalLeds;
+                if (!hadLeds && list != null) {
+                    // rebuild the gallery now that the geometry (and so the thumbnails) is known
+                    list.removeAllViews();
+                    buildList();
+                }
                 keyboardView.setLeds(finalLeds);
                 if (!previewActive && direct != null) {
                     keyboardView.setHsvState(direct);
@@ -225,20 +231,50 @@ public class PatternsFragment extends Fragment {
         none.setLayoutParams(nlp);
         none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
         list.addView(none);
+        // 7.1: grid of tiles, each with a small drawn preview picture of the effect
+        LinearLayout row = null;
+        int col = 0;
         for (int id = 1; id < KeyEffects.NAMES.length; id++) {
+            if (col % 2 == 0) {
+                row = new LinearLayout(requireContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                row.setLayoutParams(rlp);
+                list.addView(row);
+            }
+            LinearLayout tile = new LinearLayout(requireContext());
+            tile.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            tlp.setMargins(Math.round(2 * dens), Math.round(2 * dens),
+                    Math.round(2 * dens), Math.round(2 * dens));
+            tile.setLayoutParams(tlp);
+            android.widget.ImageView iv = new android.widget.ImageView(requireContext());
+            android.graphics.Bitmap bm = ledList == null ? null : EffectThumb.make(ledList, id);
+            if (bm != null) {
+                iv.setImageBitmap(bm);
+            }
+            iv.setAdjustViewBounds(true);
+            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            tile.addView(iv);
             MaterialButton b = new MaterialButton(requireContext(), null,
-                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                    com.google.android.material.R.attr.materialTextButtonStyle);
             b.setText(KeyEffects.NAMES[id]);
             b.setAllCaps(false);
-            b.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, Math.round(2 * dens));
-            b.setLayoutParams(lp);
+            b.setTextSize(12);
+            b.setPadding(0, 0, 0, 0);
+            b.setInsetTop(0);
+            b.setInsetBottom(0);
+            tile.addView(b);
             final int effectId = id;
-            b.setOnClickListener(v -> preview(effectId));
-            list.addView(b);
+            View.OnClickListener cl = v -> preview(effectId);
+            tile.setOnClickListener(cl);
+            b.setOnClickListener(cl);
+            iv.setOnClickListener(cl);
+            row.addView(tile);
+            col++;
         }
     }
 

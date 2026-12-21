@@ -17,6 +17,30 @@
 
 ---
 
+## [0.28.0] - 2026-12-21
+
+Sprache im Menü, Preset-Dropdown, Druckfarben-Fix, Effekt-Galerie mit Bildern (7.1).
+
+### Added
+
+- **Sprache manuell** (Überlaufmenü → „Sprache“): Systemsprache (Vorgabe), Deutsch, English
+  – sofort wirksam (`AppLanguage`, `attachBaseContext`).
+- **Preset-Dropdown unter der Tastatur** (Licht-Tab): „Preset:“ zeigt die gespeicherten
+  Presets (derzeit „Bunt“) und lädt das gewählte; aktualisiert sich nach Speichern und
+  Import.
+- **Effekt-Galerie (7.1)**: Muster-Tab zeigt die 44 Effekte als Kacheln (2 Spalten) mit
+  gemaltem Vorschaubild (`EffectThumb`, aus der LED-Geometrie) und Namen.
+
+### Fixed
+
+- **Druckfarbe blieb manchmal hängen**: Ein schneller zweiter Anschlag las die eigene
+  Druckfarbe als „Basisfarbe“ (weil die 250-ms-Rückstellung noch offen war) und die Taste
+  blieb in der Druckfarbe. Jetzt bleibt die gemerkte Basisfarbe über die Druck-Sitzung
+  erhalten, eine offene Rückstellung wird beim erneuten Anschlag abgebrochen, und die
+  Rückstellung läuft über einen eigenen Scheduler statt über den Main-Looper.
+
+[0.28.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.28.0
+
 ## [0.27.0] - 2026-12-21
 
 „Empfohlen“ ist die neueste Version (per Manifest übersteuerbar); Hinweis zum Downgrade.

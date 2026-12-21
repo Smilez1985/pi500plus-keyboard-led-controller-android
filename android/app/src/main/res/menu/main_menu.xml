@@ -5,4 +5,8 @@
         android:id="@+id/action_check_firmware"
         android:title="@string/action_check_firmware"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_language"
+        android:title="@string/action_language"
+        app:showAsAction="never" />
 </menu>
