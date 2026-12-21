@@ -260,7 +260,7 @@ public class PatternsFragment extends Fragment {
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
             tile.addView(iv);
             MaterialButton b = new MaterialButton(requireContext(), null,
-                    com.google.android.material.R.attr.materialTextButtonStyle);
+                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
             b.setText(KeyEffects.NAMES[id]);
             b.setAllCaps(false);
             b.setTextSize(12);
