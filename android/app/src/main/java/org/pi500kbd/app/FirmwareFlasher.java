@@ -91,8 +91,18 @@ public final class FirmwareFlasher {
                 + "log \"FEHLGESCHLAGEN: Tastatur nicht auf $TARGET_BCD (bcd=$NOWBCD)\"; exit 19\n";
     }
 
+    /** Only plain values that cannot break out of the generated script. */
+    static boolean safeParams(String path, String bcd, String sha) {
+        return path != null && path.indexOf('\'') < 0 && path.indexOf('\n') < 0
+                && bcd != null && bcd.matches("[0-9]{4}")
+                && sha != null && sha.matches("[0-9a-fA-F]{64}");
+    }
+
     /** Starts the detached flash; returns false when the script could not be started. */
     public static boolean start(File uf2, String targetBcd, String expectedSha) {
+        if (!safeParams(uf2.getAbsolutePath(), targetBcd, expectedSha)) {
+            return false;
+        }
         String scriptText = script(uf2.getAbsolutePath(), targetBcd, expectedSha);
         String b64 = android.util.Base64.encodeToString(
                 scriptText.getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP);

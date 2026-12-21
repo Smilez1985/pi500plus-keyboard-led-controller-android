@@ -58,6 +58,12 @@ Flashing firmware from the app (5.5, 5.6) and re-flashing the same version.
   `/system/bin/curl` in the Shizuku root context fetches the UF2 to `/data/local/tmp`
   and the app copies it into its cache (`chown` to its uid); size and sha256 checks stay
   the same. No manual whitelisting needed on other devices.
+### Fixed
+
+- **After flashing**, the firmware update resets the keyboard's emulated EEPROM
+  (measured after 1.20→1.11→1.20: preset index 0, effect OFF, light off). After the
+  flash the app re-applies the remembered state (`LastState`, firmware effect).
+
 [0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
 
 ## [0.19.0] - 2026-12-21

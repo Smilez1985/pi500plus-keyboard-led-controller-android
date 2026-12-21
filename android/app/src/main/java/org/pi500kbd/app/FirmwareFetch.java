@@ -314,6 +314,26 @@ public final class FirmwareFetch {
         s.close();
     }
 
+    /**
+     * A URL that is safe to put in single quotes of a root shell command: only
+     * characters that occur in plain https URLs (no quote, no space, no backslash).
+     */
+    static boolean isSafeUrl(String u) {
+        if (u == null || !(u.startsWith("https://") || u.startsWith("http://"))) {
+            return false;
+        }
+        for (int i = 0; i < u.length(); i++) {
+            char ch = u.charAt(i);
+            boolean ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')
+                    || (ch >= '0' && ch <= '9')
+                    || ":/._-~?=&%+,;@[]!()*".indexOf(ch) >= 0;
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Downloads via /system/bin/curl in the Shizuku root shell and copies into the cache. */
     private static void rootCurl(Context ctx, List<String> urls, File out) throws Exception {
         if (!ShizukuShell.isShizukuAvailable() || !ShizukuShell.hasPermission()) {
@@ -322,6 +342,10 @@ public final class FirmwareFetch {
         String tmp = "/data/local/tmp/pi500kbd-uf2.part";
         boolean ok = false;
         for (String u : urls) {
+            if (!isSafeUrl(u)) {
+                Log.w("Pi500Kbd", "URL mit unerlaubten Zeichen verworfen: " + u);
+                continue;
+            }
             ShizukuShell.Result r = ShizukuShell.exec(
                     "/system/bin/curl -fsSL --max-time 90 -o " + tmp + " '" + u + "'; echo rc=$?");
             if (r.combined().contains("rc=0")) {

@@ -17,6 +17,33 @@
 
 ---
 
+## [0.21.0] - 2026-12-21
+
+Firmware-Manager: Versions-Dropdown mit 1.20 / 1.11 / 1.10 und Direkt-Flash.
+
+### Added
+
+- **Manifest um 1.11 und 1.10 erweitert** (Commit-gepinnte URLs + jsDelivr-Spiegel, Größe,
+  sha256; Hashes aus `raspberrypi/keyboard-firmware` berechnet).
+- **Dropdown im Firmware-Tab** („1.20 (empfohlen)“, „1.11 (Werkszustand, keine
+  RGB-Steuerung)“, „1.10 …“) und Knopf **„Ausgewählte Version flashen“**: Downgrade fragt
+  nach („RGB-Steuerung ist unter 1.20 nicht verfügbar. Trotzdem flashen?“), dann wie beim
+  Update Download (geprüft) → Flash → Log.
+- **Ehrlicher Zustand nach Flash**: Firmware-Flashen setzt das emulierte EEPROM zurück
+  (gemessen 1.20→1.11→1.20: Preset 0, Effekt OFF, Licht aus) — die App wendet danach den
+  gemerkten Zustand (`LastState`) wieder an.
+- **Härtung**: URLs werden vor der Übergabe an die Root-Shell gegen eine Zeichen-Allowlist
+  geprüft (`isSafeUrl`), Flash-Parameter (Pfad, Ziel-`bcd`, sha256) gegen Muster
+  (`safeParams`) — Tests dafür.
+
+### Verified on device
+
+- 1.20 → 1.11 → 1.20 komplett per Dropdown in der App: `ERFOLG: Firmware 0111 aktiv`
+  (Gerät `3-2 0011 0111`, kein `hidraw` 0xFF60), danach `ERFOLG: Firmware 0120 aktiv`
+  (Gerät `3-2 0011 0120`, VIAL-Interface wieder da).
+
+[0.21.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.21.0
+
 ## [0.20.0] - 2026-12-21
 
 Firmware flashen aus der App (5.5, 5.6) und Neu-Flashen der gleichen Version.
@@ -51,6 +78,12 @@ Firmware flashen aus der App (5.5, 5.6) und Neu-Flashen der gleichen Version.
   `/system/bin/curl` im Shizuku-Root-Kontext die UF2 nach `/data/local/tmp` und die App
   kopiert sie in ihren Cache (`chown` auf ihre uid); Größe- und sha256-Prüfung bleibt
   dieselbe. Damit braucht es keine Handfreigabe auf fremden Geräten.
+### Fixed
+
+- **Nach dem Flashen** setzt ein Firmware-Update das emulierte EEPROM der Tastatur zurück
+  (gemessen nach 1.20→1.11→1.20: Preset-Index 0, Effekt OFF, Licht aus). Die App wendet
+  nach dem Flash den gemerkten Zustand (`LastState`, Firmware-Effekt) wieder an.
+
 [0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
 
 ## [0.19.0] - 2026-12-21

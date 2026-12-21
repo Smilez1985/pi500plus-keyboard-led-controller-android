@@ -17,17 +17,12 @@
 
 ---
 
-## Stand: 2026-12-21 — 0.20.0 veröffentlicht (Flash aus der App, 5.5/5.6); offen: 5.7 Gerätetest 1.11→1.20, 10.7 Issue, 7 Galerie, 8, 9
+## Stand: 2026-12-21 — 0.21.0 veröffentlicht (Firmware-Manager 5.7, Versions-Dropdown); offen: 10.7 Issue, 7 Galerie, 8, 9
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
 
 ### Etappe 5 — Firmware-Update
-
-- [ ] **5.7 Gerätetest 1.11→1.20 durch die App** (und Rückweg 1.20→1.11→1.20).
-      Stand: Weg durch die App am Gerät belegt mit 1.20→1.20 („ERFOLG: Firmware 0120
-      aktiv“, danach `hidraw3` → `hidraw4`); die Strecke 1.11→1.20 braucht eine Tastatur
-      auf 1.11. Fertig: App meldet danach 1.20 und LEDs sind steuerbar.
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 

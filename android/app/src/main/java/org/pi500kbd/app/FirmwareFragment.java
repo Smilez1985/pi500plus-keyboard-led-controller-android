@@ -413,6 +413,15 @@ public class FirmwareFragment extends Fragment {
                     pendingUf2 = null;
                     new Thread(() -> {
                         Keyboard.Info info = Keyboard.detect();
+                        // Firmware flashing resets the keyboard's emulated EEPROM (measured:
+                        // preset index 0, effect OFF after a 1.20->1.11->1.20 roundtrip).
+                        // Put back the remembered state so the lighting comes back by itself.
+                        if (getContext() != null && LastState.MODE_EFFECT.equals(LastState.mode(getContext()))) {
+                            int eff = LastState.effect(getContext());
+                            if (eff > 0 && info != null && info.ok) {
+                                Keyboard.applyEffect(eff, SoftwareEffect.Engine.SPEED);
+                            }
+                        }
                         if (getActivity() == null) {
                             return;
                         }

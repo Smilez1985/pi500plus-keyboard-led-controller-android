@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-21 — 0.20.0 released (flash from the app, 5.5/5.6); open: 5.7 device test 1.11→1.20, 10.7 issue, 7 gallery, 8, 9
+## Status: 2026-12-21 — 0.21.0 released (firmware manager 5.7, version dropdown); open: 10.7 issue, 7 gallery, 8, 9
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -28,11 +28,6 @@
       manifest URL (HTTPS, progress, app cache), check size + sha256
       against the manifest; deviation = abort before the flash.
       Done: downloading a UF2 lands checked in the cache, a wrong sha is rejected.
-- [ ] **5.7 Device test 1.11→1.20 through the app** (and back 1.20→1.11→1.20).
-      Status: path through the app proven on device with 1.20→1.20 ("ERFOLG: Firmware
-      0120 aktiv", afterwards `hidraw3` → `hidraw4`); the 1.11→1.20 leg needs a keyboard
-      on 1.11. Done: app reports 1.20 afterwards and LEDs are controllable.
-
 ### Stage 7 — Gallery (bring everything finished along)
 
 - [ ] **7.1 Effect gallery**: all 45 firmware effects as tiles with a painted
