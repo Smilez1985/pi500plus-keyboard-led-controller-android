@@ -17,6 +17,28 @@
 
 ---
 
+## [0.25.0] - 2026-12-21
+
+Firmware-Liste: nur 1.11 ist Werkszustand; README mit Bedienungsanleitung.
+
+### Fixed
+
+- **Dropdown-Beschriftung**: Nur **1.11** trägt „(Werkszustand, keine RGB-Steuerung)“
+  (so wurde der Pi 500+ ausgeliefert, am Gerät gemessen vor dem Update); **1.10** heißt
+  jetzt „(älter, keine RGB-Steuerung)“.
+
+### Added
+
+- **README „How to use“**: Schritt-für-Schritt-Erklärung aller Funktionen — erste
+  Schritte mit Shizuku, Tasten auswählen und färben, **Übernehmen** (und warum eine
+  Farbe sonst nur Vorschau bleibt), Rückgängig/Abbrechen, Helligkeit/globaler Farbton,
+  Pipette, Farbhistorie, Druckfarben, Presets speichern/überschreiben/exportieren,
+  Effekte mit Behalten/Zurücksetzen und Farbquelle, Licht an/aus + Kürzel, Hintergrund-
+  dienst, Firmware-Update/Flash/Downgrade.
+- README-Abschnitte „Firmware“ und „Planned“ auf den Stand 0.25.0 gebracht.
+
+[0.25.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.25.0
+
 ## [0.24.0] - 2026-12-21
 
 Pipette liest die Druckfarbe, Presets überschreibbar; Roadmap/Entwürfe ergänzt.

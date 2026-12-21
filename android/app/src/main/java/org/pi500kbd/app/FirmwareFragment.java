@@ -264,8 +264,11 @@ public class FirmwareFragment extends Fragment {
                     versions.add(v);
                     if (v.equals(m.latest)) {
                         labels.add(getString(R.string.firmware_version_recommended, v));
-                    } else if (FirmwareManifest.compareVersions(v, "1.20") < 0 && v.startsWith("1.1")) {
+                    } else if ("1.11".equals(v)) {
+                        // the Pi 500+ shipped with 1.11 (measured on the device before the update)
                         labels.add(getString(R.string.firmware_version_factory, v));
+                    } else if (FirmwareManifest.compareVersions(v, "1.20") < 0) {
+                        labels.add(getString(R.string.firmware_version_older, v));
                     } else {
                         labels.add(v);
                     }

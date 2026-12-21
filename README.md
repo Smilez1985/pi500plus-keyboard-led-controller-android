@@ -13,7 +13,7 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.24.0 — keyboard detection, KeyboardView preview with physical ISO key
+> **Status:** 0.25.0 — keyboard detection, KeyboardView preview with physical ISO key
 > shapes and DE/EN captions, light page with palette, paint-style picker, live preview
 > on the real keyboard, apply & save, global on/off, undo/cancel, own presets with
 > JSON export/import, colour history and pipette, firmware effects in the Patterns tab
@@ -36,7 +36,7 @@ UI instead of a terminal.
 
 Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has an English UI too).
 
-## What it does today (0.24.0)
+## What it does today (0.25.0)
 
 - **Light** — brightness and global hue sliders on top; the keyboard is the canvas: tap keys (single or multi-select), pick a
   colour from the 12-swatch palette or mix your own with the hue bar and the
@@ -53,13 +53,109 @@ Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has a
   keyboard and in an animated keyboard picture; **Keep** stores it, **Reset** restores
   the state before the preview. Colour source: firmware default, or one of your saved
   presets — the effect is then laid over the preset colours as a software animation
-- **Firmware** — placeholder. Planned: *Check for firmware update* menu item, install
-  the latest release from `raspberrypi/keyboard-firmware` with required intermediate
-  steps, flash over BOOTSEL via `/vendor/bin/pinctrl` — without rebooting the Pi.
+- **Firmware** — *Check for firmware update* (manifest with sha256 and `requires`
+  steps), *Update* downloads the UF2 and verifies size + sha256, *Flash now* writes it
+  over BOOTSEL via `/vendor/bin/pinctrl` without rebooting the Pi; *Re-flash* repairs.
+  A version dropdown offers 1.20 (recommended), 1.11 (factory, no RGB control) and 1.10
+  (older, no RGB control); a downgrade asks first. After flashing the app re-applies the
+  last saved lighting state.
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
   versions, keyboard input test (shows key presses for 8 s).
-- **Planned** — firmware update inside the app (stage 5), pattern gallery (stage 7),
-  software mix running in the background (stage 10.5) and a snapshot option (10.6).
+- **Planned** — pattern gallery (stage 7), polish (8.1), distribution texts (9.x),
+  AppFunction/Broadcast hook for status lights (10.8), upstream issue for `key_colors`
+  (10.7).
+
+## How to use
+
+The app has four tabs at the bottom: **Light**, **Patterns**, **Firmware**, **Info**.
+Everything you change is first a *preview* — nothing is written to the keyboard's memory
+until you press the save button of that tab.
+
+### First start
+
+1. Grant Shizuku access when asked (or open **Info** and press "Request Shizuku
+   permission"). Without Shizuku/root the app cannot talk to the keyboard.
+2. **Info** shows whether Shizuku runs, the permission is granted and the root command
+   works ("uid=0 …"). The same page shows keyboard model, firmware, VIA/Vial protocol
+   versions, LED count and the `hidraw` device.
+
+### Setting key colours (Light tab)
+
+1. The picture of the keyboard is your canvas. **Tap a key** to select it — tap it again
+   to deselect. Use **All** / **None** to select all 85 keys or clear the selection.
+2. Pick a colour: tap one of the square **palette** swatches, or mix your own in
+   **Base colour** (hue bar + saturation/brightness field, like in a paint program).
+   The selected keys show the new colour in the picture *and* on the real keyboard at
+   once.
+3. Press **Apply & save** ("Übernehmen"). This writes the colours into the keyboard, so
+   they survive unplugging and rebooting. **If you do not press Apply, the colour is
+   only a preview** — picking another key or colour replaces it.
+4. **Undo** takes back the last colour change; **Cancel** reloads what is saved in the
+   keyboard (throws all unsaved changes away).
+5. On the right: **Brightness** and **Global hue** sliders (hue affects firmware
+   effects that use the default colour), **Pipette** (tap it, then tap a coloured key
+   to copy that colour), **Recently mixed** (your last 10 own colours — handy if you
+   forgot a key), and the own-colour mixer.
+
+### Press colour (a second colour while a key is held)
+
+1. Tap the button **Press colour: off** so it reads **Press colour: ON**.
+2. Select the keys you want (as above) and pick a colour from the palette or mixer.
+   The colour is now stored as the *press colour* of those keys — the main colour is
+   not changed.
+3. Press the key on the keyboard: it shows its press colour for at least a quarter of
+   a second, then returns to its normal colour. In the picture, keys that have a press
+   colour show their caption bold and underlined in that colour.
+4. Long-press the **Press colour** button to clear all press colours.
+5. With press colours active the **pipette** reads the press colour of the tapped key.
+
+### Saving and reusing colour presets
+
+- **Save as preset**: type a name — or pick an existing preset from the list and confirm
+  "Overwrite …?" to replace it.
+- **Load preset** applies a saved preset to the keyboard; **Export** / **Import** write
+  and read `.json` files through Android's file picker.
+- **Pipette** picks the colour of any key you tap; **Recently mixed** keeps the last 10
+  self-mixed colours.
+
+### Effects (Patterns tab)
+
+1. Tap an effect in the list. It is previewed on the keyboard and in the animated
+   keyboard picture: the caption says "Preview: … — keep or reset".
+2. **Keep** stores it in the keyboard (it then runs in the keyboard itself, also without
+   the app); **Reset** restores the state before the preview.
+3. **Colour** decides which colours the effect uses:
+   - **Standard (firmware)** — the effect's own colours,
+   - **own preset…** — your own saved preset (e.g. "Bunt", "Regenbogen"). The effect is
+     then animated by the app over your preset colours (runs while the app or its
+     background service is active).
+4. **No effect — only the colours** switches the effect off: the keyboard shows just
+   your per-key colours.
+
+### Light on/off and shortcut
+
+- The **Light off / Light on** button on the Light tab switches the whole backlight off
+  and back on without touching your colours.
+- **Shortcut** (default **Ctrl+Alt+F6**, changeable): press the recorded combination on
+  the keyboard to toggle the light while the app (or background service) runs.
+- You can also toggle light, keep working with press colours and the shortcut when the
+  app is closed: a small foreground service keeps them alive (notification "Pi 500+
+  LED controller active"). After a reboot the service starts again.
+
+### Updating the keyboard firmware (Firmware tab)
+
+1. **Check firmware update** compares the keyboard's firmware with the bundled manifest
+   and shows whether an update is available (plus the steps needed, in case intermediate
+   versions are required).
+2. **Update** downloads the UF2 and verifies size and SHA-256; the button then becomes
+   **Flash now**.
+3. **Flash now** puts the keyboard into its bootloader (BOOTSEL), copies the file and
+   restarts the keyboard — the Pi itself is not rebooted. Do not unplug the keyboard
+   while it flashes (it takes a few seconds).
+4. **Re-flash** flashes the same version again (repair). The version dropdown also lets
+   you pick 1.11 (factory state) or 1.10 — these have no RGB control (no Vial), the app
+   warns before a downgrade. After flashing, the keyboard's stored settings are reset;
+   the app re-applies your last lighting state.
 
 ## How it talks to the keyboard
 

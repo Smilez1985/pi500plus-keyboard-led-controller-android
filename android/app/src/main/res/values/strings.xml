@@ -141,4 +141,5 @@
     <string name="preset_overwrite_title">Overwrite %1$s?</string>
     <string name="preset_overwrite_text">The preset "%1$s" already exists. Overwrite it?</string>
     <string name="preset_overwrite_ok">Overwrite</string>
+    <string name="firmware_version_older">%1$s (older, no RGB control)</string>
 </resources>
