@@ -53,6 +53,11 @@ Flashing firmware from the app (5.5, 5.6) and re-flashing the same version.
   hard-coded private router address; replaced by public resolvers and the commit was
   amended so the address is not in the history.
 
+- **Root helper as third path**: when the device blocks network for the app uid
+  (restricted networking mode, measured with `restricted_networking_mode=1`),
+  `/system/bin/curl` in the Shizuku root context fetches the UF2 to `/data/local/tmp`
+  and the app copies it into its cache (`chown` to its uid); size and sha256 checks stay
+  the same. No manual whitelisting needed on other devices.
 [0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
 
 ## [0.19.0] - 2026-12-21

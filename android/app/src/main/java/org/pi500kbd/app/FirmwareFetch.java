@@ -314,6 +314,33 @@ public final class FirmwareFetch {
         s.close();
     }
 
+    /** Downloads via /system/bin/curl in the Shizuku root shell and copies into the cache. */
+    private static void rootCurl(Context ctx, List<String> urls, File out) throws Exception {
+        if (!ShizukuShell.isShizukuAvailable() || !ShizukuShell.hasPermission()) {
+            throw new FetchException("kein Root-Dienst");
+        }
+        String tmp = "/data/local/tmp/pi500kbd-uf2.part";
+        boolean ok = false;
+        for (String u : urls) {
+            ShizukuShell.Result r = ShizukuShell.exec(
+                    "/system/bin/curl -fsSL --max-time 90 -o " + tmp + " '" + u + "'; echo rc=$?");
+            if (r.combined().contains("rc=0")) {
+                ok = true;
+                break;
+            }
+        }
+        if (!ok) {
+            throw new FetchException("curl ohne Erfolg");
+        }
+        int uid = android.os.Process.myUid();
+        ShizukuShell.Result mv = ShizukuShell.exec("cp " + tmp + " '" + out.getAbsolutePath()
+                + "' && chown " + uid + ":" + uid + " '" + out.getAbsolutePath()
+                + "' && chmod 600 '" + out.getAbsolutePath() + "' && rm -f " + tmp + "; echo rc=$?");
+        if (!mv.combined().contains("rc=0")) {
+            throw new FetchException("Kopie in den Cache fehlgeschlagen");
+        }
+    }
+
     private static String readLine(InputStream in) throws Exception {
         StringBuilder sb = new StringBuilder();
         int c;
@@ -377,7 +404,19 @@ public final class FirmwareFetch {
             }
         }
         if (!done) {
-            throw lastError == null ? new FetchException("Download fehlgeschlagen") : lastError;
+            // 3rd path: some devices block network for the app uid (restricted networking
+            // mode); the Shizuku root shell is not blocked. Download with /system/bin/curl
+            // there, then copy into the app cache and verify as usual.
+            Log.w("Pi500Kbd", "App-Download blockiert, versuche Root-Helfer (curl)");
+            try {
+                rootCurl(ctx, urls, out);
+                done = true;
+            } catch (Exception e) {
+                lastError = e;
+            }
+            if (!done) {
+                throw lastError == null ? new FetchException("Download fehlgeschlagen") : lastError;
+            }
         }
         long read = tmp.length();
         if (read != ref.size) {

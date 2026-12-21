@@ -46,6 +46,11 @@ Firmware flashen aus der App (5.5, 5.6) und Neu-Flashen der gleichen Version.
 - **Anzeige nach Flash**: nach `ERFOLG` erkennt die App die Tastatur neu (`Keyboard.detect`)
   und zeichnet die Werte (neues `hidrawN` — am Gerät `hidraw3` → `hidraw4`) neu.
 
+- **Root-Helfer als dritter Weg**: blockiert das Gerät das Netz für die App-uid
+  (eingeschränkter Netzwerkmodus, gemessen mit `restricted_networking_mode=1`), holt
+  `/system/bin/curl` im Shizuku-Root-Kontext die UF2 nach `/data/local/tmp` und die App
+  kopiert sie in ihren Cache (`chown` auf ihre uid); Größe- und sha256-Prüfung bleibt
+  dieselbe. Damit braucht es keine Handfreigabe auf fremden Geräten.
 [0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
 
 ## [0.19.0] - 2026-12-21
