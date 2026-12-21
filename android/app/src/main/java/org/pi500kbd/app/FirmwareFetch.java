@@ -54,28 +54,8 @@ public final class FirmwareFetch {
         return sb.toString();
     }
 
-    /** Returns a verified file from the cache (downloads if needed). */
-    public static File fetch(Context ctx, FirmwareManifest.FileRef ref, String layout, Progress p)
-            throws Exception {
-        File dir = new File(ctx.getCacheDir(), "firmware");
-        //noinspection ResultOfMethodCallIgnored
-        dir.mkdirs();
-        File out = new File(dir, layout + "-" + ref.sha256 + ".uf2");
-        if (out.exists() && out.length() == ref.size) {
-            try {
-                if (sha256Hex(out).equalsIgnoreCase(ref.sha256)) {
-                    if (p != null) {
-                        p.onProgress(100);
-                    }
-                    return out;
-                }
-            } catch (Exception ignored) {
-            }
-            //noinspection ResultOfMethodCallIgnored
-            out.delete();
-        }
-        File tmp = new File(dir, out.getName() + ".part");
-        HttpURLConnection conn = (HttpURLConnection) new URL(ref.url).openConnection();
+    private static void downloadOne(String url, File tmp, Progress p) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(15000);
         conn.setReadTimeout(30000);
         conn.connect();
@@ -103,6 +83,60 @@ public final class FirmwareFetch {
         fos.close();
         in.close();
         conn.disconnect();
+    }
+
+    /** Returns a verified file from the cache (downloads if needed). */
+    public static File fetch(Context ctx, FirmwareManifest.FileRef ref, String layout, Progress p)
+            throws Exception {
+        File dir = new File(ctx.getCacheDir(), "firmware");
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        File out = new File(dir, layout + "-" + ref.sha256 + ".uf2");
+        if (out.exists() && out.length() == ref.size) {
+            try {
+                if (sha256Hex(out).equalsIgnoreCase(ref.sha256)) {
+                    if (p != null) {
+                        p.onProgress(100);
+                    }
+                    return out;
+                }
+            } catch (Exception ignored) {
+            }
+            //noinspection ResultOfMethodCallIgnored
+            out.delete();
+        }
+        File tmp = new File(dir, out.getName() + ".part");
+        // Try primary URL, then the mirror; each twice (DNS/network blips are common).
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        urls.add(ref.url);
+        if (ref.mirror != null && !ref.mirror.isEmpty()) {
+            urls.add(ref.mirror);
+        }
+        Exception lastError = null;
+        boolean done = false;
+        for (String u : urls) {
+            for (int attempt = 0; attempt < 2 && !done; attempt++) {
+                try {
+                    downloadOne(u, tmp, p);
+                    done = true;
+                } catch (Exception e) {
+                    lastError = e;
+                    //noinspection ResultOfMethodCallIgnored
+                    tmp.delete();
+                    try {
+                        Thread.sleep(800);
+                    } catch (InterruptedException ignored) {
+                    }
+                }
+            }
+            if (done) {
+                break;
+            }
+        }
+        if (!done) {
+            throw lastError == null ? new FetchException("Download fehlgeschlagen") : lastError;
+        }
+        long read = tmp.length();
         if (read != ref.size) {
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();

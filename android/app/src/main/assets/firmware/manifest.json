@@ -9,17 +9,20 @@
         "ISO": {
           "url": "https://raw.githubusercontent.com/raspberrypi/keyboard-firmware/main/keyboard/pi500plus-keyboard-fw-iso.uf2",
           "size": 264704,
-          "sha256": "ab2dc1fd43094d19c2ee379055cc77833b61f7747e4e86b9da25b24bd3537a56"
+          "sha256": "ab2dc1fd43094d19c2ee379055cc77833b61f7747e4e86b9da25b24bd3537a56",
+          "mirror": "https://cdn.jsdelivr.net/gh/raspberrypi/keyboard-firmware@main/keyboard/pi500plus-keyboard-fw-iso.uf2"
         },
         "ANSI": {
           "url": "https://raw.githubusercontent.com/raspberrypi/keyboard-firmware/main/keyboard/pi500plus-keyboard-fw-ansi.uf2",
           "size": 263168,
-          "sha256": "5c60e8ea5cd9c79b277ae1af602aa7dd55523779bfc69c6c090c66895d099a50"
+          "sha256": "5c60e8ea5cd9c79b277ae1af602aa7dd55523779bfc69c6c090c66895d099a50",
+          "mirror": "https://cdn.jsdelivr.net/gh/raspberrypi/keyboard-firmware@main/keyboard/pi500plus-keyboard-fw-ansi.uf2"
         },
         "JIS": {
           "url": "https://raw.githubusercontent.com/raspberrypi/keyboard-firmware/main/keyboard/pi500plus-keyboard-fw-jis.uf2",
           "size": 269312,
-          "sha256": "98f54eda863056c81c9360b79afdc9d112d18cfc2d83b26d0f01813a00512dcd"
+          "sha256": "98f54eda863056c81c9360b79afdc9d112d18cfc2d83b26d0f01813a00512dcd",
+          "mirror": "https://cdn.jsdelivr.net/gh/raspberrypi/keyboard-firmware@main/keyboard/pi500plus-keyboard-fw-jis.uf2"
         }
       }
     }

@@ -34,6 +34,11 @@ Firmware flashen aus der App (5.5, 5.6) und Neu-Flashen der gleichen Version.
   erkannt.
 - **Erneut flashen**: ist die Tastatur schon auf der neuesten Version, zeigt der Knopf
   „… erneut flashen“ an (gleicher Ablauf, gleiche sha-Prüfung) — auch zur Reparatur.
+- **`INTERNET`-Berechtigung** im Manifest (Download braucht Netz).
+- **Mirror + Wiederholung**: Manifest-Feld `mirror` (jsDelivr-Spiegel derselben Datei,
+  geprüft mit identischem sha256); `FirmwareFetch` versucht die Haupt-URL und den Spiegel
+  je zweimal — eine DNS-Flaute der Fritzbox (gemessen: „Unable to resolve host
+  raw.githubusercontent.com“) bricht den Download nicht mehr ab.
 
 [0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
 

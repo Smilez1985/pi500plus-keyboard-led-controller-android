@@ -20,11 +20,13 @@ public final class FirmwareManifest {
         public final String url;
         public final long size;
         public final String sha256;
+        public final String mirror;
 
-        FileRef(String url, long size, String sha256) {
+        FileRef(String url, long size, String sha256, String mirror) {
             this.url = url;
             this.size = size;
             this.sha256 = sha256;
+            this.mirror = mirror;
         }
     }
 
@@ -69,7 +71,7 @@ public final class FirmwareManifest {
                 String layout = it.next();
                 JSONObject o = f.getJSONObject(layout);
                 files.put(layout, new FileRef(o.getString("url"), o.getLong("size"),
-                        o.getString("sha256")));
+                        o.getString("sha256"), o.optString("mirror", "")));
             }
             map.put(version, new Release(version, req, files));
         }
