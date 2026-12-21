@@ -1,13 +1,29 @@
 package org.pi500kbd.app;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.util.Log;
 
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.net.ssl.SNIHostName;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLSocket;
 
 /**
  * 5.4a: fetches a UF2 into the app cache and verifies size and sha256 against the
@@ -54,7 +70,29 @@ public final class FirmwareFetch {
         return sb.toString();
     }
 
-    private static void downloadOne(String url, File tmp, Progress p) throws Exception {
+    private static void downloadOne(Context ctx, String url, File tmp, Progress p) throws Exception {
+        Exception systemError;
+        try {
+            downloadWithSystemDns(url, tmp, p);
+            return;
+        } catch (Exception e) {
+            systemError = e;
+            Log.w("Pi500Kbd", "Download mit System-DNS fehlgeschlagen: " + e);
+        }
+        // System/DNS of the app failed (measured on the Pi 500+: app uid cannot resolve while
+        // root can). Resolve with our own DNS query to the network's DNS servers and speak
+        // HTTPS to the IP with SNI + Host header.
+        URL u = new URL(url);
+        String host = u.getHost();
+        String ip = resolveOwnDns(ctx, host);
+        if (ip == null) {
+            throw systemError;
+        }
+        Log.i("Pi500Kbd", "eigener DNS: " + host + " -> " + ip);
+        downloadWithSocket(ip, host, u.getFile(), tmp, p);
+    }
+
+    private static void downloadWithSystemDns(String url, File tmp, Progress p) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(15000);
         conn.setReadTimeout(30000);
@@ -83,6 +121,202 @@ public final class FirmwareFetch {
         fos.close();
         in.close();
         conn.disconnect();
+    }
+
+    /** Resolves host by asking the network's DNS servers directly (UDP 53, A record). */
+    static String resolveOwnDns(Context ctx, String host) {
+        List<String> servers = new ArrayList<>();
+        try {
+            ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null && cm.getActiveNetwork() != null) {
+                LinkProperties lp = cm.getLinkProperties(cm.getActiveNetwork());
+                if (lp != null) {
+                    for (InetAddress a : lp.getDnsServers()) {
+                        if (a.getHostAddress() != null && a.getHostAddress().contains(".")) {
+                            servers.add(a.getHostAddress());
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.w("Pi500Kbd", "DNS-Server nicht lesbar: " + e);
+        }
+        if (servers.isEmpty()) {
+            // public fallback resolvers; the network's own DNS servers (read above) come first
+            servers.add("1.1.1.1");
+            servers.add("9.9.9.9");
+        }
+        for (String srv : servers) {
+            String ip = dnsQueryA(host, srv);
+            if (ip != null) {
+                return ip;
+            }
+        }
+        return null;
+    }
+
+    static String dnsQueryA(String host, String server) {
+        try {
+            byte[] q = buildQuery(host);
+            DatagramSocket s = new DatagramSocket();
+            s.setSoTimeout(2500);
+            s.send(new DatagramPacket(q, q.length, InetAddress.getByName(server), 53));
+            byte[] resp = new byte[512];
+            DatagramPacket rp = new DatagramPacket(resp, resp.length);
+            s.receive(rp);
+            s.close();
+            int len = rp.getLength();
+            if (len < 12) {
+                return null;
+            }
+            int ancount = ((resp[6] & 0xFF) << 8) | (resp[7] & 0xFF);
+            int pos = 12;
+            pos = skipName(resp, pos) + 4;          // question
+            for (int i = 0; i < ancount && pos + 10 < len; i++) {
+                pos = skipName(resp, pos);
+                int type = ((resp[pos] & 0xFF) << 8) | (resp[pos + 1] & 0xFF);
+                int rdlen = ((resp[pos + 8] & 0xFF) << 8) | (resp[pos + 9] & 0xFF);
+                pos += 10;
+                if (type == 1 && rdlen == 4 && pos + 4 <= len) {
+                    return (resp[pos] & 0xFF) + "." + (resp[pos + 1] & 0xFF) + "."
+                            + (resp[pos + 2] & 0xFF) + "." + (resp[pos + 3] & 0xFF);
+                }
+                pos += rdlen;
+            }
+        } catch (Exception e) {
+            Log.w("Pi500Kbd", "DNS-Abfrage an " + server + " fehlgeschlagen: " + e);
+        }
+        return null;
+    }
+
+    private static byte[] buildQuery(String host) {
+        String[] parts = host.split("\\.");
+        int size = 12 + 1 + host.length() + 1 + 4;
+        byte[] q = new byte[size];
+        q[5] = 1;                      // QDCOUNT = 1
+        int p = 12;
+        for (String part : parts) {
+            q[p++] = (byte) part.length();
+            for (int i = 0; i < part.length(); i++) {
+                q[p++] = (byte) part.charAt(i);
+            }
+        }
+        q[p++] = 0;
+        q[p++] = 0;
+        q[p++] = 1;                    // QTYPE A
+        q[p++] = 0;
+        q[p] = 1;                      // QCLASS IN
+        return q;
+    }
+
+    private static int skipName(byte[] d, int pos) {
+        while (pos < d.length) {
+            int l = d[pos] & 0xFF;
+            if (l == 0) {
+                return pos + 1;
+            }
+            if ((l & 0xC0) == 0xC0) {
+                return pos + 2;
+            }
+            pos += 1 + l;
+        }
+        return pos;
+    }
+
+    private static void downloadWithSocket(String ip, String host, String path, File tmp, Progress p)
+            throws Exception {
+        SSLContext sc = SSLContext.getInstance("TLS");
+        sc.init(null, null, null);
+        SSLSocket s = (SSLSocket) sc.getSocketFactory().createSocket();
+        s.connect(new InetSocketAddress(ip, 443), 15000);
+        SSLParameters sp = s.getSSLParameters();
+        sp.setServerNames(java.util.Collections.singletonList(new SNIHostName(host)));
+        s.setSSLParameters(sp);
+        s.startHandshake();
+        OutputStream o = s.getOutputStream();
+        o.write(("GET " + path + " HTTP/1.1\r\nHost: " + host
+                + "\r\nUser-Agent: pi500kbd\r\nAccept: */*\r\nConnection: close\r\n\r\n")
+                .getBytes("US-ASCII"));
+        o.flush();
+        BufferedInputStream in = new BufferedInputStream(s.getInputStream());
+        String status = readLine(in);
+        if (status == null || !status.contains(" 200")) {
+            s.close();
+            throw new FetchException("HTTP " + status);
+        }
+        long total = -1;
+        boolean chunked = false;
+        String line;
+        while ((line = readLine(in)) != null && !line.isEmpty()) {
+            String low = line.toLowerCase();
+            if (low.startsWith("content-length:")) {
+                total = Long.parseLong(line.substring(15).trim());
+            } else if (low.startsWith("transfer-encoding:") && low.contains("chunked")) {
+                chunked = true;
+            }
+        }
+        FileOutputStream fos = new FileOutputStream(tmp);
+        long read = 0;
+        int lastPct = -1;
+        if (!chunked) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                fos.write(buf, 0, n);
+                read += n;
+                if (p != null && total > 0) {
+                    int pct = (int) (read * 100 / total);
+                    if (pct != lastPct) {
+                        lastPct = pct;
+                        p.onProgress(pct);
+                    }
+                }
+            }
+        } else {
+            while (true) {
+                String sizeLine = readLine(in);
+                if (sizeLine == null) {
+                    break;
+                }
+                int semi = sizeLine.indexOf(';');
+                String hex = (semi >= 0 ? sizeLine.substring(0, semi) : sizeLine).trim();
+                if (hex.isEmpty()) {
+                    continue;
+                }
+                int chunk = Integer.parseInt(hex, 16);
+                if (chunk == 0) {
+                    break;
+                }
+                byte[] buf = new byte[chunk];
+                int got = 0;
+                while (got < chunk) {
+                    int n = in.read(buf, got, chunk - got);
+                    if (n < 0) {
+                        break;
+                    }
+                    got += n;
+                }
+                fos.write(buf, 0, got);
+                read += got;
+                readLine(in);
+            }
+        }
+        fos.close();
+        s.close();
+    }
+
+    private static String readLine(InputStream in) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        int c;
+        while ((c = in.read()) >= 0) {
+            if (c == '\n') {
+                break;
+            }
+            if (c != '\r') {
+                sb.append((char) c);
+            }
+        }
+        return c < 0 && sb.length() == 0 ? null : sb.toString();
     }
 
     /** Returns a verified file from the cache (downloads if needed). */
@@ -117,7 +351,7 @@ public final class FirmwareFetch {
         for (String u : urls) {
             for (int attempt = 0; attempt < 2 && !done; attempt++) {
                 try {
-                    downloadOne(u, tmp, p);
+                    downloadOne(ctx, u, tmp, p);
                     done = true;
                 } catch (Exception e) {
                     lastError = e;
