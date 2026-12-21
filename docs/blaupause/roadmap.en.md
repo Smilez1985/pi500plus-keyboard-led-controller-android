@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-21 — 0.21.0 released (firmware manager 5.7, version dropdown); open: 10.7 issue, 7 gallery, 8, 9
+## Status: 2026-12-21 — 0.22.0 released (patterns 7.2, auto release 8.4); open: 7.1/7.3 gallery, 8.1-8.3 polish/1.0.0, 9, 10.7
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -33,9 +33,6 @@
 - [ ] **7.1 Effect gallery**: all 45 firmware effects as tiles with a painted
       preview image; tapping applies. Done: 45 tiles, each tapped once and
       effect seen on the keyboard.
-- [ ] **7.2 Built-in colour pattern collection**: gradients, waves, rainbow, zones
-      as direct LED patterns, generated in the app (no third-party images needed).
-      Done: the collection appears, every pattern applicable and duplicable.
 - [ ] **7.3 Duplicate/edit patterns** from the gallery into the editor.
       Done: tile "Duplicate" opens the editor with the colours.
 
@@ -47,13 +44,6 @@
       and the installation in two minutes.
 - [ ] **8.3 Release 1.0.0**: version, tag, changelog section.
       Done: changelog has `## [1.0.0] - date`, the roadmap has been cleared.
-- [ ] **8.4 GitHub release automatically via Actions** (note from smilez, 20.12.):
-      on tag push (`v*`) create a proper GitHub release under "Releases" with the
-      signed APK as asset (workflow job, e.g. `softprops/action-gh-release`),
-      so visitors can click the `.apk` directly in the sidebar without
-      searching the Actions artifacts. Done: pushing tag `v1.0.0` creates the
-      release with the attached APK; verified via `gh release view`.
-
 ### Stage 9 — Path to KonstaKANG (end goal)
 
 - [ ] **9.1 Issue at KonstaKANG** (`KonstaKANG`, LineageOS/AOSP for Raspberry Pi 5)

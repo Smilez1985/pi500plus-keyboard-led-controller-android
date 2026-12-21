@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-21 — 0.21.0 veröffentlicht (Firmware-Manager 5.7, Versions-Dropdown); offen: 10.7 Issue, 7 Galerie, 8, 9
+## Stand: 2026-12-21 — 0.22.0 veröffentlicht (Farbmuster 7.2, Auto-Release 8.4); offen: 7.1/7.3 Galerie, 8.1-8.3 Feinschliff/1.0.0, 9, 10.7
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -29,9 +29,6 @@
 - [ ] **7.1 Effekt-Galerie**: alle 45 Firmware-Effekte als Kacheln mit gemaltem
       Vorschau-Bild; Antippen wendet an. Fertig: 45 Kacheln, jede einmal
       angetippt und Wirkung auf der Tastatur gesehen.
-- [ ] **7.2 Eingebaute Farbmuster-Sammlung**: Verläufe, Wellen, Regenbogen, Zonen
-      als Direct-LED-Muster, in der App erzeugt (keine fremden Bilder nötig).
-      Fertig: Sammlung erscheint, jedes Muster anwendbar und duplizierbar.
 - [ ] **7.3 Muster duplizieren/bearbeiten** aus der Galerie in den Editor.
       Fertig: Kachel „Duplizieren" öffnet Editor mit den Farben.
 
@@ -43,13 +40,6 @@
       und Installation in zwei Minuten.
 - [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
-- [ ] **8.4 GitHub-Release automatisch per Actions** (Hinweis smilez, 20.12.):
-      bei Tag-Push (`v*`) ein richtiges GitHub Release unter „Releases“ mit der
-      signierten APK als Asset anlegen (Workflow-Job, z. B. `softprops/action-gh-release`),
-      damit Besucher die `.apk` direkt in der Seitenleiste anklicken können, ohne
-      in den Actions-Artefakten zu suchen. Fertig: Tag `v1.0.0` pushen erzeugt das
-      Release mit angehängter APK; nachgeprüft per `gh release view`.
-
 ### Etappe 9 — Weg zu KonstaKANG (Endziel)
 
 - [ ] **9.1 Issue bei KonstaKANG** (`KonstaKANG`, LineageOS/AOSP für Raspberry Pi 5)

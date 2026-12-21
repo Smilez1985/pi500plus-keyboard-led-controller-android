@@ -17,6 +17,21 @@
 
 ---
 
+## [0.22.0] - 2026-12-21
+
+Eingebaute Farbmuster (7.2) und automatisches GitHub-Release bei Tag-Push (8.4).
+
+### Added
+
+- **`PatternLibrary`**: fünf eingebaute Muster, aus der LED-Geometrie erzeugt
+  (Regenbogen, Verlauf warm, Welle, Zonen, Schachbrett) — im Muster-Tab unter
+  „Farbe: eigenes Preset…“ ganz oben mit ★ wählbar; sie wirken wie eigene Presets
+  (Effekt darüber, Behalten/Zurücksetzen). Unit-Tests prüfen HSV-Bereiche.
+- **Workflow**: `on: push: tags: v*` baut die APK und legt per `gh release create`
+  ein GitHub-Release mit der signierten APK an (`release`-Job, `contents: write`).
+
+[0.22.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.22.0
+
 ## [0.21.0] - 2026-12-21
 
 Firmware-Manager: Versions-Dropdown mit 1.20 / 1.11 / 1.10 und Direkt-Flash.

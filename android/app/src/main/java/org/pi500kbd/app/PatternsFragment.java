@@ -270,17 +270,47 @@ public class PatternsFragment extends Fragment {
         if (ctx == null) {
             return;
         }
-        final List<String> names = new PatternStore(ctx).list();
-        if (names.isEmpty()) {
-            if (caption != null) {
-                caption.setText(R.string.preset_none);
-            }
-            return;
+        final List<String> names = new java.util.ArrayList<>();
+        for (String n : PatternLibrary.NAMES) {
+            names.add(BUILTIN_PREFIX + n);            // built-in patterns first (7.2)
         }
+        names.addAll(new PatternStore(ctx).list());
         new AlertDialog.Builder(ctx)
                 .setTitle(R.string.patterns_color_preset_title)
-                .setItems(names.toArray(new String[0]), (d, i) -> choicePreset(names.get(i)))
+                .setItems(names.toArray(new String[0]), (d, i) -> {
+                    String pick = names.get(i);
+                    if (pick.startsWith(BUILTIN_PREFIX)) {
+                        choiceBuiltin(pick.substring(BUILTIN_PREFIX.length()));
+                    } else {
+                        choicePreset(pick);
+                    }
+                })
                 .show();
+    }
+
+    private static final String BUILTIN_PREFIX = "\u2605 ";
+
+    /** 7.2: built-in pattern generated from the LED geometry. */
+    private void choiceBuiltin(String name) {
+        int index = -1;
+        for (int i = 0; i < PatternLibrary.NAMES.length; i++) {
+            if (PatternLibrary.NAMES[i].equals(name)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0 || ledList == null) {
+            return;
+        }
+        customColor = true;
+        customPresetName = name;
+        customPresetHsv = PatternLibrary.build(index, ledList);
+        if (presetButton != null) {
+            presetButton.setText(getString(R.string.patterns_color_preset_named, name));
+        }
+        if (previewActive && currentEffectId > 0) {
+            preview(currentEffectId);
+        }
     }
 
     private void choicePreset(String name) {
