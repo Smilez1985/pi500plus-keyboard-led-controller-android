@@ -418,21 +418,23 @@ public final class FirmwareFetch {
                 throw lastError == null ? new FetchException("Download fehlgeschlagen") : lastError;
             }
         }
-        long read = tmp.length();
+        // The root helper already wrote the final file (out); the app path uses tmp.
+        File src = (tmp.exists() && tmp.length() > 0) ? tmp : out;
+        long read = src.length();
         if (read != ref.size) {
             //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
+            src.delete();
             throw new FetchException("Größe " + read + " ≠ " + ref.size);
         }
-        String sha = sha256Hex(tmp);
+        String sha = sha256Hex(src);
         if (!sha.equalsIgnoreCase(ref.sha256)) {
             //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
+            src.delete();
             throw new FetchException("sha256 " + sha + " ≠ " + ref.sha256);
         }
-        if (!tmp.renameTo(out)) {
+        if (src != out && !src.renameTo(out)) {
             //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
+            src.delete();
             throw new FetchException("Umbenennen fehlgeschlagen");
         }
         return out;
