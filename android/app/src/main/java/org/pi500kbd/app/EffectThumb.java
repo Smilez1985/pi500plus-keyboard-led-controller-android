@@ -42,8 +42,8 @@ public final class EffectThumb {
         int spanY = Math.max(1, maxY - minY);
         int[] base = new int[leds.size() * 3];
         for (int i = 0; i < leds.size(); i++) {
-            base[i * 3] = 0;
-            base[i * 3 + 1] = 0;      // white base -> the effect defines the colour
+            base[i * 3] = 0;          // saturated base (red) so hue shifts and waves are visible
+            base[i * 3 + 1] = 255;
             base[i * 3 + 2] = 255;
         }
         SoftwareEffect.Engine eng = new SoftwareEffect.Engine(leds, base);
