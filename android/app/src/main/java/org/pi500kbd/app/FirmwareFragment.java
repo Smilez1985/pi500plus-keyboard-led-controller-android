@@ -45,8 +45,7 @@ public class FirmwareFragment extends Fragment {
         checkButton = view.findViewById(R.id.firmware_check_button);
         updateButton = view.findViewById(R.id.firmware_update_button);
         checkButton.setOnClickListener(v -> checkUpdate());
-        updateButton.setOnClickListener(v -> Toast.makeText(requireContext(),
-                R.string.firmware_update_not_yet, Toast.LENGTH_SHORT).show());
+        updateButton.setOnClickListener(v -> downloadFirstStep());
         return view;
     }
 
@@ -147,6 +146,57 @@ public class FirmwareFragment extends Fragment {
                 updateResult.setText(rt);
                 updatePlan.setText(pt);
                 updateButton.setEnabled(cu);
+            });
+        }).start();
+    }
+
+    /** 5.4a: downloads the UF2 of the first planned step into the app cache and verifies it. */
+    private void downloadFirstStep() {
+        if (getContext() == null) {
+            return;
+        }
+        updateButton.setEnabled(false);
+        final android.content.Context ctx = requireContext().getApplicationContext();
+        new Thread(() -> {
+            String text;
+            boolean ok = false;
+            try {
+                Keyboard.Info info = Keyboard.getInfo();
+                String installed = info == null ? "" : info.firmware;
+                String product = info == null ? "" : info.product.toUpperCase();
+                String layout = product.contains("ANSI") ? "ANSI"
+                        : product.contains("JIS") ? "JIS" : "ISO";
+                FirmwareManifest m = FirmwareManifest.parse(readAsset("firmware/manifest.json"));
+                java.util.List<FirmwareManifest.Step> steps = m.plan(installed, layout);
+                if (steps == null || steps.isEmpty()) {
+                    throw new FirmwareFetch.FetchException("kein Plan");
+                }
+                FirmwareManifest.Step step = steps.get(0);
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> updateResult.setText(
+                            getString(R.string.firmware_downloading, 0)));
+                }
+                java.io.File f = FirmwareFetch.fetch(ctx, step.file, layout, pct -> {
+                    if (getActivity() == null) {
+                        return;
+                    }
+                    getActivity().runOnUiThread(() ->
+                            updateResult.setText(getString(R.string.firmware_downloading, pct)));
+                });
+                text = getString(R.string.firmware_downloaded, f.getName());
+                ok = true;
+            } catch (Exception e) {
+                text = getString(R.string.firmware_fetch_failed,
+                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            }
+            final String t = text;
+            final boolean good = ok;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                updateResult.setText(t);
+                updateButton.setEnabled(good ? false : true);
             });
         }).start();
     }

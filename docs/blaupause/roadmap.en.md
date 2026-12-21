@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-21 — 0.18.0 released (firmware 5.1–5.4); open: 5.4a UF2 download, 5.5 flash, 5.6 error path, 5.7 device test, 10.7 issue, 7 gallery, 8, 9
+## Status: 2026-12-21 — 0.19.0 released (UF2 download 5.4a); open: 5.5 flash, 5.6 error path, 5.7 device test, 10.7 issue, 7 gallery, 8, 9
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 

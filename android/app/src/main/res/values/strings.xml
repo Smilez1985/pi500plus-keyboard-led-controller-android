@@ -119,4 +119,7 @@
     <string name="firmware_plan_steps">Steps: %1$s</string>
     <string name="firmware_plan_missing">Manifest incomplete for layout %1$s</string>
     <string name="firmware_update_not_yet">Flashing is not built yet (stage 5.5)</string>
+    <string name="firmware_downloading">Downloading: %1$d %%</string>
+    <string name="firmware_downloaded">UF2 verified: %1$s (size + sha256 ok)</string>
+    <string name="firmware_fetch_failed">Download/check failed: %1$s</string>
 </resources>

@@ -17,6 +17,23 @@
 
 ---
 
+## [0.19.0] - 2026-12-21
+
+UF2 beschaffen und prüfen (5.4a).
+
+### Added
+
+- **`FirmwareFetch`**: lädt die UF2 der Manifest-URL per HTTPS in den App-Cache
+  (`cache/firmware/<layout>-<sha256>.uf2`, Fortschritt in Prozent), prüft **Größe und
+  sha256** gegen das Manifest und löscht bei Abweichung (`FetchException`) — nichts
+  Ungeprüftes erreicht den Flash. Ein bereits geprüfter Cache-Treffer wird wiederverwendet.
+- **„Aktualisieren“** im Firmware-Tab lädt den ersten Plan-Schritt und meldet
+  „UF2 geprüft: … (Größe + sha256 ok)“ bzw. den Fehlergrund. Geflasht wird noch nicht
+  (Etappe 5.5).
+- Unit-Tests für `sha256Hex` („abc“ und leer).
+
+[0.19.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.19.0
+
 ## [0.18.0] - 2026-12-21
 
 Firmware-Update-Grundlagen (5.1–5.4): Manifest, Versionsvergleich, Planer, Prüfen-UI.

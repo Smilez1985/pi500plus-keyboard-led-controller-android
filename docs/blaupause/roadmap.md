@@ -17,17 +17,13 @@
 
 ---
 
-## Stand: 2026-12-21 — 0.18.0 veröffentlicht (Firmware 5.1–5.4); offen: 5.4a UF2-Download, 5.5 Flash, 5.6 Fehlerpfad, 5.7 Gerätetest, 10.7 Issue, 7 Galerie, 8, 9
+## Stand: 2026-12-21 — 0.19.0 veröffentlicht (UF2-Download 5.4a); offen: 5.5 Flash, 5.6 Fehlerpfad, 5.7 Gerätetest, 10.7 Issue, 7 Galerie, 8, 9
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
 
 ### Etappe 5 — Firmware-Update
 
-- [ ] **5.4a UF2 beschaffen**: gebündeltes Asset nutzen oder die UF2 von der
-      Manifest-URL herunterladen (HTTPS, Fortschritt, App-Cache), Größe + sha256
-      gegen das Manifest prüfen; Abweichung = Abbruch vor dem Flash.
-      Fertig: Download einer UF2 landet geprüft im Cache, falsche sha wird abgelehnt.
 - [ ] **5.5 Flash-Schritt über `ShizukuShell`**: UF2 prüfen → `pinctrl` → warten
       auf `2e8a:0003` und neues Blockgerät → `mount` → kopieren → `sync` →
       `umount` → auf `2e8a:0011` mit Zielversion warten → `0xFF60` prüfen.
