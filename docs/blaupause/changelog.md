@@ -31,6 +31,8 @@ Hinweis bei alter Firmware, Doppel-Animation behoben.
   laufender Mix (`LightingService.stopMix`) vorher beendet — vorher liefen zwei
   Animationen gleichzeitig (Vorschau + Dienst-Mix nach „Behalten“) und die LEDs
   flackerten unkontrolliert, besonders bei schnellem Durchklicken.
+- **Galerie-Kacheln** auf feste Bildhöhe (52 dp) gesetzt — vorher wurden die
+  Vorschaubilder auf volle Breite gestreckt.
 
 [0.29.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.29.0
 

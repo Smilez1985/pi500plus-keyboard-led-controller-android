@@ -256,8 +256,11 @@ public class PatternsFragment extends Fragment {
             if (bm != null) {
                 iv.setImageBitmap(bm);
             }
-            iv.setAdjustViewBounds(true);
+            iv.setAdjustViewBounds(false);
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Math.round(52 * dens));
+            iv.setLayoutParams(ilp);
             tile.addView(iv);
             MaterialButton b = new MaterialButton(requireContext(), null,
                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
