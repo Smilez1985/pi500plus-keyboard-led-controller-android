@@ -122,4 +122,9 @@
     <string name="firmware_downloading">Downloading: %1$d %%</string>
     <string name="firmware_downloaded">UF2 verified: %1$s (size + sha256 ok)</string>
     <string name="firmware_fetch_failed">Download/check failed: %1$s</string>
+    <string name="firmware_flash_button">Flash now</string>
+    <string name="firmware_flashing">Flashing firmware… do not unplug the keyboard</string>
+    <string name="firmware_flash_start_failed">Could not start the flash script</string>
+    <string name="firmware_check_button_short">Check again</string>
+    <string name="firmware_reflash_hint">Button: re-flash %1$s</string>
 </resources>

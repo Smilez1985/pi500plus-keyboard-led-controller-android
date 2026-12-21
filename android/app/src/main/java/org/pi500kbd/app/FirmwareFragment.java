@@ -28,6 +28,12 @@ public class FirmwareFragment extends Fragment {
     private TextView updatePlan;
     private MaterialButton checkButton;
     private MaterialButton updateButton;
+    private java.io.File pendingUf2;
+    private String pendingVersion;
+    private String pendingSha;
+    private boolean reflash;
+    private final android.os.Handler flashHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Nullable
     @Override
@@ -45,7 +51,13 @@ public class FirmwareFragment extends Fragment {
         checkButton = view.findViewById(R.id.firmware_check_button);
         updateButton = view.findViewById(R.id.firmware_update_button);
         checkButton.setOnClickListener(v -> checkUpdate());
-        updateButton.setOnClickListener(v -> downloadFirstStep());
+        updateButton.setOnClickListener(v -> {
+            if (pendingUf2 != null) {
+                startFlash();
+            } else {
+                downloadFirstStep();
+            }
+        });
         return view;
     }
 
@@ -111,7 +123,10 @@ public class FirmwareFragment extends Fragment {
                 FirmwareManifest m = FirmwareManifest.parse(json);
                 FirmwareManifest.State st = m.evaluate(installed, true);
                 if (st == FirmwareManifest.State.UP_TO_DATE) {
-                    resultText = getString(R.string.firmware_up_to_date, installed);
+                    resultText = getString(R.string.firmware_up_to_date, installed)
+                            + "  " + getString(R.string.firmware_reflash_hint, m.latest);
+                    canUpdate = true;
+                    reflash = true;
                 } else if (st == FirmwareManifest.State.UPDATE_AVAILABLE) {
                     resultText = getString(R.string.firmware_update_available, m.latest, installed);
                     java.util.List<FirmwareManifest.Step> steps = m.plan(installed, layout);
@@ -127,6 +142,7 @@ public class FirmwareFragment extends Fragment {
                         }
                         planText = getString(R.string.firmware_plan_steps, sb.toString());
                         canUpdate = !steps.isEmpty();
+                        reflash = false;
                     }
                 } else {
                     resultText = getString(R.string.firmware_unknown_version);
@@ -168,10 +184,20 @@ public class FirmwareFragment extends Fragment {
                         : product.contains("JIS") ? "JIS" : "ISO";
                 FirmwareManifest m = FirmwareManifest.parse(readAsset("firmware/manifest.json"));
                 java.util.List<FirmwareManifest.Step> steps = m.plan(installed, layout);
-                if (steps == null || steps.isEmpty()) {
-                    throw new FirmwareFetch.FetchException("kein Plan");
+                FirmwareManifest.Step step;
+                if (reflash) {
+                    FirmwareManifest.Release rel = m.releases.get(m.latest);
+                    FirmwareManifest.FileRef fref = rel == null ? null : rel.files.get(layout);
+                    if (fref == null) {
+                        throw new FirmwareFetch.FetchException("kein Release fuer " + layout);
+                    }
+                    step = new FirmwareManifest.Step(m.latest, fref);
+                } else {
+                    if (steps == null || steps.isEmpty()) {
+                        throw new FirmwareFetch.FetchException("kein Plan");
+                    }
+                    step = steps.get(0);
                 }
-                FirmwareManifest.Step step = steps.get(0);
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> updateResult.setText(
                             getString(R.string.firmware_downloading, 0)));
@@ -185,6 +211,9 @@ public class FirmwareFragment extends Fragment {
                 });
                 text = getString(R.string.firmware_downloaded, f.getName());
                 ok = true;
+                pendingUf2 = f;
+                pendingVersion = step.version;
+                pendingSha = step.file.sha256;
             } catch (Exception e) {
                 text = getString(R.string.firmware_fetch_failed,
                         e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
@@ -196,9 +225,79 @@ public class FirmwareFragment extends Fragment {
             }
             getActivity().runOnUiThread(() -> {
                 updateResult.setText(t);
-                updateButton.setEnabled(good ? false : true);
+                if (good) {
+                    updateButton.setText(R.string.firmware_flash_button);
+                    updateButton.setEnabled(true);
+                } else {
+                    updateButton.setEnabled(true);
+                }
             });
         }).start();
+    }
+
+    /** 5.5: starts the detached flash and polls its log. */
+    private void startFlash() {
+        if (pendingUf2 == null || pendingVersion == null || getActivity() == null) {
+            return;
+        }
+        String bcd = pendingVersion.replace(".", "");
+        while (bcd.length() < 4) {
+            bcd = "0" + bcd;
+        }
+        final String targetBcd = bcd;
+        updateButton.setEnabled(false);
+        updateResult.setText(R.string.firmware_flashing);
+        new Thread(() -> {
+            boolean started = FirmwareFlasher.start(pendingUf2, targetBcd, pendingSha);
+            final boolean ok = started;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (!ok) {
+                    updateResult.setText(R.string.firmware_flash_start_failed);
+                    updateButton.setEnabled(true);
+                    return;
+                }
+                pollFlashLog(0);
+            });
+        }).start();
+    }
+
+    private void pollFlashLog(int attempt) {
+        if (getActivity() == null) {
+            return;
+        }
+        new Thread(() -> {
+            String log = FirmwareFlasher.log();
+            final String last = lastLine(log);
+            boolean finished = log.contains("ERFOLG") || log.contains("FEHLGESCHLAGEN")
+                    || attempt > 80;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (!last.isEmpty()) {
+                    updateResult.setText(last);
+                }
+                if (finished) {
+                    updateButton.setEnabled(true);
+                    updateButton.setText(R.string.firmware_check_button_short);
+                    pendingUf2 = null;
+                    Keyboard.detect();
+                } else {
+                    flashHandler.postDelayed(() -> pollFlashLog(attempt + 1), 700);
+                }
+            });
+        }).start();
+    }
+
+    private static String lastLine(String s) {
+        if (s == null) {
+            return "";
+        }
+        String[] lines = s.trim().split("\n");
+        return lines.length == 0 ? "" : lines[lines.length - 1];
     }
 
     private String readAsset(String name) throws Exception {

@@ -17,6 +17,26 @@
 
 ---
 
+## [0.20.0] - 2026-12-21
+
+Firmware flashen aus der App (5.5, 5.6) und Neu-Flashen der gleichen Version.
+
+### Added
+
+- **`FirmwareFlasher`**: führt den erprobten Weg als abgekoppeltes Skript mit Root aus —
+  UF2-sha256 prüfen, `pinctrl` (121 RUN, 118 BOOTSEL), warten auf USB `2e8a:0003`,
+  neues `sd`-Blockgerät finden, vfat nach `/data/local/tmp/rpi-rp2` mounten, `FW.UF2`
+  kopieren, `sync`, `umount`, warten auf `2e8a:0011` mit Ziel-`bcdDevice`, notfalls
+  Tastatur-Reset per GPIO 121. Protokoll nach `/data/local/tmp/pi500kbd-flash.log`.
+- **UI**: nach erfolgreichem Download wird der Knopf zu **„Jetzt flashen“**; der
+  Fortschritt (letzte Log-Zeile) erscheint im Ergebnis-Text, endet mit `ERFOLG` oder
+  `FEHLGESCHLAGEN: …` (5.6 Fehlerpfad über die Log-Zeile). Danach wird die Tastatur neu
+  erkannt.
+- **Erneut flashen**: ist die Tastatur schon auf der neuesten Version, zeigt der Knopf
+  „… erneut flashen“ an (gleicher Ablauf, gleiche sha-Prüfung) — auch zur Reparatur.
+
+[0.20.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.20.0
+
 ## [0.19.0] - 2026-12-21
 
 UF2 beschaffen und prüfen (5.4a).
