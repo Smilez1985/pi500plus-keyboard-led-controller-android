@@ -97,4 +97,22 @@ public class FirmwareManifestTest {
         // unknown layout -> null
         assertNull(m.plan("1.19", "ANSI"));
     }
+
+    @Test
+    public void recommendedDefaultsToLatestAndCanPinOlder() throws Exception {
+        String plain = "{\"latest\":\"1.20\",\"releases\":[{\"version\":\"1.20\",\"requires\":[],\"files\":{}}]}";
+        FirmwareManifest m1 = FirmwareManifest.parse(plain);
+        org.junit.Assert.assertEquals("1.20", m1.recommended);
+
+        String pinned = "{\"latest\":\"1.21\",\"recommended\":\"1.20\",\"releases\":["
+                + "{\"version\":\"1.21\",\"requires\":[],\"files\":{}},"
+                + "{\"version\":\"1.20\",\"requires\":[],\"files\":{}}]}";
+        FirmwareManifest m2 = FirmwareManifest.parse(pinned);
+        org.junit.Assert.assertEquals("1.21", m2.latest);
+        org.junit.Assert.assertEquals("1.20", m2.recommended);
+        // 1.20 installed, 1.21 has a known issue -> no update offered
+        org.junit.Assert.assertEquals(FirmwareManifest.State.UP_TO_DATE, m2.evaluate("1.20", true));
+        org.junit.Assert.assertEquals(FirmwareManifest.State.UP_TO_DATE, m1.evaluate("1.20", true));
+        org.junit.Assert.assertEquals(FirmwareManifest.State.UPDATE_AVAILABLE, m2.evaluate("1.11", true));
+    }
 }

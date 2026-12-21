@@ -143,4 +143,5 @@
     <string name="preset_overwrite_ok">Overwrite</string>
     <string name="firmware_version_older">%1$s (older, no RGB control)</string>
     <string name="firmware_version_recommended_factory">%1$s (recommended, factory state)</string>
+    <string name="firmware_flash_hint">Any listed version can be flashed at any time — up or down. Versions below 1.20 have no RGB control.</string>
 </resources>

@@ -134,11 +134,11 @@ public class FirmwareFragment extends Fragment {
                 FirmwareManifest.State st = m.evaluate(installed, true);
                 if (st == FirmwareManifest.State.UP_TO_DATE) {
                     resultText = getString(R.string.firmware_up_to_date, installed)
-                            + "  " + getString(R.string.firmware_reflash_hint, m.latest);
+                            + "  " + getString(R.string.firmware_reflash_hint, m.recommended);
                     canUpdate = true;
                     reflash = true;
                 } else if (st == FirmwareManifest.State.UPDATE_AVAILABLE) {
-                    resultText = getString(R.string.firmware_update_available, m.latest, installed);
+                    resultText = getString(R.string.firmware_update_available, m.recommended, installed);
                     java.util.List<FirmwareManifest.Step> steps = m.plan(installed, layout);
                     if (steps == null) {
                         planText = getString(R.string.firmware_plan_missing, layout);
@@ -196,12 +196,12 @@ public class FirmwareFragment extends Fragment {
                 java.util.List<FirmwareManifest.Step> steps = m.plan(installed, layout);
                 FirmwareManifest.Step step;
                 if (reflash) {
-                    FirmwareManifest.Release rel = m.releases.get(m.latest);
+                    FirmwareManifest.Release rel = m.releases.get(m.recommended);
                     FirmwareManifest.FileRef fref = rel == null ? null : rel.files.get(layout);
                     if (fref == null) {
                         throw new FirmwareFetch.FetchException("kein Release fuer " + layout);
                     }
-                    step = new FirmwareManifest.Step(m.latest, fref);
+                    step = new FirmwareManifest.Step(m.recommended, fref);
                 } else {
                     if (steps == null || steps.isEmpty()) {
                         throw new FirmwareFetch.FetchException("kein Plan");
@@ -272,10 +272,19 @@ public class FirmwareFragment extends Fragment {
                         factory = info.firmware;
                     }
                 }
+                java.util.List<String> ordered = new java.util.ArrayList<>();
+                if (m.releases.containsKey(m.recommended)) {
+                    ordered.add(m.recommended);
+                }
                 for (String v : vs) {
+                    if (!v.equals(m.recommended)) {
+                        ordered.add(v);
+                    }
+                }
+                for (String v : ordered) {
                     versions.add(v);
-                    boolean latest = v.equals(m.latest);
-                    boolean older = FirmwareManifest.compareVersions(v, m.latest) < 0;
+                    boolean latest = v.equals(m.recommended);
+                    boolean older = FirmwareManifest.compareVersions(v, m.recommended) < 0;
                     boolean isFactory = v.equals(factory);
                     if (latest && isFactory) {
                         labels.add(getString(R.string.firmware_version_recommended_factory, v));

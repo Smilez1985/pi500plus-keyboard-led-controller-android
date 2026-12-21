@@ -43,16 +43,24 @@ public final class FirmwareManifest {
     }
 
     public final String latest;
+    /** Version offered for installing; normally the newest, can differ if it has known issues. */
+    public final String recommended;
     public final Map<String, Release> releases;
 
-    private FirmwareManifest(String latest, Map<String, Release> releases) {
+    private FirmwareManifest(String latest, String recommended, Map<String, Release> releases) {
         this.latest = latest;
+        this.recommended = recommended == null || recommended.isEmpty() ? latest : recommended;
         this.releases = releases;
+    }
+
+    public FirmwareManifest withRecommended(String version) {
+        return new FirmwareManifest(latest, version, releases);
     }
 
     public static FirmwareManifest parse(String json) throws Exception {
         JSONObject root = new JSONObject(json);
         String latest = root.getString("latest");
+        String recommended = root.optString("recommended", latest);
         Map<String, Release> map = new HashMap<>();
         JSONArray arr = root.getJSONArray("releases");
         for (int i = 0; i < arr.length(); i++) {
@@ -75,7 +83,7 @@ public final class FirmwareManifest {
             }
             map.put(version, new Release(version, req, files));
         }
-        return new FirmwareManifest(latest, map);
+        return new FirmwareManifest(latest, recommended, map);
     }
 
     /** Version compare: "1.20" > "1.11"; returns negative/0/positive. */
@@ -103,7 +111,7 @@ public final class FirmwareManifest {
         if (installed == null || installed.isEmpty() || latest == null) {
             return State.UNKNOWN;
         }
-        return compareVersions(installed, latest) >= 0 ? State.UP_TO_DATE : State.UPDATE_AVAILABLE;
+        return compareVersions(installed, recommended) >= 0 ? State.UP_TO_DATE : State.UPDATE_AVAILABLE;
     }
 
     public static final class Step {

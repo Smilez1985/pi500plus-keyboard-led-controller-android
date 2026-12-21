@@ -17,6 +17,23 @@
 
 ---
 
+## [0.27.0] - 2026-12-21
+
+„Empfohlen“ ist die neueste Version (per Manifest übersteuerbar); Hinweis zum Downgrade.
+
+### Added
+
+- **Manifest-Feld `recommended`** (Vorgabe = `latest`): „empfohlen“ ist damit immer die
+  neueste Version; hat eine neue Fassung bekannte Probleme, kann sie auf eine ältere
+  gesetzt werden, ohne sie aus der Liste zu nehmen. `evaluate` und die Vorschlagsliste
+  richten sich nach `recommended` (empfohlene steht oben). Unit-Test: `latest 1.21` +
+  `recommended 1.20` → 1.20 gilt als aktuell, 1.11 bekommt ein Update angeboten.
+- **Hinweis im Firmware-Tab**: „Jede aufgeführte Version lässt sich jederzeit flashen —
+  nach oben wie nach unten (Downgrade inklusive). Versionen unter 1.20 haben keine
+  RGB-Steuerung.“
+
+[0.27.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.27.0
+
 ## [0.26.0] - 2026-12-21
 
 „Werkszustand“ richtet sich nach der Firmware, die beim ersten Start erkannt wurde.
