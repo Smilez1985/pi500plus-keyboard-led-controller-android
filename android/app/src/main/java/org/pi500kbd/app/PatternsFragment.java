@@ -393,6 +393,11 @@ public class PatternsFragment extends Fragment {
     private void preview(int effectId) {
         currentEffectId = effectId;
         final String name = KeyEffects.NAMES[effectId];
+        // a mix that "Keep" started in the background service must stop: two running
+        // animations at once make the LEDs flicker wildly
+        if (getContext() != null) {
+            LightingService.stopMix(getContext());
+        }
         if (customColor && customPresetHsv != null) {
             startSoftwarePreview(effectId, name);
             return;

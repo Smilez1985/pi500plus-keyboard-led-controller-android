@@ -17,6 +17,23 @@
 
 ---
 
+## [0.29.0] - 2026-12-21
+
+Hinweis bei alter Firmware, Doppel-Animation behoben.
+
+### Added
+
+- **Erster Start mit Firmware < 1.20**: Die App erkennt es (`Keyboard.detect` → `bcdDevice`)
+  und zeigt einmal je Firmware-Version einen Dialog: „Tastatur-Firmware 1.11 ist zu alt —
+  die RGB-Beleuchtung lässt sich erst ab 1.20 steuern …“ mit **„Firmware jetzt
+  aktualisieren“** (öffnet den Firmware-Tab) und „Später“.
+- **Doppel-Animation**: Startet eine Effekt-Vorschau, wird ein evtl. im Hintergrunddienst
+  laufender Mix (`LightingService.stopMix`) vorher beendet — vorher liefen zwei
+  Animationen gleichzeitig (Vorschau + Dienst-Mix nach „Behalten“) und die LEDs
+  flackerten unkontrolliert, besonders bei schnellem Durchklicken.
+
+[0.29.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.29.0
+
 ## [0.28.0] - 2026-12-21
 
 Sprache im Menü, Preset-Dropdown, Druckfarben-Fix, Effekt-Galerie mit Bildern (7.1).

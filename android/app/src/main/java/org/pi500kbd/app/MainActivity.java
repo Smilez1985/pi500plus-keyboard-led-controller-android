@@ -49,6 +49,9 @@ public class MainActivity extends AppCompatActivity {
         if (ShizukuShell.isShizukuAvailable() && !ShizukuShell.hasPermission()) {
             ShizukuShell.requestPermission();
         }
+        if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
+            checkFirmwareTooOld();
+        }
     }
 
     private void show(int id) {
@@ -117,6 +120,44 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /**
+     * First start with an older keyboard firmware (< 1.20): the Vial raw-HID interface
+     * does not exist there, so the LEDs cannot be controlled. Offer the firmware update
+     * once per firmware version.
+     */
+    private void checkFirmwareTooOld() {
+        new Thread(() -> {
+            final Keyboard.Info info = Keyboard.detect();
+            if (info == null || info.firmware == null || info.firmware.isEmpty()) {
+                return;
+            }
+            if (FirmwareManifest.compareVersions(info.firmware, "1.20") >= 0) {
+                return;
+            }
+            final String seen = getSharedPreferences("pi500prefs", MODE_PRIVATE)
+                    .getString("fw_too_old_warned", "");
+            if (info.firmware.equals(seen)) {
+                return;
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(getString(R.string.fw_old_title, info.firmware))
+                        .setMessage(R.string.fw_old_text)
+                        .setPositiveButton(R.string.fw_old_update, (d, w) -> {
+                            BottomNavigationView nav = findViewById(R.id.bottom_nav);
+                            nav.setSelectedItemId(R.id.nav_firmware);
+                        })
+                        .setNegativeButton(R.string.fw_old_later, null)
+                        .show();
+                getSharedPreferences("pi500prefs", MODE_PRIVATE).edit()
+                        .putString("fw_too_old_warned", info.firmware).apply();
+            });
+        }).start();
     }
 
     /** Overflow menu: language = system default, German or English (applies at once). */
