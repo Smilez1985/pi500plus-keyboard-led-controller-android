@@ -32,6 +32,9 @@ public class FirmwareFragment extends Fragment {
     private String pendingVersion;
     private String pendingSha;
     private boolean reflash;
+    private android.widget.Spinner versionSpinner;
+    private MaterialButton flashSelectedButton;
+    private java.util.List<String> spinnerVersions = new java.util.ArrayList<>();
     private final android.os.Handler flashHandler =
             new android.os.Handler(android.os.Looper.getMainLooper());
 
@@ -51,6 +54,10 @@ public class FirmwareFragment extends Fragment {
         checkButton = view.findViewById(R.id.firmware_check_button);
         updateButton = view.findViewById(R.id.firmware_update_button);
         checkButton.setOnClickListener(v -> checkUpdate());
+        versionSpinner = view.findViewById(R.id.firmware_version_spinner);
+        flashSelectedButton = view.findViewById(R.id.firmware_flash_selected_button);
+        flashSelectedButton.setOnClickListener(v -> onFlashSelected());
+        loadVersionList();
         updateButton.setOnClickListener(v -> {
             if (pendingUf2 != null) {
                 startFlash();
@@ -234,6 +241,122 @@ public class FirmwareFragment extends Fragment {
                     updateButton.setEnabled(true);
                 } else {
                     updateButton.setEnabled(true);
+                }
+            });
+        }).start();
+    }
+
+    /** Builds the version dropdown from the bundled manifest (newest first). */
+    private void loadVersionList() {
+        final android.content.Context ctx = getContext() == null ? null
+                : requireContext().getApplicationContext();
+        if (ctx == null) {
+            return;
+        }
+        new Thread(() -> {
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            java.util.List<String> versions = new java.util.ArrayList<>();
+            try {
+                FirmwareManifest m = FirmwareManifest.parse(readAsset("firmware/manifest.json"));
+                java.util.List<String> vs = new java.util.ArrayList<>(m.releases.keySet());
+                vs.sort((a, b) -> FirmwareManifest.compareVersions(b, a));
+                for (String v : vs) {
+                    versions.add(v);
+                    if (v.equals(m.latest)) {
+                        labels.add(getString(R.string.firmware_version_recommended, v));
+                    } else if (FirmwareManifest.compareVersions(v, "1.20") < 0 && v.startsWith("1.1")) {
+                        labels.add(getString(R.string.firmware_version_factory, v));
+                    } else {
+                        labels.add(v);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            final java.util.List<String> fl = labels;
+            final java.util.List<String> fv = versions;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                spinnerVersions = fv;
+                android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(
+                        requireContext(), android.R.layout.simple_spinner_item, fl);
+                ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                versionSpinner.setAdapter(ad);
+            });
+        }).start();
+    }
+
+    /** Selected version from the dropdown: confirm downgrade, download (verified), flash. */
+    private void onFlashSelected() {
+        if (getContext() == null || spinnerVersions.isEmpty()) {
+            return;
+        }
+        int pos = versionSpinner.getSelectedItemPosition();
+        if (pos < 0 || pos >= spinnerVersions.size()) {
+            return;
+        }
+        final String version = spinnerVersions.get(pos);
+        Keyboard.Info info = Keyboard.getInfo();
+        String installed = info == null ? "" : info.firmware;
+        if (!installed.isEmpty() && FirmwareManifest.compareVersions(version, installed) < 0) {
+            new android.app.AlertDialog.Builder(requireContext())
+                    .setTitle(getString(R.string.firmware_downgrade_title, version))
+                    .setMessage(getString(R.string.firmware_downgrade_text, version))
+                    .setPositiveButton(R.string.firmware_downgrade_ok,
+                            (d, w) -> startSelectedFlash(version))
+                    .setNegativeButton(R.string.firmware_cancel, null)
+                    .show();
+        } else {
+            startSelectedFlash(version);
+        }
+    }
+
+    private void startSelectedFlash(String version) {
+        final android.content.Context ctx = requireContext().getApplicationContext();
+        flashSelectedButton.setEnabled(false);
+        updateResult.setText(getString(R.string.firmware_downloading, 0));
+        new Thread(() -> {
+            String text;
+            boolean ok = false;
+            try {
+                Keyboard.Info info = Keyboard.getInfo();
+                String product = info == null ? "" : info.product.toUpperCase();
+                String layout = product.contains("ANSI") ? "ANSI"
+                        : product.contains("JIS") ? "JIS" : "ISO";
+                FirmwareManifest m = FirmwareManifest.parse(readAsset("firmware/manifest.json"));
+                FirmwareManifest.Release rel = m.releases.get(version);
+                if (rel == null || rel.files.get(layout) == null) {
+                    throw new FirmwareFetch.FetchException("kein Release " + version + " " + layout);
+                }
+                FirmwareManifest.FileRef fref = rel.files.get(layout);
+                java.io.File f = FirmwareFetch.fetch(ctx, fref, layout, pct -> {
+                    if (getActivity() == null) {
+                        return;
+                    }
+                    getActivity().runOnUiThread(() ->
+                            updateResult.setText(getString(R.string.firmware_downloading, pct)));
+                });
+                text = getString(R.string.firmware_downloaded, f.getName());
+                ok = true;
+                pendingUf2 = f;
+                pendingVersion = version;
+                pendingSha = fref.sha256;
+            } catch (Exception e) {
+                String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                text = msg.contains("KEIN_NETZ") ? getString(R.string.firmware_no_network)
+                        : getString(R.string.firmware_fetch_failed, msg);
+            }
+            final String t = text;
+            final boolean good = ok;
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                updateResult.setText(t);
+                flashSelectedButton.setEnabled(true);
+                if (good) {
+                    startFlash();
                 }
             });
         }).start();

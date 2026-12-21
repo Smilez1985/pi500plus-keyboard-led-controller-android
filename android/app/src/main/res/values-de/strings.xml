@@ -128,4 +128,11 @@
     <string name="firmware_check_button_short">Erneut prüfen</string>
     <string name="firmware_reflash_hint">Knopf: %1$s erneut flashen</string>
     <string name="firmware_no_network">Kein Netzwerkzugriff für diese App — Android beschränkt ihn (eingeschränkter Netzwerkmodus). Die App dort freischalten oder die UF2 in den App-Cache legen.</string>
+    <string name="firmware_flash_selected">Ausgewählte Version flashen</string>
+    <string name="firmware_version_recommended">%1$s (empfohlen)</string>
+    <string name="firmware_version_factory">%1$s (Werkszustand, keine RGB-Steuerung)</string>
+    <string name="firmware_downgrade_title">Downgrade auf %1$s</string>
+    <string name="firmware_downgrade_text">Downgrade auf %1$s — die RGB-Steuerung ist unter 1.20 nicht verfügbar. Trotzdem flashen?</string>
+    <string name="firmware_downgrade_ok">Flashen</string>
+    <string name="firmware_cancel">Abbrechen</string>
 </resources>

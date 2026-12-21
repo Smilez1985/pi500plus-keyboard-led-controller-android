@@ -89,5 +89,18 @@
             android:enabled="false"
             android:text="@string/firmware_update_button" />
 
+        <Spinner
+            android:id="@+id/firmware_version_spinner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/firmware_flash_selected_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/firmware_flash_selected" />
+
     </LinearLayout>
 </ScrollView>

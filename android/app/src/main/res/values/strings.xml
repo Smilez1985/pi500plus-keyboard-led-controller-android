@@ -128,4 +128,11 @@
     <string name="firmware_check_button_short">Check again</string>
     <string name="firmware_reflash_hint">Button: re-flash %1$s</string>
     <string name="firmware_no_network">No network access for this app — Android restricts it (Restricted networking mode). Allow the app there, or place the UF2 in the app cache.</string>
+    <string name="firmware_flash_selected">Flash selected version</string>
+    <string name="firmware_version_recommended">%1$s (recommended)</string>
+    <string name="firmware_version_factory">%1$s (factory, no RGB control)</string>
+    <string name="firmware_downgrade_title">Downgrade to %1$s</string>
+    <string name="firmware_downgrade_text">Downgrade to %1$s — RGB control is not available below 1.20. Flash anyway?</string>
+    <string name="firmware_downgrade_ok">Flash</string>
+    <string name="firmware_cancel">Cancel</string>
 </resources>
