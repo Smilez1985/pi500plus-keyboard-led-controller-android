@@ -16,6 +16,30 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.0] - 2026-12-22
+
+Duplicate colour patterns, preset "blank" with transition, tempo slider, hint, pre-release.
+
+### Added
+
+- **Duplicate from the gallery** (7.3): the 5 colour patterns appear as tiles with a preview in the Patterns tab; "Duplicate" opens the light editor with the colours, tapping the name uses the pattern as the colour for an effect.
+- **Empty preset "blank"** (7b.2) at the end of the preset selection: switches all LEDs off and clears the press colours.
+- **Transition on preset switch** (7b.3): in the preview "blank" wipes from above over the old picture, then the keys pop in the preset colour; the keyboard gets the end state.
+- **Tempo slider 0–255** (8.5) in the Patterns tab for the firmware effect and software frames.
+- **Hint sentence** under the colour choice in the Patterns tab (8.6): own preset = the app computes (runs while app/service is active), default = the keyboard itself.
+- **Labelled bottom navigation** (8.7).
+
+### Changed
+
+- **Loading a preset loads only what is in it** (7b.1): a preset without press colours clears the press colours (import too).
+- **"No effect — only the colours"** is short and sits left of "Colour: firmware default".
+
+### Fixed
+
+- **Colour pattern previews**: rows from the keymap (`row`) instead of the raw y coordinate — clean rows, no shifted/missing tiles.
+
+[0.32.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.0
+
 ## [0.31.0] - 2026-12-22
 
 Press colours in presets, built-in preset "Bunt", preset dropdown, README DE/EN.

@@ -17,6 +17,30 @@
 
 ---
 
+## [0.32.0] - 2026-12-22
+
+Farbmuster duplizieren, Preset „blank" mit Übergang, Tempo-Regler, Hinweis, Vorabfassung.
+
+### Added
+
+- **Duplizieren aus der Galerie** (7.3): die 5 Farbmuster stehen im Muster-Tab als Kacheln mit Vorschaubild; „Duplizieren" öffnet den Licht-Editor mit den Farben, tippen auf den Namen nutzt das Muster als Farbe für einen Effekt.
+- **Leeres Preset „blank"** (7b.2) am Ende der Preset-Auswahl: setzt alle LEDs auf aus und leert die Druckfarben.
+- **Übergang beim Preset-Wechsel** (7b.3): in der Vorschau wischt „blank" von oben über das alte Bild, dann ploppen die Tasten in der Presetfarbe auf; die Tastatur bekommt den Endzustand.
+- **Tempo-Regler 0–255** (8.5) im Muster-Tab für Firmware-Effekt und Software-Frames.
+- **Hinweis-Satz** unter der Farbwahl im Muster-Tab (8.6): eigenes Preset = App rechnet (läuft, solange App/Dienst aktiv sind), Standard = Tastatur selbst.
+- **Beschriftete Bottom-Navigation** (8.7).
+
+### Changed
+
+- **Preset laden lädt nur, was im Preset steht** (7b.1): ein Preset ohne Druckfarben leert die Druckfarben (Import ebenso).
+- **„Kein Effekt — nur die Farben"** ist kurz und steht links neben „Farbe: Standard (Firmware)".
+
+### Fixed
+
+- **Vorschaubilder der Farbmuster**: Zeilen aus der Keymap (`row`) statt der rohen y-Koordinate — saubere Reihen, keine verschobenen/fehlenden Kacheln.
+
+[0.32.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.0
+
 ## [0.31.0] - 2026-12-22
 
 Druckfarben im Preset, Standard-Preset „Bunt“, Preset-Dropdown, README DE/EN.

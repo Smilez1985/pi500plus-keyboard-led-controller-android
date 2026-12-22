@@ -88,10 +88,12 @@ jobs:
           set -e
           TAG="${GITHUB_REF_NAME}"
           APK="$(ls dist/release/*-release.apk | head -1)"
-          echo "tag=$TAG apk=$APK"
+          PRE=""
+          case "$TAG" in v0.*) PRE="--prerelease";; esac
+          echo "tag=$TAG apk=$APK pre=$PRE"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" \
-              --title "$TAG" --notes "Automatisch aus dem Tag $TAG gebaut (signierte Release-APK)."
+              --title "$TAG" $PRE --notes "Automatisch aus dem Tag $TAG gebaut (signierte Release-APK)."
           fi
