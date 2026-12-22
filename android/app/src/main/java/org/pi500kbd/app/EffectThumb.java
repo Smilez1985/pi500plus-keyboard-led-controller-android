@@ -47,18 +47,23 @@ public final class EffectThumb {
             base[i * 3 + 2] = 255;
         }
         SoftwareEffect.Engine eng = new SoftwareEffect.Engine(leds, base);
-        // later time so stateful effects (pixel rain, fractal) have drawn something;
-        // key-reactive effects (heatmap 29, reactive 31..38, splash 39..42) need a key hit
-        // to show anything — simulate one shortly before the picture is taken
-        final long t = 5000;
-        boolean reactive = effectId == 29 || (effectId >= 31 && effectId <= 42);
-        if (reactive && !leds.isEmpty()) {
-            int mid = leds.size() / 2;
-            for (int k = 0; k < 3; k++) {
-                eng.hit(mid - 2 + k, t - 260 + k * 60);
+        // Play the effect for a few seconds in 40 ms steps so stateful effects (pixel rain,
+        // fractal, digital rain, heatmap) have something on screen; key-reactive effects
+        // (heatmap 29, reactive 31..38, splash 39..42) get simulated key presses shortly
+        // before the snapshot — at rest they are dark by design.
+        final long end = 6000;
+        final long step = 40;
+        final boolean reactive = effectId == 29 || (effectId >= 31 && effectId <= 42);
+        final int mid = leds.size() / 2;
+        int[] hsv = null;
+        for (long t = 0; t <= end; t += step) {
+            if (reactive && t >= end - 280 && t <= end - 200) {
+                int k = (int) ((t - (end - 280)) / step);
+                int idx = Math.max(0, Math.min(leds.size() - 1, mid - 4 + k * 2));
+                eng.hit(idx, t);
             }
+            hsv = eng.render(effectId, t);
         }
-        int[] hsv = eng.render(effectId, t);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float pad = 6f;
         float sx = (w - 2 * pad) / 16f * 15f;   // world units: 15 per key
