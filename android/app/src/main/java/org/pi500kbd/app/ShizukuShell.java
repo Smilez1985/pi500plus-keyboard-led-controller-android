@@ -70,6 +70,7 @@ public final class ShizukuShell {
 
     public static void init(Context context) {
         Context app = context.getApplicationContext();
+        UsbHid.init(app);
         userServiceArgs = new Shizuku.UserServiceArgs(
                 new ComponentName(app.getPackageName(), UserService.class.getName()))
                 .daemon(false)

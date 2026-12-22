@@ -169,7 +169,7 @@ public class PatternsFragment extends Fragment {
         new Thread(() -> {
             List<Keyboard.Led> leds = Keyboard.getLeds();
             if (leds == null || leds.isEmpty()) {
-                if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
+                if (Keyboard.canControl()) {
                     Keyboard.detect();
                     leds = Keyboard.getLeds();
                 }

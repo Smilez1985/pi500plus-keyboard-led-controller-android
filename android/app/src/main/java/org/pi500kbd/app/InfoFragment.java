@@ -21,6 +21,7 @@ public class InfoFragment extends Fragment {
 
     private TextView shizukuStatus;
     private TextView permissionStatus;
+    private TextView usbStatus;
     private TextView rootStatus;
     private TextView protocolView;
     private TextView output;
@@ -50,10 +51,20 @@ public class InfoFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_info, container, false);
         shizukuStatus = view.findViewById(R.id.info_shizuku_status);
         permissionStatus = view.findViewById(R.id.info_permission_status);
+        usbStatus = view.findViewById(R.id.info_usb_status);
         rootStatus = view.findViewById(R.id.info_root_status);
         protocolView = view.findViewById(R.id.info_protocol);
         output = view.findViewById(R.id.info_output);
 
+        UsbHid.init(requireContext());
+        MaterialButton usbButton = view.findViewById(R.id.info_usb_button);
+        usbButton.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                MainActivity a = (MainActivity) getActivity();
+                a.registerUsbReceiver();
+                a.requestUsbPermission();
+            }
+        });
         MaterialButton requestButton = view.findViewById(R.id.info_request_button);
         requestButton.setOnClickListener(v -> {
             ShizukuShell.requestPermission();
@@ -148,6 +159,15 @@ public class InfoFragment extends Fragment {
                 ? R.string.info_shizuku_running : R.string.info_shizuku_missing);
         permissionStatus.setText(granted
                 ? R.string.info_perm_granted : R.string.info_perm_denied);
+        if (usbStatus != null) {
+            if (UsbHid.findDevice() == null) {
+                usbStatus.setText(R.string.info_usb_missing);
+            } else if (UsbHid.hasPermission()) {
+                usbStatus.setText(R.string.info_usb_granted);
+            } else {
+                usbStatus.setText(R.string.info_usb_denied);
+            }
+        }
         rootStatus.setText(R.string.info_root_unknown);
         if (granted) {
             new Thread(this::probeRoot).start();

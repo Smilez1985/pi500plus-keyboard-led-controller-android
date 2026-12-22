@@ -1,7 +1,14 @@
 package org.pi500kbd.app;
 
 import android.app.AlertDialog;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.hardware.usb.UsbDevice;
+import android.hardware.usb.UsbManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -18,6 +25,22 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String KEY_TAB = "tab";
     private int currentTab = R.id.nav_light;
+    private boolean usbReceiverRegistered;
+    private final BroadcastReceiver usbPermissionReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent != null && UsbHid.ACTION_PERMISSION.equals(intent.getAction())
+                    && UsbHid.hasPermission()) {
+                // 8.8: permission granted -> open the Vial interface (no root needed)
+                new Thread(() -> {
+                    UsbHid.open();
+                    if (UsbHid.status().startsWith("offen")) {
+                        Keyboard.detect();
+                    }
+                }).start();
+            }
+        }
+    };
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -46,12 +69,63 @@ public class MainActivity extends AppCompatActivity {
         nav.setSelectedItemId(currentTab);
 
         ShizukuShell.init(this);
+        UsbHid.init(this);
+        registerUsbReceiver();
         if (ShizukuShell.isShizukuAvailable() && !ShizukuShell.hasPermission()) {
             ShizukuShell.requestPermission();
         }
-        if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
+        // 8.8: ask for the USB access to the keyboard once; the LED control then works without root
+        if (UsbHid.findDevice() != null && !UsbHid.hasPermission()) {
+            requestUsbPermission();
+        }
+        if (Keyboard.canControl()) {
             checkFirmwareTooOld();
         }
+    }
+
+    /** 8.8: registers the USB permission result receiver (android 13+: not exported). */
+    public void registerUsbReceiver() {
+        if (usbReceiverRegistered) {
+            return;
+        }
+        IntentFilter f = new IntentFilter(UsbHid.ACTION_PERMISSION);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(usbPermissionReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(usbPermissionReceiver, f);
+        }
+        usbReceiverRegistered = true;
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (usbReceiverRegistered) {
+            try {
+                unregisterReceiver(usbPermissionReceiver);
+            } catch (Throwable ignored) {
+            }
+            usbReceiverRegistered = false;
+        }
+        super.onDestroy();
+    }
+
+    /** 8.8: system dialog asking to allow USB access to the keyboard (UsbManager.requestPermission). */
+    public void requestUsbPermission() {
+        UsbManager m = (UsbManager) getSystemService(Context.USB_SERVICE);
+        if (m == null) {
+            return;
+        }
+        UsbDevice d = UsbHid.findDevice();
+        if (d == null) {
+            return;
+        }
+        Intent i = new Intent(UsbHid.ACTION_PERMISSION).setPackage(getPackageName());
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pi = PendingIntent.getBroadcast(this, 0, i, flags);
+        m.requestPermission(d, pi);
     }
 
     /** Lets a fragment switch tab (e.g. "Duplizieren" from the gallery to the light editor). */
@@ -84,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         LightingService.start(this);          // foreground service owns key runtime + mix (10.5)
-        if (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission()) {
+        if (Keyboard.canControl()) {
             restoreLastState();
         }
     }

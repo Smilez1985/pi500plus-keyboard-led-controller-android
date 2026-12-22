@@ -23,6 +23,10 @@
     <string name="info_root_unknown">Root command: not tested yet</string>
     <string name="info_root_ok">Root command: OK via %2$s (%1$s)</string>
     <string name="info_root_failed">Root command: failed (%1$s)</string>
+    <string name="info_usb_button">Allow USB access</string>
+    <string name="info_usb_granted">USB: allowed — LED control works without root</string>
+    <string name="info_usb_denied">USB: permission missing</string>
+    <string name="info_usb_missing">USB: keyboard not found</string>
     <string name="info_request_permission">Request Shizuku permission</string>
     <string name="info_test_root">Test root command (id)</string>
     <string name="info_testing">Testing…</string>

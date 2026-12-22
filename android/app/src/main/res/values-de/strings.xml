@@ -23,6 +23,10 @@
     <string name="info_root_unknown">Root-Befehl: noch nicht geprüft</string>
     <string name="info_root_ok">Root-Befehl: OK über %2$s (%1$s)</string>
     <string name="info_root_failed">Root-Befehl: fehlgeschlagen (%1$s)</string>
+    <string name="info_usb_button">USB-Zugriff erlauben</string>
+    <string name="info_usb_granted">USB: erlaubt — LED-Steuerung ohne Root</string>
+    <string name="info_usb_denied">USB: Berechtigung fehlt</string>
+    <string name="info_usb_missing">USB: Tastatur nicht gefunden</string>
     <string name="info_request_permission">Shizuku-Berechtigung anfordern</string>
     <string name="info_test_root">Root-Befehl testen (id)</string>
     <string name="info_testing">Prüfe…</string>

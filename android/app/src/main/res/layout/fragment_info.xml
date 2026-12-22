@@ -50,6 +50,14 @@
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <TextView
+            android:id="@+id/info_usb_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_horizontal"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+        <TextView
             android:id="@+id/info_protocol"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -63,6 +71,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/info_request_permission" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/info_usb_button"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/info_usb_button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/info_test_button"

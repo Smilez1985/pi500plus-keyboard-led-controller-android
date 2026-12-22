@@ -74,6 +74,7 @@ public class LightingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        UsbHid.init(this);
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL,

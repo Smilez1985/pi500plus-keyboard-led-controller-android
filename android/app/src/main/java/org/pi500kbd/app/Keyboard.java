@@ -50,6 +50,34 @@ public final class Keyboard {
     }
 
     private static Info cachedInfo;
+    /** 8.8: true when the Vial interface is reached through UsbManager (no root). */
+    private static boolean usbMode;
+
+    /** Opens the raw-HID interface: USB first (no root), root hidraw as fallback. */
+    private static int hidOpen(String path) {
+        if (UsbHid.open()) {
+            usbMode = true;
+            return 0;
+        }
+        usbMode = false;
+        return ShizukuShell.hidOpen(path);
+    }
+
+    private static byte[] hidExchange(byte[] report) {
+        if (usbMode) {
+            byte[] r = UsbHid.exchange(report);
+            if (r != null) {
+                return r;
+            }
+        }
+        return ShizukuShell.hidExchange(report);
+    }
+
+    /** True when any control path is usable (USB permission or Shizuku/root). */
+    public static boolean canControl() {
+        return UsbHid.hasPermission() || (ShizukuShell.isShizukuAvailable() && ShizukuShell.hasPermission());
+    }
+
     private static List<Led> cachedLeds;
     private static int[] cachedKeycodes;
     private static int[] cachedDirect;
@@ -115,18 +143,25 @@ public final class Keyboard {
         Info info = new Info();
         try {
             fillUsbInfo(info);
-            String path = findHidrawPath();
-            if (path == null) {
-                info.error = "hidraw (0xFF60) nicht gefunden";
-                cachedInfo = info;
-                return info;
+            String path;
+            if (UsbHid.open()) {
+                usbMode = true;
+                path = "USB (UsbManager)";
+            } else {
+                usbMode = false;
+                path = findHidrawPath();
+                if (path == null) {
+                    info.error = "hidraw (0xFF60) nicht gefunden";
+                    cachedInfo = info;
+                    return info;
+                }
+                if (ShizukuShell.hidOpen(path) < 0) {
+                    info.error = "hidraw nicht zu öffnen (USB-Berechtigung oder Shizuku/Root?)";
+                    cachedInfo = info;
+                    return info;
+                }
             }
             info.hidrawPath = path;
-            if (ShizukuShell.hidOpen(path) < 0) {
-                info.error = "hidraw nicht zu öffnen (Shizuku/Root?)";
-                cachedInfo = info;
-                return info;
-            }
             byte[] r = checked(0x01, 0x00, null);
             if (r == null) {
                 info.error = "keine Antwort auf VIA 0x01";
@@ -233,7 +268,7 @@ public final class Keyboard {
     static byte[] checked(int cmd, int sub, byte[] data) {
         byte[] report = buildReport(cmd, sub, data);
         for (int attempt = 0; attempt < 6; attempt++) {
-            byte[] resp = ShizukuShell.hidExchange(report);
+            byte[] resp = hidExchange(report);
             if (resp == null || resp.length < 2) {
                 continue;
             }
@@ -253,7 +288,7 @@ public final class Keyboard {
         report[3] = (byte) row;
         report[4] = (byte) col;
         for (int attempt = 0; attempt < 6; attempt++) {
-            byte[] resp = ShizukuShell.hidExchange(report);
+            byte[] resp = hidExchange(report);
             if (resp != null && resp.length >= 6
                     && (resp[0] & 0xFF) == 0x04
                     && (resp[1] & 0xFF) == layer
@@ -270,7 +305,7 @@ public final class Keyboard {
         byte[] report = new byte[33];
         System.arraycopy(payload, 0, report, 1, Math.min(payload.length, 32));
         for (int attempt = 0; attempt < 4; attempt++) {
-            byte[] resp = ShizukuShell.hidExchange(report);
+            byte[] resp = hidExchange(report);
             if (resp != null && resp.length > 0) {
                 return resp;
             }
