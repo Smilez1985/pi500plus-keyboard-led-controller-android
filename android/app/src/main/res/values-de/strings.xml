@@ -54,6 +54,7 @@
     <string name="preset_save_title">Preset-Name</string>
     <string name="preset_saved">Preset gespeichert: %1$s</string>
     <string name="preset_loaded">Preset geladen: %1$s</string>
+    <string name="preset_blank_loaded">blank geladen — alles aus</string>
     <string name="preset_none">Keine Presets gespeichert</string>
     <string name="preset_load_title">Welches Preset laden?</string>
     <string name="preset_export_title">Welches Preset exportieren?</string>
@@ -102,6 +103,8 @@
     <string name="patterns_preview_preset">Vorschau: %1$s über Preset %2$s — behalten oder zurücksetzen</string>
     <string name="patterns_kept_preset">Behalten: %1$s über Preset %2$s (läuft, solange die App offen ist)</string>
     <string name="patterns_effect_none">Kein Effekt — nur die Farben</string>
+    <string name="patterns_color_hint">Farbe: eigenes Preset = die App rechnet die Animation — läuft nur, solange App/Dienst aktiv sind. Standard (Firmware) = die Tastatur läuft von selbst.</string>
+    <string name="patterns_speed">Tempo</string>
     <string name="patterns_patterns_title">Farbmuster</string>
     <string name="patterns_pattern_duplicate">Duplizieren</string>
     <string name="pattern_editor_loaded">Muster „%1$s“ im Editor — bearbeiten und als Preset speichern</string>

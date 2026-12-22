@@ -168,7 +168,7 @@ public class LightingService extends Service {
                 return;
             }
             if (mixEngine == null) {
-                mixEngine = new SoftwareEffect.Engine(mixLeds, mixPreset);
+                mixEngine = new SoftwareEffect.Engine(mixLeds, mixPreset, EffectTempo.get(LightingService.this));
             }
             final int[] frame = mixEngine.render(mixEffect,
                     SystemClock.elapsedRealtime() - mixStart);

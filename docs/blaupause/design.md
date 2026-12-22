@@ -339,15 +339,22 @@ Standard-Presets, eigene Presets und **Druckfarben im Preset-JSON** (`"press"`),
 Preset-Auswahl als **Dropdown oben über der Tastatur** („Preset:"), „Preset laden"-Knopf
 entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).
 
-**Anforderungen 22.12. (umzusetzen, in Roadmap 7b und 8):**
-- Preset laden = **nur was im Preset steht**: kein „Nicht löschen" mehr; Preset ohne
-  Druckfarben leert die Druckfarben.
-- **Leeres Preset „blank"** in der Auswahl.
-- **Übergang beim Preset-Wechsel**: erst blank, dann Ziel — in der Vorschau fällt
-  „blank" von oben über das Bild, danach materialisiert sich das Preset (Fade-in oder
-  Tasten ploppen in Presetfarbe). Sparsam (nur Vorschau-Animation).
-- **Tempo-Regler** (Speed 0–255), **Hinweis-Satz** unter der Farbwahl im Muster-Tab,
-  **Bottom-Nav labeled**, **Non-Root-USB-Host** vor v1.0, lokale `javac`-Prüfung.
+**Anforderungen 22.12. — Stand 0.32.0 (Roadmap 7b und 8):**
+- **Preset laden = nur was im Preset steht** (7b.1, gebaut): `PressColours.replaceAll`
+  immer mit dem Preset-Werten (leer = Druckfarben weg), auch beim Import.
+- **Leeres Preset „blank"** (7b.2, gebaut): steht am Ende des Preset-Dropdowns; Laden
+  setzt alle LEDs auf aus und leert die Druckfarben (`preset_blank_loaded`).
+- **Übergang beim Preset-Wechsel** (7b.3, gebaut): `LightFragment.animatePresetChange`
+  — 260 ms wischt „blank" (schwarz) von oben diagonal über das alte Bild, dann
+  380 ms materialisiert sich das Preset (Tasten „ploppen" mit Smoothstep-Helligkeit
+  von oben nach unten); nur die App-Vorschau animiert (33 ms Schritte), die Tastatur
+  bekommt am Ende den Endzustand (`sendPreview`). Laden von „blank" wischt nur.
+- **Tempo-Regler** (8.5, gebaut): SeekBar 0–255 im Muster-Tab, Wert in
+  `EffectTempo` (`pi500prefs`/`effect_speed`), gilt für Firmware-Preset (`0xFC/0x06`
+  Speed-Byte), `SoftwareEffect.Engine(leds, base, speed)` und den Dienst-Mix.
+- **Hinweis-Satz** unter der Farbwahl im Muster-Tab (8.6, gebaut),
+  **Bottom-Nav labeled** (8.7, gebaut), lokale `javac`-Prüfung (8.9, gebaut).
+- **Offen: Non-Root-USB-Host** (8.8) vor v1.0.
 
 ## 4. Firmware-Update
 

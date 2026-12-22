@@ -104,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
             }
             int cur = Keyboard.currentEffect();
             if (cur != effect) {
-                Keyboard.applyEffect(effect, SoftwareEffect.Engine.SPEED);
+                Keyboard.applyEffect(effect, EffectTempo.get(this));
             }
         }).start();
     }

@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-22 — 0.31.0 im Code (nicht getaggt; 0.14–0.31 veröffentlicht, 0.30.0/0.31.0 noch ohne Tag/Release); erledigt seither: 7.1 Galerie, 7.3 Duplizieren in den Editor, 8.2 README+Screenshots (DE/EN), 8.4 Auto-Release, 8.9 javac-Prüfung, 10.3 Druckfarben, 10.4 Latenz, 10.5 Dienst, 10.6 Snapshot, 8.0 Sprachwahl/Preset-Dropdown; offen: Etappe 7b, 8.1/8.3/8.5–8.8, 9, 10.7/10.8
+## Stand: 2026-12-22 — 0.32.0 im Code (Pre-Release-Kandidat, nicht getaggt; 0.14–0.31 veröffentlicht, 0.30.0/0.31.0 noch ohne Tag/Release); erledigt: 7.1/7.3 Galerie, 7b.1–7b.3 Presets, 8.2 README+Screenshots DE/EN, 8.4 Auto-Release, 8.5–8.7 Tempo/Hinweis/Bottom-Nav, 8.9 javac-Prüfung, 10.3–10.6, 8.0 Sprachwahl/Preset-Dropdown; offen: 8.1/8.3/8.8, 9, 10.7/10.8
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -32,12 +32,12 @@
 
 ### Etappe 7b — Presets (Anforderungen smilez 22.12. 19:51)
 
-- [ ] **7b.1 Preset laden = nur was im Preset steht**: hat ein Preset keine
+- [x] **7b.1** Preset laden = nur was im Preset steht: hat ein Preset keine
       Druckfarben, werden die Druckfarben geleert (das „nicht löschen" aus 0.31.0
       zurücknehmen). Fertig: Wechsel von Preset mit Druckfarben auf eines ohne →
       Druckfarben weg.
-- [ ] **7b.2 Leeres Preset „blank"** steht in der Preset-Auswahl und leert alles.
-- [ ] **7b.3 Übergang beim Preset-Wechsel**: erst kurz blank, dann das Ziel-Preset;
+- [x] **7b.2** Leeres Preset „blank" steht in der Preset-Auswahl und leert alles (0.32.0).
+- [x] **7b.3** Übergang beim Preset-Wechsel: erst kurz blank, dann das Ziel-Preset;
       in der Vorschau fällt „blank" von oben über das Bild, danach materialisiert
       sich das Preset (Fade-in oder Tasten ploppen in Presetfarbe). Klein, hübsch,
       sparsam — nur Vorschau-Animation, Tastatur bekommt den Endzustand (oder wenige
@@ -49,11 +49,11 @@
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
 - [x] **8.2 README + Screenshots** DE/EN (0.31.0, `README-de.md`) — erledigt.
 - [x] **8.4 Automatisches GitHub-Release** bei Tag-Push — erledigt (0.22.0).
-- [ ] **8.5 Tempo-Regler (Speed 0–255)** statt fest 128 für Firmware-Effekt
+- [x] **8.5** Tempo-Regler (Speed 0–255) (0.32.0) statt fest 128 für Firmware-Effekt
       (`0xFC/0x06` Byte speed) und Software-Engine (`SoftwareEffect.SPEED`).
-- [ ] **8.6 Hinweis-Satz im Muster-Tab** unter der Farbwahl: eigenes Preset = App
+- [x] **8.6** Hinweis-Satz im Muster-Tab unter der Farbwahl: eigenes Preset = App
       rechnet (läuft, solange App/Dienst aktiv), Standard = Tastatur selbst.
-- [ ] **8.7 Bottom-Navigation `labelVisibilityMode="labeled"`** (alle vier Namen).
+- [x] **8.7** Bottom-Navigation `labelVisibilityMode="labeled"` (alle vier Namen).
 - [ ] **8.8 Non-Root-USB-Host** (`UsbManager.requestPermission` + `claimInterface`)
       für reine LED-Steuerung ohne Shizuku — **vor v1.0** (smilez 22.12.);
       am Gerät messen, ob `usbhid` der Tastatur unberührt bleibt; Root bleibt für

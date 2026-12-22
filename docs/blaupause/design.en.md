@@ -331,15 +331,22 @@ labels from the device's `KeyCharacterMap`, built-in preset `assets/presets/Bunt
 the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)`,
 `Bunt(2)` …).
 
-**Requirements 22.12. (to build, see roadmap 7b and 8):**
-- Loading a preset loads **only what is in it**: no more "do not wipe"; a preset without
-  press colours clears them.
-- **Empty preset "blank"** in the selection.
-- **Transition on preset switch**: blank first, then the target — in the preview
-  "blank" falls from above over the picture, then the preset materialises (fade-in or
-  keys pop in their preset colour). Cheap (preview animation only).
-- **Speed slider** (0–255), **hint sentence** under the colour choice in the Patterns tab,
-  **bottom nav labeled**, **non-root USB host** before v1.0, local `javac` check.
+**Requirements 22.12. — state 0.32.0 (roadmap 7b and 8):**
+- **Loading a preset loads only what is in it** (7b.1, built): `PressColours.replaceAll`
+  always gets the preset's values (empty = press colours gone), import included.
+- **Empty preset "blank"** (7b.2, built): last entry in the preset dropdown; loading it
+  switches every LED off and clears the press colours (`preset_blank_loaded`).
+- **Transition on preset switch** (7b.3, built): `LightFragment.animatePresetChange` —
+  260 ms of "blank" (black) wiping diagonally from the top over the old picture, then
+  380 ms of the preset materialising (keys "pop" with smoothstep brightness from top to
+  bottom); only the app preview animates (33 ms steps), the keyboard gets the end state
+  at the end (`sendPreview`). Loading "blank" only wipes.
+- **Speed slider** (8.5, built): SeekBar 0–255 in the Patterns tab, value in
+  `EffectTempo` (`pi500prefs`/`effect_speed`), used for the firmware preset
+  (`0xFC/0x06` speed byte), `SoftwareEffect.Engine(leds, base, speed)` and the service mix.
+- **Hint sentence** under the colour choice in the Patterns tab (8.6, built),
+  **bottom nav labeled** (8.7, built), local `javac` check (8.9, built).
+- **Open: non-root USB host** (8.8) before v1.0.
 
 ## 4. Firmware update
 

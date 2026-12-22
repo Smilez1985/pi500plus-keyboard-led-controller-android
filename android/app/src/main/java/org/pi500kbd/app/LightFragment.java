@@ -9,6 +9,8 @@ import android.view.View;
 import android.widget.EditText;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -67,6 +69,11 @@ public class LightFragment extends Fragment {
     private final java.util.List<String> spinnerPresets = new java.util.ArrayList<>();
     private boolean spinnerFilling;
     private String pendingExportName;
+    /** 7b.2: pseudo-preset "blank" clears everything; 7b.3: transition animation. */
+    private static final String BLANK_NAME = "blank";
+    private List<Keyboard.Led> ledGeo;
+    private final Handler animHandler = new Handler(Looper.getMainLooper());
+    private int animGen;
     /** 7.3: colours handed over from the gallery ("Duplizieren"); applied once the LEDs are loaded. */
     private static volatile int[] pendingPatternHsv;
     private static volatile String pendingPatternName;
@@ -216,7 +223,10 @@ public class LightFragment extends Fragment {
         if (presetSpinner == null || store == null || getContext() == null) {
             return;
         }
-        List<String> names = store.list();
+        List<String> names = new java.util.ArrayList<>(store.list());
+        if (!names.contains(BLANK_NAME)) {
+            names.add(BLANK_NAME);       // 7b.2: empty preset at the end of the selection
+        }
         spinnerFilling = true;
         spinnerPresets.clear();
         spinnerPresets.addAll(names);
@@ -288,6 +298,7 @@ public class LightFragment extends Fragment {
                     return;
                 }
                 keyboardView.setLeds(finalLeds);
+                ledGeo = finalLeds;
                 if (direct != null) {
                     state = direct;
                     keyboardView.setHsvState(state);
@@ -686,20 +697,117 @@ public class LightFragment extends Fragment {
                 .show();
     }
 
+    /** 7b.1 + 7b.2 + 7b.3: load a preset (or "blank"), press colours only from the preset, with the blank->preset transition. */
     private void loadPreset(String name) {
-        int[] hsv = store.load(name);
-        if (hsv == null || state == null || hsv.length < state.length) {
-            caption.setText(R.string.preset_none);
+        if (state == null) {
             return;
         }
-        System.arraycopy(hsv, 0, state, 0, state.length);
-        keyboardView.setHsvState(state);
+        final boolean blank = BLANK_NAME.equals(name);
+        int[] target;
+        if (blank) {
+            target = new int[state.length];          // all off
+        } else {
+            int[] hsv = store.load(name);
+            if (hsv == null || hsv.length < state.length) {
+                caption.setText(R.string.preset_none);
+                return;
+            }
+            target = new int[state.length];
+            System.arraycopy(hsv, 0, target, 0, state.length);
+        }
+        final int[] old = state.clone();
+        state = target.clone();
         if (getContext() != null) {
-            { java.util.Map<Integer,int[]> pr = store.loadPress(name); if (pr != null && !pr.isEmpty()) PressColours.replaceAll(getContext(), pr); }
+            java.util.Map<Integer, int[]> pr = blank ? null : store.loadPress(name);
+            // 7b.1: only what the preset contains — no press colours in the preset clears them
+            PressColours.replaceAll(getContext(), pr == null
+                    ? new java.util.HashMap<Integer, int[]>() : pr);
             refreshPressColours();
         }
-        caption.setText(getString(R.string.preset_loaded, name));
-        sendPreview();
+        caption.setText(blank ? getString(R.string.preset_blank_loaded)
+                : getString(R.string.preset_loaded, name));
+        animatePresetChange(old, target, blank);
+    }
+
+    /** 7b.3: blank falls from above over the old picture, then the preset materialises (keys pop in). */
+    private void animatePresetChange(final int[] old, final int[] target, final boolean blank) {
+        final List<Keyboard.Led> leds = (ledGeo != null && !ledGeo.isEmpty())
+                ? ledGeo : Keyboard.getLeds();
+        if (keyboardView == null || old == null || target == null || leds == null
+                || leds.isEmpty() || old.length != target.length
+                || leds.size() * 3 != target.length) {
+            if (keyboardView != null && target != null) {
+                keyboardView.setHsvState(target);
+                sendPreview();
+            }
+            return;
+        }
+        final int gen = ++animGen;
+        final int n = leds.size();
+        float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+        for (Keyboard.Led l : leds) {
+            minX = Math.min(minX, l.x);
+            maxX = Math.max(maxX, l.x);
+            minY = Math.min(minY, l.y);
+            maxY = Math.max(maxY, l.y);
+        }
+        final float spanX = Math.max(1f, maxX - minX);
+        final float spanY = Math.max(1f, maxY - minY);
+        final float[] pos = new float[n];
+        for (int i = 0; i < n; i++) {
+            Keyboard.Led l = leds.get(i);
+            float fy = (l.y - minY) / spanY;
+            float fx = (l.x - minX) / spanX;
+            pos[i] = 0.8f * fy + 0.2f * fx;          // 0 top .. 1 bottom, slight diagonal
+        }
+        final long t0 = SystemClock.elapsedRealtime();
+        final long FALL = 260;
+        final long GROW = 380;
+        final Runnable step = new Runnable() {
+            @Override
+            public void run() {
+                if (gen != animGen || keyboardView == null) {
+                    return;
+                }
+                long t = SystemClock.elapsedRealtime() - t0;
+                int[] frame = new int[target.length];
+                long total = blank ? FALL : FALL + GROW;
+                if (t < FALL) {
+                    // blank wipes from the top over the existing picture
+                    float edge = (t / (float) FALL) * 1.06f;
+                    for (int i = 0; i < n; i++) {
+                        int o = i * 3;
+                        if (pos[i] > edge) {
+                            frame[o] = old[o];
+                            frame[o + 1] = old[o + 1];
+                            frame[o + 2] = old[o + 2];
+                        }
+                    }
+                } else if (!blank) {
+                    // the preset materialises: keys pop in their colour, top to bottom
+                    float q = Math.min(1f, (t - FALL) / (float) GROW) * 1.3f;
+                    for (int i = 0; i < n; i++) {
+                        int o = i * 3;
+                        float local = Math.max(0f, Math.min(1f, (q - pos[i]) / 0.3f));
+                        if (local <= 0f) {
+                            continue;
+                        }
+                        float e = local * local * (3f - 2f * local);   // smoothstep
+                        frame[o] = target[o];
+                        frame[o + 1] = target[o + 1];
+                        frame[o + 2] = Math.round(target[o + 2] * e);
+                    }
+                }
+                keyboardView.setHsvState(t >= total ? target : frame);
+                if (t < total) {
+                    animHandler.postDelayed(this, 33);
+                } else {
+                    sendPreview();
+                }
+            }
+        };
+        animHandler.post(step);
     }
 
     private void promptExportPreset() {
@@ -773,7 +881,9 @@ public class LightFragment extends Fragment {
                 }
                 refreshPresetSpinner();
                 if (getContext() != null) {
-                    { java.util.Map<Integer,int[]> pr = store.loadPress(name); if (pr != null && !pr.isEmpty()) PressColours.replaceAll(getContext(), pr); }
+                    java.util.Map<Integer, int[]> pr = store.loadPress(name);
+                    PressColours.replaceAll(getContext(), pr == null
+                            ? new java.util.HashMap<Integer, int[]>() : pr);
                     refreshPressColours();
                 }
                 int[] hsv = store.load(name);

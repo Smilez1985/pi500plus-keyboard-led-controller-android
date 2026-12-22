@@ -54,6 +54,9 @@ public class PatternsFragment extends Fragment {
     private int[] keycodesCache;
     private KeyboardView keyboardView;
     private List<Keyboard.Led> ledList;
+    private int tempo = SoftwareEffect.Engine.SPEED;
+    private android.widget.SeekBar speedSeek;
+    private TextView speedValue;
     private int previewBaseHue = 255;
     private boolean previewFullRange = true;
     private boolean animating;
@@ -68,7 +71,7 @@ public class PatternsFragment extends Fragment {
             }
             long t = SystemClock.elapsedRealtime() - previewStart;
             if (engine == null) {
-                engine = new SoftwareEffect.Engine(ledList, customBase());
+                engine = new SoftwareEffect.Engine(ledList, customBase(), tempo);
             }
             keyboardView.setHsvState(engine.render(currentEffectId, t));
             animHandler.postDelayed(this, 33);
@@ -91,6 +94,38 @@ public class PatternsFragment extends Fragment {
         keepButton.setOnClickListener(v -> keepPreview());
         revertButton.setOnClickListener(v -> revertPreview());
         buildColorRow(view.findViewById(R.id.patterns_color_list));
+        speedSeek = view.findViewById(R.id.patterns_speed_seek);
+        speedValue = view.findViewById(R.id.patterns_speed_value);
+        tempo = EffectTempo.get(requireContext());
+        if (speedSeek != null) {
+            speedSeek.setProgress(tempo);
+            if (speedValue != null) {
+                speedValue.setText(String.valueOf(tempo));
+            }
+            speedSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                    tempo = progress;
+                    if (speedValue != null) {
+                        speedValue.setText(String.valueOf(progress));
+                    }
+                    if (fromUser && getContext() != null) {
+                        EffectTempo.set(getContext(), progress);
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(android.widget.SeekBar bar) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                    if (previewActive && currentEffectId > 0) {
+                        preview(currentEffectId);
+                    }
+                }
+            });
+        }
         buildList();
         return view;
     }
@@ -190,7 +225,7 @@ public class PatternsFragment extends Fragment {
         if (ledList == null) {
             return;
         }
-        engine = new SoftwareEffect.Engine(ledList, ownPreset ? customPresetHsv : customBase());
+        engine = new SoftwareEffect.Engine(ledList, ownPreset ? customPresetHsv : customBase(), tempo);
         keycodesCache = Keyboard.getKeycodes();
         keyListener.start((code, down) -> {
             if (!down || engine == null) {
@@ -490,7 +525,7 @@ public class PatternsFragment extends Fragment {
             }
             final int baseHue = customColor ? customHue : Keyboard.getHue();
             final boolean fullRange = !customColor;
-            boolean ok = Keyboard.applyEffect(effectId, SoftwareEffect.Engine.SPEED, customColor, customHue, 255);
+            boolean ok = Keyboard.applyEffect(effectId, tempo, customColor, customHue, 255);
             if (getActivity() == null) {
                 return;
             }
@@ -502,7 +537,7 @@ public class PatternsFragment extends Fragment {
                 previewActive = true;
                 previewName = name;
                 stopAnimation();
-                engine = new SoftwareEffect.Engine(ledList, customBase());
+                engine = new SoftwareEffect.Engine(ledList, customBase(), tempo);
                 previewStart = SystemClock.elapsedRealtime();
                 caption.setText(getString(R.string.patterns_preview, name));
                 keepButton.setEnabled(true);
@@ -562,7 +597,7 @@ public class PatternsFragment extends Fragment {
             final int gen = softwareGen;
             long t = SystemClock.elapsedRealtime() - previewStart;
             if (engine == null) {
-                engine = new SoftwareEffect.Engine(ledList, customPresetHsv);
+                engine = new SoftwareEffect.Engine(ledList, customPresetHsv, tempo);
             }
             final int[] frame = engine.render(currentEffectId, t);
             keyboardView.setHsvState(frame);

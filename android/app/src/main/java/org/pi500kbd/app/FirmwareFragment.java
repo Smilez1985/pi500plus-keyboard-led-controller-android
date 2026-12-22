@@ -447,7 +447,7 @@ public class FirmwareFragment extends Fragment {
                         if (getContext() != null && LastState.MODE_EFFECT.equals(LastState.mode(getContext()))) {
                             int eff = LastState.effect(getContext());
                             if (eff > 0 && info != null && info.ok) {
-                                Keyboard.applyEffect(eff, SoftwareEffect.Engine.SPEED);
+                                Keyboard.applyEffect(eff, EffectTempo.get(getContext()));
                             }
                         }
                         if (getActivity() == null) {
