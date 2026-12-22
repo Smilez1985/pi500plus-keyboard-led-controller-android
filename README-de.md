@@ -15,7 +15,7 @@ Sie ist das Android-Gegenstück zu den Linux-Werkzeugen
 und [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — mit einer
 auf Berührung ausgelegten Oberfläche statt eines Terminals.
 
-> **Stand:** 0.31.0 — Tastaturerkennung, Farbvorschau pro Taste, Lichtseite mit
+> **Stand:** 0.32.1 — Tastaturerkennung, Farbvorschau pro Taste, Lichtseite mit
 > Palette und Farbmischung wie im Malprogramm, Live-Vorschau auf der echten Tastatur,
 > Übernehmen & speichern, globales Ein/Aus, Rückgängig/Abbrechen, eigene Presets als
 > JSON (mit Druckfarben) inkl. Export/Import, eingebautes Standard-Preset „Bunt“,
@@ -31,7 +31,7 @@ auf Berührung ausgelegten Oberfläche statt eines Terminals.
 
 ## Screenshots
 
-| Licht | Muster (Effekte) |
+| Licht | Muster |
 |---|---|
 | ![Licht-Tab](docs/screenshots/de/light.png) | ![Muster-Tab](docs/screenshots/de/patterns.png) |
 
@@ -39,9 +39,9 @@ auf Berührung ausgelegten Oberfläche statt eines Terminals.
 |---|---|
 | ![Info-Tab](docs/screenshots/de/info.png) | ![Firmware-Tab](docs/screenshots/de/firmware.png) |
 
-Aufnahmen direkt vom Pi 500+ (0.31.0, deutsche Oberfläche). Englische Screenshots: [README.md](README.md).
+Aufnahmen direkt vom Pi 500+ (0.32.1, deutsche Oberfläche). Englische Screenshots: [README.md](README.md).
 
-## Was die App heute kann (0.31.0)
+## Was die App heute kann (0.32.1)
 
 - **Licht** — oben Regler für Helligkeit und globalen Farbton; die Tastatur ist die
   Leinwand: Tasten antippen (einzeln oder mehrere), eine Farbe aus der Palette mit
@@ -56,12 +56,17 @@ Aufnahmen direkt vom Pi 500+ (0.31.0, deutsche Oberfläche). Englische Screensho
   Farbe je Taste, die erscheint, solange die Taste gedrückt ist (Schalter
   „Druckfarbe“; Tasten mit Druckfarbe zeigen ihre Beschriftung fett und unterstrichen
   in dieser Farbe).
-- **Muster** — die 44 eingebauten Firmware-Effekte (einfarbig, Verläufe, Atmen,
-  Bänder, Kreisläufe, Spirale, Regen, reaktiv, Spritzer …). Ein angetippter Effekt
-  wird auf der Tastatur und in einem animierten Tastaturbild gezeigt; **Behalten**
-  speichert ihn, **Zurücksetzen** stellt den Stand vor der Vorschau wieder her.
+- **Muster** — zwei Unterreiter. **Farbmuster**: fünf eingebaute Muster (Regenbogen,
+  Verlauf warm, Welle, Zonen, Schachbrett) als Kacheln mit Vorschau; Antippen nutzt
+  das Muster als Farbquelle, **Duplizieren** öffnet es im Licht-Editor. **Effekte**:
+  die 44 eingebauten Firmware-Effekte (einfarbig, Verläufe, Atmen, Bänder, Kreisläufe,
+  Spirale, Regen, reaktiv, Spritzer …) plus **Kein Effekt — nur die Farben**. Ein
+  angetippter Effekt wird auf der Tastatur und in einem animierten Tastaturbild
+  gezeigt; **Behalten** speichert ihn, **Zurücksetzen** stellt den Stand vor der
+  Vorschau wieder her; ein **Tempo**-Regler stellt die Geschwindigkeit ein.
   Farbquelle: Firmware-Standard oder eines der eigenen Presets — der Effekt wird dann
-  als Software-Animation über die Preset-Farben gelegt
+  als Software-Animation über die Preset-Farben gelegt. Preset-Laden zeigt einen
+  kurzen Übergang (blank → Preset)
 - **Firmware** — *Firmware Update prüfen* (Manifest mit sha256 und
   `requires`-Schritten), *Aktualisieren* lädt die UF2-Datei herunter und prüft Größe
   und sha256, *Jetzt flashen* schreibt sie über BOOTSEL mittels

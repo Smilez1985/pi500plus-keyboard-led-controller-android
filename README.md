@@ -15,7 +15,7 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.31.0 — keyboard detection, per-key colour preview, light page with
+> **Status:** 0.32.1 — keyboard detection, per-key colour preview, light page with
 > palette and paint-style picker, live preview on the real keyboard, apply & save,
 > global on/off, undo/cancel, own presets as JSON (with press colours) incl.
 > export/import, built-in default preset "Bunt", colour history, pipette,
@@ -29,7 +29,7 @@ UI instead of a terminal.
 
 ## Screenshots
 
-| Light | Patterns (effects) |
+| Light | Patterns |
 |---|---|
 | ![Light tab](docs/screenshots/light.png) | ![Patterns tab](docs/screenshots/patterns.png) |
 
@@ -37,9 +37,9 @@ UI instead of a terminal.
 |---|---|
 | ![Info tab](docs/screenshots/info.png) | ![Firmware tab](docs/screenshots/firmware.png) |
 
-Screenshots from the Pi 500+ itself (0.31.0, English UI). German screenshots: [README-de.md](README-de.md).
+Screenshots from the Pi 500+ itself (0.32.1, English UI). German screenshots: [README-de.md](README-de.md).
 
-## What it does today (0.31.0)
+## What it does today (0.32.1)
 
 - **Light** — brightness and global hue sliders on top; the keyboard is the canvas: tap keys (single or multi-select), pick a
   colour from the 12-swatch palette or mix your own with the hue bar and the
@@ -51,11 +51,16 @@ Screenshots from the Pi 500+ itself (0.31.0, English UI). German screenshots: [R
   light on/off (default Ctrl+Alt+F6, changeable), and **press colours**: a second colour
   per key that shows while the key is held (toggle "Press colour"; keys with a press
   colour show their caption bold and underlined in that colour).
-- **Patterns** — the 44 built-in firmware effects (solid, gradients, breathing, bands,
-  cycles, spiral, rain, reactive, splash …). Tapping an effect previews it on the
-  keyboard and in an animated keyboard picture; **Keep** stores it, **Reset** restores
-  the state before the preview. Colour source: firmware default, or one of your saved
-  presets — the effect is then laid over the preset colours as a software animation
+- **Patterns** — two sub-tabs. **Colour patterns**: five built-in patterns (rainbow,
+  warm gradient, wave, zones, checkerboard) as tiles with preview; tapping one uses it
+  as the colour source, **Duplicate** opens it in the Light editor. **Effects**: the
+  44 built-in firmware effects (solid, gradients, breathing, bands, cycles, spiral,
+  rain, reactive, splash …) plus **No effect — only the colours**. Tapping an effect
+  previews it on the keyboard and in an animated keyboard picture; **Keep** stores it,
+  **Reset** restores the state before the preview; a **Tempo** slider sets the speed.
+  Colour source: firmware default, or one of your saved presets — the effect is then
+  laid over the preset colours as a software animation. Loading a preset also brings a
+  short transition (blank → preset)
 - **Firmware** — *Check for firmware update* (manifest with sha256 and `requires`
   steps), *Update* downloads the UF2 and verifies size + sha256, *Flash now* writes it
   over BOOTSEL via `/vendor/bin/pinctrl` without rebooting the Pi; *Re-flash* repairs.
