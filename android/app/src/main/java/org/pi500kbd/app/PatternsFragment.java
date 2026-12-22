@@ -231,6 +231,71 @@ public class PatternsFragment extends Fragment {
         none.setLayoutParams(nlp);
         none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
         list.addView(none);
+        // 7.3: built-in colour patterns as tiles — tap = colour source, "Duplizieren" = editor
+        LinearLayout patternHeader = new LinearLayout(requireContext());
+        patternHeader.setOrientation(LinearLayout.VERTICAL);
+        TextView ph = new TextView(requireContext());
+        ph.setText(R.string.patterns_patterns_title);
+        ph.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
+        ph.setPadding(0, Math.round(6 * dens), 0, Math.round(2 * dens));
+        patternHeader.addView(ph);
+        list.addView(patternHeader);
+        LinearLayout prow = null;
+        int pcol = 0;
+        for (int index = 0; index < PatternLibrary.NAMES.length; index++) {
+            if (pcol % 2 == 0) {
+                prow = new LinearLayout(requireContext());
+                prow.setOrientation(LinearLayout.HORIZONTAL);
+                prow.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+                list.addView(prow);
+            }
+            LinearLayout ptile = new LinearLayout(requireContext());
+            ptile.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams ptlp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            ptlp.setMargins(Math.round(2 * dens), Math.round(2 * dens),
+                    Math.round(2 * dens), Math.round(2 * dens));
+            ptile.setLayoutParams(ptlp);
+            android.widget.ImageView piv = new android.widget.ImageView(requireContext());
+            android.graphics.Bitmap pbm = ledList == null
+                    ? null : EffectThumb.makePattern(ledList, index);
+            if (pbm != null) {
+                piv.setImageBitmap(pbm);
+            }
+            piv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            piv.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Math.round(52 * dens)));
+            ptile.addView(piv);
+            MaterialButton pname = new MaterialButton(requireContext(), null,
+                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            pname.setText(PatternLibrary.NAMES[index]);
+            pname.setAllCaps(false);
+            pname.setTextSize(12);
+            pname.setPadding(0, 0, 0, 0);
+            pname.setInsetTop(0);
+            pname.setInsetBottom(0);
+            ptile.addView(pname);
+            MaterialButton pdup = new MaterialButton(requireContext(), null,
+                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            pdup.setText(R.string.patterns_pattern_duplicate);
+            pdup.setAllCaps(false);
+            pdup.setTextSize(11);
+            pdup.setPadding(0, 0, 0, 0);
+            pdup.setInsetTop(0);
+            pdup.setInsetBottom(0);
+            ptile.addView(pdup);
+            final String builtinName = PatternLibrary.NAMES[index];
+            final int patternIndex = index;
+            View.OnClickListener pcl = v -> choiceBuiltin(builtinName);
+            ptile.setOnClickListener(pcl);
+            pname.setOnClickListener(pcl);
+            piv.setOnClickListener(pcl);
+            pdup.setOnClickListener(v -> duplicatePattern(patternIndex));
+            prow.addView(ptile);
+            pcol++;
+        }
         // 7.1: grid of tiles, each with a small drawn preview picture of the effect
         LinearLayout row = null;
         int col = 0;
@@ -328,6 +393,18 @@ public class PatternsFragment extends Fragment {
     }
 
     private static final String BUILTIN_PREFIX = "\u2605 ";
+
+    /** 7.3: "Duplizieren" — hand the pattern colours to the Light editor and switch there. */
+    private void duplicatePattern(int index) {
+        if (ledList == null || index < 0 || index >= PatternLibrary.NAMES.length) {
+            return;
+        }
+        int[] hsv = PatternLibrary.build(index, ledList);
+        LightFragment.openPatternInEditor(hsv, PatternLibrary.NAMES[index]);
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).switchTab(R.id.nav_light);
+        }
+    }
 
     /** 7.2: built-in pattern generated from the LED geometry. */
     private void choiceBuiltin(String name) {

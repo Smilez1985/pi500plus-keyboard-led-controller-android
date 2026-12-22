@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-22 — 0.31.0 in code (not tagged; 0.14–0.31 released, 0.30.0/0.31.0 still without tag/release); done since: 7.1 gallery, 8.2 README+screenshots (DE/EN), 8.4 auto release, 10.3 press colours, 10.4 latency, 10.5 service, 10.6 snapshot, language switch/preset dropdown; open: stage 7b, 7.3, 8.1/8.3/8.5–8.9, 9, 10.7/10.8
+## Status: 2026-12-22 — 0.31.0 in code (not tagged; 0.14–0.31 released, 0.30.0/0.31.0 still without tag/release); done since: 7.1 gallery, 7.3 duplicate into the editor, 8.2 README+screenshots (DE/EN), 8.4 auto release, 8.9 javac check, 10.3 press colours, 10.4 latency, 10.5 service, 10.6 snapshot, language switch/preset dropdown; open: stage 7b, 8.1/8.3/8.5–8.8, 9, 10.7/10.8
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -31,8 +31,8 @@
 ### Stage 7 — Gallery (bring everything finished along)
 
 - [x] **7.1** Effect gallery: 44 tiles with a drawn preview picture (0.29.1).
-- [ ] **7.3 Duplicate/edit patterns** from the gallery into the editor.
-      Done: tile "Duplicate" opens the editor with the colours.
+- [x] **7.3** Colour-pattern tiles in the gallery, "Duplicate" opens the editor
+      with the colours (0.32.0).
 
 ### Stage 7b — Presets (requirements smilez 22.12. 19:51)
 
@@ -60,8 +60,9 @@
       for LED control without Shizuku — **before v1.0** (smilez 22.12.); measure on
       the device whether the keyboard's `usbhid` stays intact; root remains for the
       `pinctrl` flash and `/dev/input/event*`.
-- [ ] **8.9 Local Java compile check** in `ci/lokal.sh` (`javac` against `android.jar`
-      + generated R stub) so compile errors are not first seen on GitHub Actions.
+- [x] **8.9** Local Java compile check in `ci/lokal.sh`
+      (`ci/javac_pruefen.py`, javac against `android.jar` + Gradle caches + R stubs;
+      0.32.0).
 - [ ] **8.3 Release 1.0.0**: version, tag, changelog section.
       Done: changelog has `## [1.0.0] - date`, roadmap is emptied.
       **Before**: tag the last 0.x (0.32.0 with 7b + 8.5–8.7) as a **pre-release**

@@ -11,6 +11,7 @@ import java.util.List;
 public final class EffectThumb {
 
     private static final java.util.Map<Integer, Bitmap> CACHE = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Bitmap> PATTERN_CACHE = new java.util.HashMap<>();
 
     private EffectThumb() {
     }
@@ -19,27 +20,12 @@ public final class EffectThumb {
         if (leds == null || leds.isEmpty()) {
             return null;
         }
-        String key = effectId + "-" + leds.size();
         synchronized (CACHE) {
             Bitmap c = CACHE.get(effectId);
             if (c != null) {
                 return c;
             }
         }
-        int w = 240;
-        int h = 90;
-        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(bm);
-        cv.drawColor(0xFF12131A);
-        int minX = 255, maxX = 0, minY = 255, maxY = 0;
-        for (Keyboard.Led l : leds) {
-            minX = Math.min(minX, l.x);
-            maxX = Math.max(maxX, l.x);
-            minY = Math.min(minY, l.y);
-            maxY = Math.max(maxY, l.y);
-        }
-        int spanX = Math.max(1, maxX - minX);
-        int spanY = Math.max(1, maxY - minY);
         int[] base = new int[leds.size() * 3];
         for (int i = 0; i < leds.size(); i++) {
             base[i * 3] = 0;          // saturated base (red) so hue shifts and waves are visible
@@ -64,11 +50,51 @@ public final class EffectThumb {
             }
             hsv = eng.render(effectId, t);
         }
+        Bitmap bm = draw(leds, hsv);
+        synchronized (CACHE) {
+            CACHE.put(effectId, bm);
+        }
+        return bm;
+    }
+
+    /** 7.3: preview picture for a built-in colour pattern (PatternLibrary), same geometry. */
+    public static Bitmap makePattern(List<Keyboard.Led> leds, int patternIndex) {
+        if (leds == null || leds.isEmpty()) {
+            return null;
+        }
+        synchronized (PATTERN_CACHE) {
+            Bitmap c = PATTERN_CACHE.get(patternIndex);
+            if (c != null) {
+                return c;
+            }
+        }
+        Bitmap bm = draw(leds, PatternLibrary.build(patternIndex, leds));
+        synchronized (PATTERN_CACHE) {
+            PATTERN_CACHE.put(patternIndex, bm);
+        }
+        return bm;
+    }
+
+    private static Bitmap draw(List<Keyboard.Led> leds, int[] hsv) {
+        int w = 240;
+        int h = 90;
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        cv.drawColor(0xFF12131A);
+        int minX = 255, maxX = 0, minY = 255, maxY = 0;
+        for (Keyboard.Led l : leds) {
+            minX = Math.min(minX, l.x);
+            maxX = Math.max(maxX, l.x);
+            minY = Math.min(minY, l.y);
+            maxY = Math.max(maxY, l.y);
+        }
+        int spanX = Math.max(1, maxX - minX);
+        int spanY = Math.max(1, maxY - minY);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float pad = 6f;
         float sx = (w - 2 * pad) / 16f * 15f;   // world units: 15 per key
         float sy = (h - 2 * pad) / 6f;
-        for (int i = 0; i < leds.size(); i++) {
+        for (int i = 0; i < leds.size() && i * 3 + 2 < hsv.length; i++) {
             Keyboard.Led l = leds.get(i);
             float cx = pad + (l.x - minX) / (float) spanX * (w - 2 * pad);
             float cy = pad + (l.y - minY) / (float) spanY * (h - 2 * pad);
@@ -80,9 +106,6 @@ public final class EffectThumb {
                     hsv[i * 3] * 360f / 255f, hsv[i * 3 + 1] / 255f, v / 255f}));
             float r = Math.min(sx, sy) * 0.42f;
             cv.drawRoundRect(cx - r, cy - r * 0.85f, cx + r, cy + r * 0.85f, 2f, 2f, p);
-        }
-        synchronized (CACHE) {
-            CACHE.put(effectId, bm);
         }
         return bm;
     }

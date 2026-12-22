@@ -67,6 +67,14 @@ public class LightFragment extends Fragment {
     private final java.util.List<String> spinnerPresets = new java.util.ArrayList<>();
     private boolean spinnerFilling;
     private String pendingExportName;
+    /** 7.3: colours handed over from the gallery ("Duplizieren"); applied once the LEDs are loaded. */
+    private static volatile int[] pendingPatternHsv;
+    private static volatile String pendingPatternName;
+
+    static void openPatternInEditor(int[] hsv, String name) {
+        pendingPatternHsv = hsv == null ? null : hsv.clone();
+        pendingPatternName = name;
+    }
 
     private final ActivityResultLauncher<String> exportLauncher = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("application/json"), uri -> {
@@ -302,6 +310,37 @@ public class LightFragment extends Fragment {
                     updateLightToggle();
                 }
                 updateCaption(keyboardView.getSelectedCount());
+                applyPendingPattern();
+            });
+        }).start();
+    }
+
+    /** 7.3: takes over the colours of a "Duplizieren" tap from the gallery and shows them in the editor. */
+    private void applyPendingPattern() {
+        int[] hsv = pendingPatternHsv;
+        String name = pendingPatternName;
+        if (hsv == null) {
+            return;
+        }
+        pendingPatternHsv = null;
+        pendingPatternName = null;
+        if (state == null || hsv.length != state.length) {
+            return;
+        }
+        state = hsv.clone();
+        keyboardView.setHsvState(state);
+        keyboardView.clearSelection();
+        final int[] snapshot = state.clone();
+        new Thread(() -> {
+            boolean ok = Keyboard.setDirectMode(false) && Keyboard.sendDirectLeds(snapshot);
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (caption != null) {
+                    caption.setText(ok ? getString(R.string.pattern_editor_loaded, name)
+                            : getString(R.string.light_send_failed));
+                }
             });
         }).start();
     }

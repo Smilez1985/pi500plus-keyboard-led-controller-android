@@ -29,7 +29,11 @@ fi
 sh "$HYG" "$REPO" --history
 
 echo
-echo "=== 3. Gradle-Konfiguration ==="
+echo "=== 3. Java-Kompilierpruefung (javac) ==="
+python3 "$HIER/javac_pruefen.py" "$REPO"
+
+echo
+echo "=== 4. Gradle-Konfiguration ==="
 GRADLE=${GRADLE:-}
 if [ -z "$GRADLE" ]; then
   GRADLE=$(command -v gradle 2>/dev/null || true)

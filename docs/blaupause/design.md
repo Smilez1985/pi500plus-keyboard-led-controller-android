@@ -213,8 +213,18 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   "hsv":[255 Werte]}`). „Als Preset speichern“, „Preset laden“ (übernimmt in Vorschau
   und Tastatur), „Exportieren“ (Android-Dateiauswahl, Datei `<name>.json`) und
   „Importieren“ (Datei einlesen, ablegen, laden).
-- **Geplant (Etappe 7)**: Galerie mit allen 45 Firmware-Effekten als Kacheln und eine
-  eingebaute Farbmuster-Sammlung (Verläufe, Wellen, Regenbogen, Zonen), duplizierbar.
+- **Galerie (Etappe 7, gebaut)**: Muster-Tab zeigt oben die 5 eingebauten Farbmuster
+  (`PatternLibrary`: Regenbogen, Verlauf warm, Welle, Zonen, Schachbrett) als Kacheln
+  mit gemaltem Vorschaubild (`EffectThumb.makePattern`) — Tippen auf Name/Bild wählt
+  das Muster als Farbe für einen Effekt, der Knopf **„Duplizieren“** gibt die Farben
+  an den Licht-Editor weiter (`LightFragment.openPatternInEditor`, Tab-Wechsel über
+  `MainActivity.switchTab`) und zeigt sie dort bearbeitbar an. Darunter die 44
+  Firmware-Effekte als Kacheln mit Vorschaubild (7.1).
+- **Lokale Java-Prüfung (8.9)**: `ci/javac_pruefen.py` übersetzt alle Hauptquellen mit
+  `javac` gegen `android.jar`, die Gradle-Caches (AAR-`classes.jar`) und selbst
+  erzeugte `R`-Stubs (App-Ressourcen + Material-`R.txt`); fehlt die Shizuku-API im
+  Cache, wird sie einmalig nach `~/.cache/javac-pruef/` geladen. Läuft in
+  `ci/lokal.sh` vor der Gradle-Konfiguration.
 
 ### 3.3a Firmware-Effekte, Tastenkürzel, Druckfarben (Stand 0.14.0: alles gebaut)
 

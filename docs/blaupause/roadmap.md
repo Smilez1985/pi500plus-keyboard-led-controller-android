@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-22 — 0.31.0 im Code (nicht getaggt; 0.14–0.31 veröffentlicht, 0.30.0/0.31.0 noch ohne Tag/Release); erledigt seither: 7.1 Galerie, 8.2 README+Screenshots (DE/EN), 8.4 Auto-Release, 10.3 Druckfarben, 10.4 Latenz, 10.5 Dienst, 10.6 Snapshot, 8.0 Sprachwahl/Preset-Dropdown; offen: Etappe 7b, 7.3, 8.1/8.3/8.5–8.9, 9, 10.7/10.8
+## Stand: 2026-12-22 — 0.31.0 im Code (nicht getaggt; 0.14–0.31 veröffentlicht, 0.30.0/0.31.0 noch ohne Tag/Release); erledigt seither: 7.1 Galerie, 7.3 Duplizieren in den Editor, 8.2 README+Screenshots (DE/EN), 8.4 Auto-Release, 8.9 javac-Prüfung, 10.3 Druckfarben, 10.4 Latenz, 10.5 Dienst, 10.6 Snapshot, 8.0 Sprachwahl/Preset-Dropdown; offen: Etappe 7b, 8.1/8.3/8.5–8.8, 9, 10.7/10.8
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -27,8 +27,8 @@
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 
 - [x] **7.1** Effekt-Galerie: 44 Kacheln mit gemaltem Vorschaubild (0.29.1).
-- [ ] **7.3 Muster duplizieren/bearbeiten** aus der Galerie in den Editor.
-      Fertig: Kachel „Duplizieren" öffnet Editor mit den Farben.
+- [x] **7.3** Farbmuster-Kacheln in der Galerie, „Duplizieren" öffnet den Editor
+      mit den Farben (0.32.0).
 
 ### Etappe 7b — Presets (Anforderungen smilez 22.12. 19:51)
 
@@ -58,8 +58,9 @@
       für reine LED-Steuerung ohne Shizuku — **vor v1.0** (smilez 22.12.);
       am Gerät messen, ob `usbhid` der Tastatur unberührt bleibt; Root bleibt für
       `pinctrl`-Flash und `/dev/input/event*`.
-- [ ] **8.9 Lokale Java-Kompilierprüfung** in `ci/lokal.sh` (`javac` gegen `android.jar`
-      + generierter R-Stub), damit Compile-Fehler nicht erst GitHub Actions sieht.
+- [x] **8.9** Lokale Java-Kompilierprüfung in `ci/lokal.sh`
+      (`ci/javac_pruefen.py`, javac gegen `android.jar` + Gradle-Caches + R-Stubs;
+      0.32.0).
 - [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
       **Vorher**: letzte 0.x (0.32.0 mit 7b + 8.5–8.7) als **Pre-Release** taggen

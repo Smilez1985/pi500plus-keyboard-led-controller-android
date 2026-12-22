@@ -102,6 +102,9 @@
     <string name="patterns_preview_preset">Vorschau: %1$s über Preset %2$s — behalten oder zurücksetzen</string>
     <string name="patterns_kept_preset">Behalten: %1$s über Preset %2$s (läuft, solange die App offen ist)</string>
     <string name="patterns_effect_none">Kein Effekt — nur die Farben</string>
+    <string name="patterns_patterns_title">Farbmuster</string>
+    <string name="patterns_pattern_duplicate">Duplizieren</string>
+    <string name="pattern_editor_loaded">Muster „%1$s“ im Editor — bearbeiten und als Preset speichern</string>
     <string name="light_press_off">Druckfarbe: aus</string>
     <string name="light_press_on">Druckfarbe: EIN — Farbe für die ausgewählten Tasten wählen</string>
     <string name="light_press_set">Druckfarbe für %1$d Taste(n) gesetzt</string>

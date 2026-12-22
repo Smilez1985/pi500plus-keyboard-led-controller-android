@@ -54,6 +54,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Lets a fragment switch tab (e.g. "Duplizieren" from the gallery to the light editor). */
+    public void switchTab(int id) {
+        BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        if (nav != null) {
+            nav.setSelectedItemId(id);
+        }
+    }
+
     private void show(int id) {
         currentTab = id;
         Fragment fragment;

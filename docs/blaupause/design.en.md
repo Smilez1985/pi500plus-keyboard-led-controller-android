@@ -213,8 +213,18 @@ callable at any time from any screen, changes nothing, only shows the result
   "hsv":[255 values]}`). "Save as preset", "Load preset" (takes over into preview
   and keyboard), "Export" (Android file picker, file `<name>.json`) and
   "Import" (read file, store it, load it).
-- **Planned (stage 7)**: gallery with all 45 firmware effects as tiles and a
-  built-in colour pattern collection (gradients, waves, rainbow, zones), duplicable.
+- **Gallery (stage 7, built)**: the Patterns tab shows the 5 built-in colour patterns
+  (`PatternLibrary`: rainbow, warm gradient, wave, zones, checkerboard) as tiles with
+  a drawn preview (`EffectThumb.makePattern`) — tapping name/picture picks the pattern
+  as the colour for an effect; the **"Duplicate"** button hands the colours to the
+  light editor (`LightFragment.openPatternInEditor`, tab switch via
+  `MainActivity.switchTab`) where they can be edited. Below: the 44 firmware effects
+  as tiles with preview pictures (7.1).
+- **Local Java check (8.9)**: `ci/javac_pruefen.py` compiles all main sources with
+  `javac` against `android.jar`, the Gradle caches (AAR `classes.jar`) and generated
+  `R` stubs (app resources + Material `R.txt`); if the Shizuku API is not cached it is
+  fetched once into `~/.cache/javac-pruef/`. Runs in `ci/lokal.sh` before the Gradle
+  configuration check.
 
 ### 3.3a Firmware effects, keyboard shortcuts, press colours (as of 0.14.0: all built)
 
