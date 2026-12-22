@@ -78,7 +78,8 @@ public final class OsKeyLabels {
             if (m == null) {
                 return fallback;
             }
-            String s = m.getDisplayLabel(ak);
+            char d = m.getDisplayLabel(ak);
+            String s = d == 0 ? null : String.valueOf(d);
             if (s == null || s.trim().isEmpty()) {
                 char c = m.get(ak, 0);
                 if (c != 0) {
