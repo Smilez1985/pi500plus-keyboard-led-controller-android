@@ -11,13 +11,9 @@
     <string name="action_check_firmware">Check for firmware update</string>
 
     <string name="light_title">Light</string>
-    <string name="light_placeholder">Brightness, colour and effects will appear here.</string>
     <string name="patterns_title">Patterns</string>
-    <string name="patterns_placeholder">Gallery and pattern editor will appear here.</string>
     <string name="firmware_title">Firmware</string>
-    <string name="firmware_placeholder">Keyboard version and update will appear here.</string>
     <string name="info_title">Info</string>
-    <string name="info_placeholder">Permissions and device details will appear here.</string>
     <string name="firmware_check_not_yet">Firmware check is not built yet.</string>
     <string name="logo_content_description">App logo: mirrored Raspberry Pi logo glowing in RGB colours above a glowing keyboard</string>
     <string name="info_shizuku_running">Shizuku: running</string>
@@ -106,6 +102,13 @@
     <string name="patterns_color_hint">Own preset colour: the app computes the animation — it only runs while the app/service is active. Firmware default: the keyboard runs the effect by itself.</string>
     <string name="patterns_speed">Tempo</string>
     <string name="patterns_patterns_title">Colour patterns</string>
+    <string-array name="pattern_names">
+        <item>Rainbow</item>
+        <item>Warm gradient</item>
+        <item>Wave</item>
+        <item>Zones</item>
+        <item>Checkerboard</item>
+    </string-array>
     <string name="patterns_effects_title">Effects</string>
     <string name="patterns_pattern_duplicate">Duplicate</string>
     <string name="pattern_editor_loaded">Pattern "%1$s" in the editor — edit and save as preset</string>

@@ -16,6 +16,17 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.2] - 2026-12-22
+
+Small polish follow-ups (8.1).
+
+### Fixed
+
+- **Pattern names in the English locale** translated: Rainbow, Warm gradient, Wave, Zones, Checkerboard (`pattern_names` array in `values/` and `values-de/`; selection works by index instead of by name).
+- **Placeholder line removed from the Info page** ("Permissions and device details will appear here.") together with the unused placeholder leftovers (`PlaceholderFragment`, `fragment_placeholder.xml`, four `*_placeholder` strings).
+
+[0.32.2]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.2
+
 ## [0.32.1] - 2026-12-22
 
 Clearer Patterns tab: two sub-tabs.

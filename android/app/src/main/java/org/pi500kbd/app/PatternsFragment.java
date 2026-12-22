@@ -316,7 +316,7 @@ public class PatternsFragment extends Fragment {
             ptile.addView(piv);
             MaterialButton pname = new MaterialButton(requireContext(), null,
                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            pname.setText(PatternLibrary.NAMES[index]);
+            pname.setText(patternName(index));
             pname.setAllCaps(false);
             pname.setTextSize(12);
             pname.setPadding(0, 0, 0, 0);
@@ -332,9 +332,8 @@ public class PatternsFragment extends Fragment {
             pdup.setInsetTop(0);
             pdup.setInsetBottom(0);
             ptile.addView(pdup);
-            final String builtinName = PatternLibrary.NAMES[index];
             final int patternIndex = index;
-            View.OnClickListener pcl = v -> choiceBuiltin(builtinName);
+            View.OnClickListener pcl = v -> choiceBuiltin(patternIndex);
             ptile.setOnClickListener(pcl);
             pname.setOnClickListener(pcl);
             piv.setOnClickListener(pcl);
@@ -436,18 +435,17 @@ public class PatternsFragment extends Fragment {
             return;
         }
         final List<String> names = new java.util.ArrayList<>();
-        for (String n : PatternLibrary.NAMES) {
-            names.add(BUILTIN_PREFIX + n);            // built-in patterns first (7.2)
+        for (int i = 0; i < PatternLibrary.NAMES.length; i++) {
+            names.add(BUILTIN_PREFIX + patternName(i));   // built-in patterns first (7.2)
         }
         names.addAll(new PatternStore(ctx).list());
         new AlertDialog.Builder(ctx)
                 .setTitle(R.string.patterns_color_preset_title)
                 .setItems(names.toArray(new String[0]), (d, i) -> {
-                    String pick = names.get(i);
-                    if (pick.startsWith(BUILTIN_PREFIX)) {
-                        choiceBuiltin(pick.substring(BUILTIN_PREFIX.length()));
+                    if (i < PatternLibrary.NAMES.length) {
+                        choiceBuiltin(i);
                     } else {
-                        choicePreset(pick);
+                        choicePreset(names.get(i));
                     }
                 })
                 .show();
@@ -455,30 +453,35 @@ public class PatternsFragment extends Fragment {
 
     private static final String BUILTIN_PREFIX = "\u2605 ";
 
+    /** Display name of a built-in pattern in the current language (falls back to the constant). */
+    private String patternName(int index) {
+        if (getContext() != null) {
+            String[] names = getResources().getStringArray(R.array.pattern_names);
+            if (names != null && index >= 0 && index < names.length) {
+                return names[index];
+            }
+        }
+        return PatternLibrary.NAMES[index];
+    }
+
     /** 7.3: "Duplizieren" — hand the pattern colours to the Light editor and switch there. */
     private void duplicatePattern(int index) {
         if (ledList == null || index < 0 || index >= PatternLibrary.NAMES.length) {
             return;
         }
         int[] hsv = PatternLibrary.build(index, ledList);
-        LightFragment.openPatternInEditor(hsv, PatternLibrary.NAMES[index]);
+        LightFragment.openPatternInEditor(hsv, patternName(index));
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).switchTab(R.id.nav_light);
         }
     }
 
     /** 7.2: built-in pattern generated from the LED geometry. */
-    private void choiceBuiltin(String name) {
-        int index = -1;
-        for (int i = 0; i < PatternLibrary.NAMES.length; i++) {
-            if (PatternLibrary.NAMES[i].equals(name)) {
-                index = i;
-                break;
-            }
-        }
-        if (index < 0 || ledList == null) {
+    private void choiceBuiltin(int index) {
+        if (index < 0 || index >= PatternLibrary.NAMES.length || ledList == null) {
             return;
         }
+        String name = patternName(index);
         customColor = true;
         customPresetName = name;
         customPresetHsv = PatternLibrary.build(index, ledList);

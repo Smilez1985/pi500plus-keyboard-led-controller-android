@@ -11,13 +11,9 @@
     <string name="action_check_firmware">Firmware Update prüfen</string>
 
     <string name="light_title">Licht</string>
-    <string name="light_placeholder">Helligkeit, Farbe und Effekte erscheinen hier.</string>
     <string name="patterns_title">Muster</string>
-    <string name="patterns_placeholder">Galerie und Muster-Editor erscheinen hier.</string>
     <string name="firmware_title">Firmware</string>
-    <string name="firmware_placeholder">Tastatur-Version und Update erscheinen hier.</string>
     <string name="info_title">Info</string>
-    <string name="info_placeholder">Rechte und Gerätedetails erscheinen hier.</string>
     <string name="firmware_check_not_yet">Die Firmware-Prüfung ist noch nicht eingebaut.</string>
     <string name="logo_content_description">App-Logo: gespiegeltes Raspberry-Pi-Logo in leuchtenden RGB-Farben über einer leuchtenden Tastatur</string>
     <string name="info_shizuku_running">Shizuku: läuft</string>
@@ -106,6 +102,13 @@
     <string name="patterns_color_hint">Farbe: eigenes Preset = die App rechnet die Animation — läuft nur, solange App/Dienst aktiv sind. Standard (Firmware) = die Tastatur läuft von selbst.</string>
     <string name="patterns_speed">Tempo</string>
     <string name="patterns_patterns_title">Farbmuster</string>
+    <string-array name="pattern_names">
+        <item>Regenbogen</item>
+        <item>Verlauf warm</item>
+        <item>Welle</item>
+        <item>Zonen</item>
+        <item>Schachbrett</item>
+    </string-array>
     <string name="patterns_effects_title">Effekte</string>
     <string name="patterns_pattern_duplicate">Duplizieren</string>
     <string name="pattern_editor_loaded">Muster „%1$s“ im Editor — bearbeiten und als Preset speichern</string>

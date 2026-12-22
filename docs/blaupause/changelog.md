@@ -17,6 +17,17 @@
 
 ---
 
+## [0.32.2] - 2026-12-22
+
+Kleine Optik-Nachträge (8.1).
+
+### Fixed
+
+- **Muster-Namen im englischen Locale** übersetzt: Rainbow, Warm gradient, Wave, Zones, Checkerboard (`pattern_names`-Array in `values/` und `values-de/`; Auswahl läuft über den Index statt über den Namen).
+- **Platzhalterzeile auf der Info-Seite entfernt** („Permissions and device details will appear here.“) samt der ungenutzten Platzhalter-Reste (`PlaceholderFragment`, `fragment_placeholder.xml`, vier `*_placeholder`-Strings).
+
+[0.32.2]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.2
+
 ## [0.32.1] - 2026-12-22
 
 Muster-Tab übersichtlicher: zwei Unterreiter.
