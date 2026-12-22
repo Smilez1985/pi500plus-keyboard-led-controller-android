@@ -20,12 +20,13 @@ import java.util.concurrent.Executors;
  * the same object later without changes: only start(Context) / stop() are needed and
  * no UI classes are referenced (Toast uses the application context).
  */
-public final class InputRuntime {
+public final class InputRuntime implements InputHub.Listener {
 
     /** Minimum time the press colour stays visible (so a quick tap is seen). */
     private static final long PRESS_MIN_MS = 250;
 
-    private final InputListener listener = new InputListener();
+    /** A held key without auto-repeat for this long means its key-up was lost. */
+    private static final long STUCK_MS = 1500;
     private final Set<Integer> pressedKeys = new HashSet<>();
     private final Map<Integer, int[]> pressBase = new ConcurrentHashMap<>();
     private final Map<Integer, Long> pressDownAt = new ConcurrentHashMap<>();
@@ -47,12 +48,12 @@ public final class InputRuntime {
             return;
         }
         running = true;
-        listener.start(this::onKey);
+        InputHub.get().add(this);
     }
 
     public void stop() {
         running = false;
-        listener.stop();
+        InputHub.get().remove(this);
         pressedKeys.clear();
         comboFired = false;
     }
@@ -61,7 +62,8 @@ public final class InputRuntime {
         return running;
     }
 
-    private void onKey(int code, boolean down) {
+    @Override
+    public void onKey(int code, boolean down) {
         handlePressColour(code, down);
         if (down) {
             pressedKeys.add(code);
@@ -109,6 +111,30 @@ public final class InputRuntime {
                 handler.post(() -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show());
             }
         });
+    }
+
+    /** Auto-repeat: the key is still held, so its watchdog must not restore the colour yet. */
+    @Override
+    public void onRepeat(int code) {
+        if (appContext == null) {
+            return;
+        }
+        final int kc = KeyLabels.linuxToKeycode(code);
+        if (kc < 0) {
+            return;
+        }
+        final int[] kcs = keycodes;
+        if (kcs == null) {
+            return;
+        }
+        for (int i = 0; i < kcs.length; i++) {
+            if (kcs[i] == kc) {
+                if (pressBase.containsKey(i)) {
+                    pressDownAt.put(i, SystemClock.elapsedRealtime());
+                }
+                return;
+            }
+        }
     }
 
     /** 10.3 press colours: key down -> press colour for that LED, key up -> its colour again. */
@@ -169,10 +195,30 @@ public final class InputRuntime {
                             pressBase.put(led, new int[]{cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]});
                         }
                     }
-                    pressDownAt.put(led, SystemClock.elapsedRealtime());
+                    final long downAt = SystemClock.elapsedRealtime();
+                    pressDownAt.put(led, downAt);
                     Keyboard.ensureDirect();
                     Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
-                    android.util.Log.i("Pi500Kbd", "press latency " + (SystemClock.elapsedRealtime() - pressStart) + " ms");
+                    DevLog.debug("press latency " + (downAt - pressStart) + " ms");
+                    // Security net for a lost key-up (fast typing, dropped event): if the key
+                    // shows neither a key-up nor auto-repeat for STUCK_MS, put its base colour back.
+                    final int ledW = led;
+                    pressSched.schedule(() -> pressExec.execute(() -> {
+                        Long t = pressDownAt.get(ledW);
+                        if (t == null || t != downAt) {
+                            return;            // released, re-pressed or still repeating
+                        }
+                        pressDownAt.remove(ledW);
+                        java.util.concurrent.ScheduledFuture<?> pend = pressPending.remove(ledW);
+                        if (pend != null) {
+                            pend.cancel(false);
+                        }
+                        int[] b = pressBase.remove(ledW);
+                        if (b != null && !Keyboard.isLightingOff()) {
+                            Keyboard.sendSingleLed(ledW, b[0], b[1], b[2]);
+                        }
+                        DevLog.debug("press colour restored by watchdog, led " + ledW);
+                    }), STUCK_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
                 } else {
                     Long t0 = pressDownAt.remove(led);
                     long dt = t0 == null ? PRESS_MIN_MS : SystemClock.elapsedRealtime() - t0;

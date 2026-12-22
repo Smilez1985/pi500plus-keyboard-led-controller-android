@@ -195,6 +195,16 @@ Firmware 1.11 und älter haben keine solche Schnittstelle; das Firmware-Update i
 deshalb Voraussetzung für die LED-Steuerung — und darum ist der Aktualisierer in die
 App eingebaut.
 
+## Datenschutz
+
+**Es werden niemals Tastenanschläge protokolliert oder gespeichert.** Die App liest
+`/dev/input/event*` nur im Arbeitsspeicher — ausschließlich für das einstellbare
+Tastenkürzel (Standard Strg+Alt+F6: Licht an/aus) und die Druckfarben je Taste; jeder
+Anschlag wird seiner LED zugeordnet und sofort verworfen — kein Text, kein Verlauf,
+keine Dateien, kein Netzwerk. Der Tastatur-Eingabetest auf der Info-Seite zeigt die
+letzten Anschläge 8 Sekunden lang nur auf dem Bildschirm und schreibt nichts in Logs
+oder Dateien. Release-Fassungen enthalten keinerlei Tasten-Logging.
+
 ## Voraussetzungen
 
 - Raspberry Pi 500+ mit Android 7+ (minSdk 24; getestet auf LineageOS mit Android 17,

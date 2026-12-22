@@ -233,7 +233,10 @@ callable at any time from any screen, changes nothing, only shows the result
   Left/Right, … 45 effects), plus speed; `fixed_hue = 0` uses the global hue/sat.
   Afterwards `0xFC/0x04 [7, 0]`. Back to the per-key colours: `setDirectMode(false)`.
 - **Keyboard shortcut light on/off**: The app reads the key presses itself via
-  `/dev/input/event*` (root, **without `EVIOCGRAB`** — the keyboard keeps typing normally)
+  `/dev/input/event*` (root, **without `EVIOCGRAB`** — the keyboard keeps typing normally;
+  **one** reader `InputHub` shared by the service runtime and the shortcut dialog, event
+  nodes found by device name, dedupe only for identical code+direction, 1.5 s watchdog
+  for lost key-ups — 0.32.3)
   and toggles on the detected combination (default Ctrl+Alt+F6, changeable in the UI)
   the same way as the on/off button. So that it also works in the background:
   foreground service + `BOOT_COMPLETED`. No firmware change, no keymap change.
@@ -458,3 +461,15 @@ The reply is checked against the command bytes (like `_send_check_command`).
 - USB host API path without root (claiming own interface 1.1; whether `usbhid` detach
   works cleanly on this kernel has not been measured).
 - Behaviour when several keyboards/500+ are attached to the same host.
+
+
+## 7. Privacy
+
+- **No keyboard logging.** `/dev/input/event*` is read in memory only, for the
+  configurable shortcut (light on/off) and the per-key press colours; a press is mapped
+  to its LED and discarded immediately — no text, no history, no files, no network. The
+  input test on the Info page shows keys on screen for 8 s only (no log, no file).
+- **Dev logging (8.10, before 1.0.0)**: `DevLog` and its callers in the input path
+  (`InputListener`, `InputRuntime`) are limited to `BuildConfig.DEBUG` so release builds
+  stay silent; before 1.0.0 the log code including helper methods and strings is
+  **removed completely** (not merely switched off), without losing any feature.

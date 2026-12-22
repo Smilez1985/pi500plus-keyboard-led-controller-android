@@ -24,6 +24,7 @@ public class InfoFragment extends Fragment {
     private TextView rootStatus;
     private TextView protocolView;
     private TextView output;
+    private InputHub.Listener inputTestListener;
 
     private final Shizuku.OnRequestPermissionResultListener permissionListener =
             (requestCode, grantResult) -> refresh();
@@ -60,19 +61,32 @@ public class InfoFragment extends Fragment {
         MaterialButton inputButton = view.findViewById(R.id.info_test_input);
         inputButton.setOnClickListener(v -> {
             output.setText(R.string.info_input_listening);
-            InputListener listener = new InputListener();
-            listener.start((code, down) -> {
-                if (getActivity() == null) {
-                    return;
-                }
-                getActivity().runOnUiThread(() -> {
-                    if (output != null) {
-                        output.append((down ? "down " : "up   ") + InputListener.name(code)
-                                + " (" + code + ")\n");
+            // Live display only (8 s on screen): uses the shared reader, writes no log/file
+            if (inputTestListener != null) {
+                InputHub.get().remove(inputTestListener);
+            }
+            final InputHub.Listener l = new InputHub.Listener() {
+                @Override
+                public void onKey(int code, boolean down) {
+                    if (getActivity() == null) {
+                        return;
                     }
-                });
-            });
-            new Handler(Looper.getMainLooper()).postDelayed(listener::stop, 8000);
+                    getActivity().runOnUiThread(() -> {
+                        if (output != null) {
+                            output.append((down ? "down " : "up   ") + InputListener.name(code)
+                                    + " (" + code + ")\n");
+                        }
+                    });
+                }
+            };
+            inputTestListener = l;
+            InputHub.get().add(l);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                InputHub.get().remove(l);
+                if (inputTestListener == l) {
+                    inputTestListener = null;
+                }
+            }, 8000);
         });
 
         MaterialButton testButton = view.findViewById(R.id.info_test_button);

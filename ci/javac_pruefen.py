@@ -164,6 +164,10 @@ def main():
         os.makedirs(pkg_dir)
         open(os.path.join(pkg_dir, "R.java"), "w").write(r_java("org.pi500kbd.app", app_types))
         open(os.path.join(pkg_dir, "IUserService.java"), "w").write(AIDL_STUB)
+        # AGP generates BuildConfig (buildFeatures.buildConfig = true); a debug stub for javac
+        open(os.path.join(pkg_dir, "BuildConfig.java"), "w").write(
+            "package org.pi500kbd.app;\npublic final class BuildConfig {\n"
+            "  public static final boolean DEBUG = false;\n}\n")
         mat_types = material_r()
         mat_dir = os.path.join(src, "com", "google", "android", "material")
         os.makedirs(mat_dir, exist_ok=True)
@@ -171,6 +175,7 @@ def main():
             r_java("com.google.android.material", mat_types))
         sources = [os.path.join(src, "org", "pi500kbd", "app", "R.java"),
                    os.path.join(src, "org", "pi500kbd", "app", "IUserService.java"),
+                   os.path.join(src, "org", "pi500kbd", "app", "BuildConfig.java"),
                    os.path.join(mat_dir, "R.java")]
         java_dir = os.path.join(APP, "java")
         for root, _dirs, files in os.walk(java_dir):

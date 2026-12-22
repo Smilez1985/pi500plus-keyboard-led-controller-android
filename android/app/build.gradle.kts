@@ -5,7 +5,7 @@ plugins {
 }
 
 val releaseKeystore = rootProject.file("keystore.p12")
-val appVersionName = "0.32.2"
+val appVersionName = "0.32.3"
 
 android {
     namespace = "org.pi500kbd.app"
@@ -15,7 +15,7 @@ android {
         applicationId = "org.pi500kbd.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 37
+        versionCode = 38
         versionName = appVersionName
     }
 
@@ -52,6 +52,7 @@ android {
 
     buildFeatures {
         aidl = true
+        buildConfig = true
     }
 }
 

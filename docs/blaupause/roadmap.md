@@ -58,6 +58,12 @@
       für reine LED-Steuerung ohne Shizuku — **vor v1.0** (smilez 22.12.);
       am Gerät messen, ob `usbhid` der Tastatur unberührt bleibt; Root bleibt für
       `pinctrl`-Flash und `/dev/input/event*`.
+- [ ] **8.10 Dev-Logging restlos entfernen** (vor 1.0.0): `DevLog` samt Aufrufen im
+      Eingabepfad (`InputListener`, `InputRuntime`) und alle übrigen Diagnose-`Log.*`
+      löschen — kein Tasten-Logging im Release; App bleibt ohne Log funktionsfähig.
+      Fertig: kein `android.util.Log`/`DevLog` mehr in `app/src/main` (auch keine
+      ungenutzte Hilfsmethode/Log-Strings), `javac`- und Gerätetest grün; Eingabetest
+      im Info-Tab zeigt nur live am Bildschirm, nichts in Log/Datei.
 - [x] **8.9** Lokale Java-Kompilierprüfung in `ci/lokal.sh`
       (`ci/javac_pruefen.py`, javac gegen `android.jar` + Gradle-Caches + R-Stubs;
       0.32.0).

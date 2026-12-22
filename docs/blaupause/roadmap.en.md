@@ -60,6 +60,12 @@
       for LED control without Shizuku — **before v1.0** (smilez 22.12.); measure on
       the device whether the keyboard's `usbhid` stays intact; root remains for the
       `pinctrl` flash and `/dev/input/event*`.
+- [ ] **8.10 Remove dev logging completely** (before 1.0.0): delete `DevLog` and its
+      input-path callers (`InputListener`, `InputRuntime`) plus all other diagnostic
+      `Log.*` — no key logging in a release; the app works without logging.
+      Done: no `android.util.Log`/`DevLog` left in `app/src/main` (no unused helper or
+      log strings either), `javac` and device test green; the Info-tab input test only
+      displays live on screen, nothing to log/file.
 - [x] **8.9** Local Java compile check in `ci/lokal.sh`
       (`ci/javac_pruefen.py`, javac against `android.jar` + Gradle caches + R stubs;
       0.32.0).

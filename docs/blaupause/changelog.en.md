@@ -16,6 +16,20 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.3] - 2026-12-22
+
+Shortcut capture and stuck press colours fixed.
+
+### Fixed
+
+- **One shared key reader** (`InputHub`): the service runtime and the shortcut dialog used to share the same descriptor and steal key events from each other — the capture dialog "did not take" input and key-ups got lost. Now a single `InputListener` reads and fans out to all subscribers.
+- **Keyboard event nodes are discovered dynamically** (device name contains "Keyboard", not "Control") instead of fixed `/dev/input/event5`/`event8` — node numbers change after re-enumeration (USB reset, firmware flash).
+- **Dedupe no longer drops key-ups**: only identical (code + direction) duplicates within 60 ms are filtered; a fast press→release keeps its up.
+- **Watchdog for lost key-ups**: without up and without auto-repeat a key's press colour returns to its base colour after 1.5 s (auto-repeat keeps it alive).
+- **No key logging in release builds**: key events are logged only in debug builds via `DevLog` (`BuildConfig.DEBUG`); release APKs stay silent. The dev logging will be removed completely before 1.0.0 (roadmap 8.10).
+
+[0.32.3]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.3
+
 ## [0.32.2] - 2026-12-22
 
 Small polish follow-ups (8.1).

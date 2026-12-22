@@ -180,6 +180,15 @@ and [`docs/research/android-vs-linux.md`](docs/research/android-vs-linux.md).
 Firmware 1.11 and older have no such interface, so the firmware update is a
 prerequisite for LED control — which is why the updater is built into the app.
 
+## Privacy
+
+**No keystrokes are ever logged or stored.** The app reads `/dev/input/event*` in memory
+solely for the configurable shortcut (default Ctrl+Alt+F6: light on/off) and the per-key
+press colours; each press is mapped to its LED and discarded at once — no text, no
+history, no files, no network. The keyboard input test on the Info page only shows the
+last presses on screen for 8 seconds and writes nothing to logs or files. Release
+builds contain no key logging at all.
+
 ## Requirements
 
 - Raspberry Pi 500+ running Android 7+ (minSdk 24; tested on LineageOS with Android 17,

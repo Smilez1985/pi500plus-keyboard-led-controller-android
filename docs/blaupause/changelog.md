@@ -17,6 +17,20 @@
 
 ---
 
+## [0.32.3] - 2026-12-22
+
+Kürzel-Aufnahme und hängende Druckfarben behoben.
+
+### Fixed
+
+- **Ein gemeinsamer Tastenleser** (`InputHub`): Dienst-Laufzeit und Kürzel-Dialog haben sich bisher denselben hidraw-/`/dev/input`-Deskriptor geteilt und sich gegenseitig Tastenereignisse weggenommen — die Kürzel-Aufnahme „nahm" keine Eingabe an, und Key-Ups gingen verloren. Jetzt liest genau ein `InputListener`, verteilt an alle Abnehmer.
+- **Tastatur-Ereignisknoten werden dynamisch gesucht** (Gerätename enthält „Keyboard", ohne „Control") statt fest `/dev/input/event5`/`event8` — nach Neu-Enumerierung (USB-Reset, Firmware-Flash) stimmen die Nummern wieder.
+- **Dedupe verwirft kein Key-Up mehr**: nur identische (Code + Richtung) Doppelungen innerhalb 60 ms werden gefiltert; ein schnelles Drücken→Loslassen verliert sein Up nicht mehr.
+- **Wächter für verlorene Key-Ups**: ohne Up und ohne Auto-Repeat wird die Druckfarbe einer Taste nach 1,5 s auf ihre Basisfarbe zurückgesetzt (Auto-Repeat hält sie am Leben).
+- **Kein Tasten-Logging im Release**: Key-Events werden nur noch in Debug-Builds über `DevLog` protokolliert (`BuildConfig.DEBUG`); Release-APKs sind still. Das Dev-Logging wird vor 1.0.0 komplett entfernt (Roadmap 8.10).
+
+[0.32.3]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.3
+
 ## [0.32.2] - 2026-12-22
 
 Kleine Optik-Nachträge (8.1).

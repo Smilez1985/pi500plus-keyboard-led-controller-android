@@ -233,7 +233,10 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   Left/Right, … 45 Effekte), dazu Tempo; `fixed_hue = 0` nutzt den globalen Hue/Sat.
   Danach `0xFC/0x04 [7, 0]`. Zurück zu den Per-Tasten-Farben: `setDirectMode(false)`.
 - **Tastenkürzel Licht an/aus**: Die App liest die Tastendrücke selbst über
-  `/dev/input/event*` (Root, **ohne `EVIOCGRAB`** — die Tastatur tippt normal weiter)
+  `/dev/input/event*` (Root, **ohne `EVIOCGRAB`** — die Tastatur tippt normal weiter;
+  **ein** Leser `InputHub` für Dienst-Laufzeit und Kürzel-Dialog, Ereignisknoten per
+  Gerätename gesucht, Dedupe nur für identische Code+Richtung, 1,5-s-Wächter für
+  verlorene Key-Ups — 0.32.3)
   und schaltet beim erkannten Kombi (Standard Strg+Alt+F6, in der UI änderbar)
   denselben Weg wie der An/Aus-Knopf. Damit es auch im Hintergrund wirkt:
   Foreground-Service + `BOOT_COMPLETED`. Kein Firmware-Umbau, keine Keymap-Änderung.
@@ -466,3 +469,16 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - USB-Host-API-Weg ohne Root (eigenes Interface 1.1 claimen; ob `usbhid`-Detach auf
   diesem Kernel sauber funktioniert, ist nicht gemessen).
 - Verhalten, wenn mehrere Tastaturen/500+ am selben Host hängen.
+
+
+## 7. Datenschutz
+
+- **Keine Tastatur-Protokollierung.** `/dev/input/event*` wird nur im Speicher gelesen,
+  für das einstellbare Kürzel (Licht an/aus) und die Druckfarben je Taste; ein Anschlag
+  wird sofort seiner LED zugeordnet und verworfen — kein Text, kein Verlauf, keine
+  Dateien, kein Netz. Der Eingabetest auf der Info-Seite zeigt Tasten 8 s lang nur auf
+  dem Bildschirm an (kein Log, keine Datei).
+- **Dev-Logging (8.10, vor 1.0.0)**: `DevLog` und die Aufrufe im Eingabepfad
+  (`InputListener`, `InputRuntime`) sind auf `BuildConfig.DEBUG` begrenzt, damit
+  Release-Builds still sind; vor der 1.0.0 wird der Log-Code samt Hilfsmethoden und
+  Strings **komplett entfernt** (nicht nur abgeschaltet), ohne Funktionseinbuße.
