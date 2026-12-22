@@ -87,9 +87,10 @@ geschrieben wird erst, wenn der Speicherknopf des jeweiligen Tabs gedrückt wird
 
 ### Erster Start
 
-1. Shizuku-Zugriff erlauben, wenn danach gefragt wird (oder **Info** öffnen und
-   „Shizuku-Berechtigung anfordern“ drücken). Ohne Shizuku bzw. Root kann die App
-   nicht mit der Tastatur sprechen.
+1. USB-Zugriff auf die Tastatur erlauben, wenn danach gefragt wird (oder **Info**
+   öffnen und „USB-Zugriff erlauben“ drücken) — damit funktioniert die LED-Steuerung
+   ohne Root. Für Kürzel-Listener, Druckfarben und Firmware-Update zusätzlich
+   Shizuku/Root erlauben (oder auf **Info** „Shizuku-Berechtigung anfordern“ drücken).
 2. **Info** zeigt, ob Shizuku läuft, die Berechtigung erteilt ist und der Root-Befehl
    funktioniert („uid=0 …“). Dieselbe Seite zeigt Tastaturmodell, Firmware,
    VIA-/Vial-Protokollversionen, LED-Anzahl und das `hidraw`-Gerät.

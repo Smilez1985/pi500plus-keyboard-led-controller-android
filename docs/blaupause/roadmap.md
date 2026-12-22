@@ -17,16 +17,12 @@
 
 ---
 
-## Stand: 2026-12-22 — 0.32.5 als Pre-Release veröffentlicht (8.10: Log-Code restlos entfernt); offen: 8.1 Optik, 8.8 Non-Root-USB-Host, 8.3 Release 1.0.0, Etappe 9, 10.7/10.8; danach alte v0.*-Releases löschen
+## Stand: 2026-12-22 — 0.32.6 als Pre-Release veröffentlicht (8.8 Non-Root-USB-Host, 8.10 Log-Code entfernt); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7/10.8; danach alte v0.*-Releases löschen
 
 ### Etappe 8 — Feinschliff und erste Fassung
 
 - [ ] **8.1 Optik**: Übergänge, Auswahlzustände, Launcher-Icon, dunkel/hell.
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
-- [ ] **8.8 Non-Root-USB-Host** (`UsbManager.requestPermission` + `claimInterface`)
-      für reine LED-Steuerung ohne Shizuku — **vor v1.0** (smilez 22.12.);
-      am Gerät messen, ob `usbhid` der Tastatur unberührt bleibt; Root bleibt für
-      `pinctrl`-Flash und `/dev/input/event*`.
 - [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
       **Vorher**: alte `v0.*`-Pre-Releases erst **nach** `v1.0.0` löschen.

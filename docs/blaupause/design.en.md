@@ -472,3 +472,23 @@ The reply is checked against the command bytes (like `_send_check_command`).
 - **Log code removed (8.10, 0.32.5)**: `DevLog`, its input-path callers and all
   `Log.*` calls are deleted from `app/src/main` — the app writes no system log any
   more, not even in debug builds; no key logging, no log strings.
+
+
+## 8. Non-root USB host (8.8, 0.32.6)
+
+- **Path**: `UsbHid` finds the keyboard via `UsbManager` (vendor 2e8a, product 0011/0010),
+  chooses the **Vial interface** (exactly one 32-byte interrupt IN and one 32-byte
+  interrupt OUT → interface 1) and claims only that one (`claimInterface(vial, true)`);
+  commands go as 32-byte report over the OUT endpoint, replies over IN (`bulkTransfer`,
+  400 ms deadline, drain at most four packets with a short timeout).
+- **Permission**: `MainActivity` asks at start via `UsbManager.requestPermission`
+  (PendingIntent to `org.pi500kbd.USB_PERMISSION`, non-exported receiver) and then opens
+  interface + `Keyboard.detect()`; Info tab has the button "Allow USB access".
+- **Switch**: `Keyboard` tries USB first (`UsbHid.open()`), otherwise root hidraw via
+  Shizuku; `canControl()` = USB permission or Shizuku permission.
+- **Measured 22.12.2026**: after the claim `usbhid` stays bound to `3-2:1.0` (boot
+  keyboard) and `3-2:1.2` (system/consumer); `hidraw2`/`hidraw5` and `event5`–`event8`
+  remain, only the Vial `hidraw` (interface 1) disappears while the app accesses it.
+  VIA/Vial over USB answers (VIA 9 · Vial 6 · VialRGB 1 · 85 LEDs); colour write test OK.
+  After the app ends the kernel does not rebind `usbhid` to interface 1 by itself
+  (`echo -n "3-2:1.1" > /sys/bus/usb/drivers/usbhid/bind` as root, or replug).

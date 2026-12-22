@@ -17,16 +17,12 @@
 
 ---
 
-## Status: 2026-12-22 — 0.32.5 released as pre-release (8.10: log code removed completely); open: 8.1 look, 8.8 non-root USB host, 8.3 release 1.0.0, stage 9, 10.7/10.8; afterwards delete old v0.* releases
+## Status: 2026-12-22 — 0.32.6 released as pre-release (8.8 non-root USB host, 8.10 log code removed); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7/10.8; afterwards delete old v0.* releases
 
 ### Stage 8 — Polish and first version
 
 - [ ] **8.1 Look**: transitions, selection states, launcher icon, dark/light.
       Done: clicking through without dead corners; nothing looks like a terminal.
-- [ ] **8.8 Non-root USB host** (`UsbManager.requestPermission` + `claimInterface`)
-      for LED control without Shizuku — **before v1.0** (smilez 22.12.); measure on
-      the device whether the keyboard's `usbhid` stays intact; root remains for the
-      `pinctrl` flash and `/dev/input/event*`.
 - [ ] **8.3 Release 1.0.0**: version, tag, changelog section.
       Done: changelog has `## [1.0.0] - date`, roadmap is emptied.
       **Before**: delete old `v0.*` pre-releases only **after** `v1.0.0`.

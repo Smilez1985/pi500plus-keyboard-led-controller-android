@@ -17,6 +17,27 @@
 
 ---
 
+## [0.32.6] - 2026-12-22
+
+Non-Root-USB-Host (8.8): LED-Steuerung ohne Shizuku/Root über `UsbManager`.
+
+### Added
+
+- **USB-Zugriff auf die Tastatur** (`UsbHid`): findet die Tastatur über `UsbManager` (2e8a:0011/0010), wählt das Vial-Interface (32-Byte-Interrupt-IN + 32-Byte-Interrupt-OUT, Interface 1), fordert mit `requestPermission` die USB-Berechtigung an und beansprucht nur dieses Interface (`claimInterface(vial, true)`); VIA/Vial-Befehle laufen über `bulkTransfer` (33-Byte-Report → 32 Byte Antwort).
+- **Transport-Weiche in `Keyboard`**: USB zuerst, Root-hidraw als Rückfall (`hidOpen`/`hidExchange`); `canControl()` prüft USB-Berechtigung **oder** Shizuku, Licht/Muster/Dienst-Restore und Firmware-Erkennung nutzen das.
+- **Info-Tab**: Zeile „USB: erlaubt/fehlt/nicht gefunden“, Knopf „USB-Zugriff erlauben“; die Protokollzeile nennt `USB (UsbManager)` statt `/dev/hidraw*`.
+
+### Fixed (Entwurf)
+
+- `UsbHid`-Drain blockierte bei `timeout = 0` (unendlich) — jetzt kurzer Timeout, höchstens vier Pakete.
+
+### Gemessen am Gerät
+
+- Mit beanspruchtem Interface 1: **usbhid bleibt an `3-2:1.0` (Boot-Tastatur) und `3-2:1.2` (System/Consumer) gebunden** — `hidraw2`/`hidraw5` und `event5`–`event8` bleiben; nur das Vial-`hidraw` (Interface 1) verschwindet, solange die App zugreift. Tippen bleibt unberührt.
+- VIA-Antwort über USB: „VIA 9 · Vial 6 · VialRGB 1 (max 255) · 85 LEDs · USB (UsbManager)“; Farb-Schreibtest („Alle“ + Farbe) meldet „Vorschau an die Tastatur gesendet“.
+
+[0.32.6]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.6
+
 ## [0.32.5] - 2026-12-22
 
 Dev-Logging vollständig entfernt (8.10) — die App schreibt keine System-Logs mehr.

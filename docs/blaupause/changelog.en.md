@@ -16,6 +16,27 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.6] - 2026-12-22
+
+Non-root USB host (8.8): LED control without Shizuku/root via `UsbManager`.
+
+### Added
+
+- **USB access to the keyboard** (`UsbHid`): finds the keyboard via `UsbManager` (2e8a:0011/0010), selects the Vial interface (32-byte interrupt IN + 32-byte interrupt OUT, interface 1), asks for USB permission with `requestPermission` and claims only that interface (`claimInterface(vial, true)`); VIA/Vial commands go through `bulkTransfer` (33-byte report → 32-byte reply).
+- **Transport switch in `Keyboard`**: USB first, root hidraw as fallback (`hidOpen`/`hidExchange`); `canControl()` checks USB permission **or** Shizuku, used by Light/Patterns/service restore and firmware detection.
+- **Info tab**: line "USB: allowed/missing/not found", button "Allow USB access"; the protocol line says `USB (UsbManager)` instead of `/dev/hidraw*`.
+
+### Fixed (draft)
+
+- `UsbHid` drain hung with `timeout = 0` (infinite) — now short timeout, at most four packets.
+
+### Measured on the device
+
+- With interface 1 claimed: **usbhid stays bound to `3-2:1.0` (boot keyboard) and `3-2:1.2` (system/consumer)** — `hidraw2`/`hidraw5` and `event5`–`event8` remain; only the Vial `hidraw` (interface 1) disappears while the app accesses it. Typing is unaffected.
+- VIA reply over USB: "VIA 9 · Vial 6 · VialRGB 1 (max 255) · 85 LEDs · USB (UsbManager)"; colour write test ("All" + colour) reports "Preview sent to the keyboard".
+
+[0.32.6]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.6
+
 ## [0.32.5] - 2026-12-22
 
 Dev logging removed completely (8.10) — the app writes no system logs any more.

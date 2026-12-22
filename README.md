@@ -81,8 +81,10 @@ until you press the save button of that tab.
 
 ### First start
 
-1. Grant Shizuku access when asked (or open **Info** and press "Request Shizuku
-   permission"). Without Shizuku/root the app cannot talk to the keyboard.
+1. Allow the USB access dialog for the keyboard (or open **Info** and press
+   "Allow USB access"). LED control then works without root. For the shortcut listener,
+   press colours and the firmware update, grant Shizuku/root access as well (or press
+   "Request Shizuku permission" on **Info**).
 2. **Info** shows whether Shizuku runs, the permission is granted and the root command
    works ("uid=0 …"). The same page shows keyboard model, firmware, VIA/Vial protocol
    versions, LED count and the `hidraw` device.
@@ -193,9 +195,10 @@ builds contain no key logging at all.
 
 - Raspberry Pi 500+ running Android 7+ (minSdk 24; tested on LineageOS with Android 17,
   kernel 6.18)
-- **Shizuku** running (as root via Magisk) or `su` — needed for `/dev/hidraw*`,
-  `/dev/input/event*` (shortcut listener) and `/vendor/bin/pinctrl` (firmware update);
-  grant the Shizuku permission when the app asks for it
+- USB access to the keyboard (system dialog on first start) — enough for LED control
+  without root; **Shizuku** (as root via Magisk) or `su` is additionally needed for
+  `/dev/input/event*` (shortcut listener, press colours) and `/vendor/bin/pinctrl`
+  (firmware update); grant the Shizuku permission when the app asks for it
 - Keyboard firmware 1.20+ for RGB control (older firmware 1.11/1.10 has no raw-HID
   interface — the app offers the in-app update on first start)
 

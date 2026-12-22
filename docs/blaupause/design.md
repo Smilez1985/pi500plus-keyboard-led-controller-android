@@ -481,3 +481,23 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - **Log-Code entfernt (8.10, 0.32.5)**: `DevLog` samt Aufrufen im Eingabepfad und
   alle `Log.*` sind aus `app/src/main` gelöscht — die App schreibt kein System-Log
   mehr, auch nicht im Debug-Build; kein Tasten-Logging, keine Log-Strings.
+
+
+## 8. Non-Root-USB-Host (8.8, 0.32.6)
+
+- **Weg**: `UsbHid` findet die Tastatur über `UsbManager` (Vendor 2e8a, Produkt 0011/0010),
+  wählt das **Vial-Interface** (genau ein 32-Byte-Interrupt-IN und ein 32-Byte-Interrupt-OUT
+  → Interface 1) und beansprucht nur dieses mit `claimInterface(vial, true)`; Befehle
+  laufen als 32-Byte-Report über den OUT-Endpunkt, Antworten über den IN-Endpunkt
+  (`bulkTransfer`, 400 ms Frist, Drain höchstens vier Pakete mit kurzem Timeout).
+- **Berechtigung**: `MainActivity` fragt beim Start über `UsbManager.requestPermission`
+  (PendingIntent auf `org.pi500kbd.USB_PERMISSION`, nicht exportierter Receiver) und
+  öffnet danach Interface + `Keyboard.detect()`; im Info-Tab Knopf „USB-Zugriff erlauben“.
+- **Weiche**: `Keyboard` versucht USB zuerst (`UsbHid.open()`), sonst Root-hidraw über
+  Shizuku; `canControl()` = USB-Berechtigung oder Shizuku-Berechtigung.
+- **Gemessen 22.12.2026**: Nach dem Claim ist `usbhid` weiter an `3-2:1.0` (Boot-Tastatur)
+  und `3-2:1.2` (System/Consumer) gebunden; `hidraw2`/`hidraw5` und `event5`–`event8`
+  bleiben, nur das Vial-`hidraw` (Interface 1) verschwindet, solange die App zugreift.
+  VIA/Vial über USB antwortet (VIA 9 · Vial 6 · VialRGB 1 · 85 LEDs); Farb-Schreibtest OK.
+  Nach App-Ende bindet der Kernel `usbhid` an Interface 1 nicht von selbst neu
+  (`echo -n "3-2:1.1" > /sys/bus/usb/drivers/usbhid/bind` als Root oder Replug).
