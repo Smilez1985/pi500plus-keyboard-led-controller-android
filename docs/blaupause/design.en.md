@@ -304,6 +304,33 @@ callable at any time from any screen, changes nothing, only shows the result
 - **One screen per intention**: Light = "how bright/which colour", Patterns = "which
   pattern", Firmware = "update". No menu tree, no settings you have to search for.
 
+### 3.6 State 0.31.0 and requirements of 22.12. (valid; replaces sections 3.3/3.3a where they differ)
+
+**Built in 0.14–0.31** (earlier sections 3.3/3.3a/3.3b stay as history):
+press colours (a second colour per LED while held, ≥ 250 ms minimum display, label in the
+preview bold/underlined in the press colour), firmware update in the Firmware tab
+(manifest 1.20/1.11/1.10 with sha256 + `requires` planner, download via app → own DNS →
+root curl helper → verification, flash through `pinctrl`/BOOTSEL, `Re-flash`, dropdown
+with "recommended"/"factory" = first detected firmware), light on/off, undo/cancel,
+shortcut Ctrl+Alt+F6 (changeable), background service (`LightingService`, foreground +
+`BOOT_COMPLETED`, software mix), effect gallery with drawn preview pictures (44 tiles),
+language choice in the overflow menu (`AppLanguage`, system language by default), key
+labels from the device's `KeyCharacterMap`, built-in preset `assets/presets/Bunt.json`
+(85 colours + 61 press colours), protection of built-in presets, own presets and
+**press colours in the preset JSON** (`"press"`), preset choice as a **dropdown above
+the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)`,
+`Bunt(2)` …).
+
+**Requirements 22.12. (to build, see roadmap 7b and 8):**
+- Loading a preset loads **only what is in it**: no more "do not wipe"; a preset without
+  press colours clears them.
+- **Empty preset "blank"** in the selection.
+- **Transition on preset switch**: blank first, then the target — in the preview
+  "blank" falls from above over the picture, then the preset materialises (fade-in or
+  keys pop in their preset colour). Cheap (preview animation only).
+- **Speed slider** (0–255), **hint sentence** under the colour choice in the Patterns tab,
+  **bottom nav labeled**, **non-root USB host** before v1.0, local `javac` check.
+
 ## 4. Firmware update
 
 ### 4.1 When

@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-21 — 0.22.0 released (patterns 7.2, auto release 8.4); open: 7.1/7.3 gallery, 8.1-8.3 polish/1.0.0, 9, 10.7
+## Status: 2026-12-22 — 0.31.0 in code (not tagged; 0.14–0.31 released, 0.30.0/0.31.0 still without tag/release); done since: 7.1 gallery, 8.2 README+screenshots (DE/EN), 8.4 auto release, 10.3 press colours, 10.4 latency, 10.5 service, 10.6 snapshot, language switch/preset dropdown; open: stage 7b, 7.3, 8.1/8.3/8.5–8.9, 9, 10.7/10.8
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 
@@ -30,17 +30,44 @@
       Done: downloading a UF2 lands checked in the cache, a wrong sha is rejected.
 ### Stage 7 — Gallery (bring everything finished along)
 
+- [x] **7.1** Effect gallery: 44 tiles with a drawn preview picture (0.29.1).
 - [ ] **7.3 Duplicate/edit patterns** from the gallery into the editor.
       Done: tile "Duplicate" opens the editor with the colours.
+
+### Stage 7b — Presets (requirements smilez 22.12. 19:51)
+
+- [ ] **7b.1 Loading a preset loads only what is in it**: a preset without press
+      colours clears the press colours (revert the "do not wipe" from 0.31.0).
+- [ ] **7b.2 Empty preset "blank"** in the preset selection, clears everything.
+- [ ] **7b.3 Transition on preset switch**: blank first, then the target preset;
+      in the preview "blank" falls from above over the picture, then the preset
+      materialises (fade-in or keys pop in their preset colour). Small, pretty,
+      cheap — preview animation only; the keyboard gets the end state (or a few
+      frames).
 
 ### Stage 8 — Polish and first version
 
 - [ ] **8.1 Look**: transitions, selection states, launcher icon, dark/light.
       Done: clicking through without dead corners; nothing looks like a terminal.
-- [ ] **8.2 README + screenshots** in the repo. Done: an outsider understands the app
-      and the installation in two minutes.
+- [x] **8.2 README + screenshots** DE/EN (0.31.0, `README-de.md`) — done.
+- [x] **8.4 Automatic GitHub release** on tag push — done (0.22.0).
+- [ ] **8.5 Speed slider (0–255)** instead of fixed 128 for the firmware effect
+      (`0xFC/0x06` speed byte) and the software engine (`SoftwareEffect.SPEED`).
+- [ ] **8.6 Hint sentence in the Patterns tab** below the colour choice: own preset =
+      the app computes (runs while app/service active), default = the keyboard itself.
+- [ ] **8.7 Bottom navigation `labelVisibilityMode="labeled"`** (all four names).
+- [ ] **8.8 Non-root USB host** (`UsbManager.requestPermission` + `claimInterface`)
+      for LED control without Shizuku — **before v1.0** (smilez 22.12.); measure on
+      the device whether the keyboard's `usbhid` stays intact; root remains for the
+      `pinctrl` flash and `/dev/input/event*`.
+- [ ] **8.9 Local Java compile check** in `ci/lokal.sh` (`javac` against `android.jar`
+      + generated R stub) so compile errors are not first seen on GitHub Actions.
 - [ ] **8.3 Release 1.0.0**: version, tag, changelog section.
-      Done: changelog has `## [1.0.0] - date`, the roadmap has been cleared.
+      Done: changelog has `## [1.0.0] - date`, roadmap is emptied.
+      **Before**: tag the last 0.x (0.32.0 with 7b + 8.5–8.7) as a **pre-release**
+      (`isPrerelease=true`) and keep it; delete old `v0.*` releases only **after**
+      `v1.0.0`.
+
 ### Stage 9 — Path to KonstaKANG (end goal)
 
 - [ ] **9.1 Issue at KonstaKANG** (`KonstaKANG`, LineageOS/AOSP for Raspberry Pi 5)

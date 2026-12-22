@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-21 — 0.22.0 veröffentlicht (Farbmuster 7.2, Auto-Release 8.4); offen: 7.1/7.3 Galerie, 8.1-8.3 Feinschliff/1.0.0, 9, 10.7
+## Stand: 2026-12-22 — 0.31.0 im Code (nicht getaggt; 0.14–0.31 veröffentlicht, 0.30.0/0.31.0 noch ohne Tag/Release); erledigt seither: 7.1 Galerie, 8.2 README+Screenshots (DE/EN), 8.4 Auto-Release, 10.3 Druckfarben, 10.4 Latenz, 10.5 Dienst, 10.6 Snapshot, 8.0 Sprachwahl/Preset-Dropdown; offen: Etappe 7b, 7.3, 8.1/8.3/8.5–8.9, 9, 10.7/10.8
 
 ### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
 
@@ -26,17 +26,46 @@
 
 ### Etappe 7 — Galerie (alles Fertige mitnehmen)
 
+- [x] **7.1** Effekt-Galerie: 44 Kacheln mit gemaltem Vorschaubild (0.29.1).
 - [ ] **7.3 Muster duplizieren/bearbeiten** aus der Galerie in den Editor.
       Fertig: Kachel „Duplizieren" öffnet Editor mit den Farben.
+
+### Etappe 7b — Presets (Anforderungen smilez 22.12. 19:51)
+
+- [ ] **7b.1 Preset laden = nur was im Preset steht**: hat ein Preset keine
+      Druckfarben, werden die Druckfarben geleert (das „nicht löschen" aus 0.31.0
+      zurücknehmen). Fertig: Wechsel von Preset mit Druckfarben auf eines ohne →
+      Druckfarben weg.
+- [ ] **7b.2 Leeres Preset „blank"** steht in der Preset-Auswahl und leert alles.
+- [ ] **7b.3 Übergang beim Preset-Wechsel**: erst kurz blank, dann das Ziel-Preset;
+      in der Vorschau fällt „blank" von oben über das Bild, danach materialisiert
+      sich das Preset (Fade-in oder Tasten ploppen in Presetfarbe). Klein, hübsch,
+      sparsam — nur Vorschau-Animation, Tastatur bekommt den Endzustand (oder wenige
+      Frames).
 
 ### Etappe 8 — Feinschliff und erste Fassung
 
 - [ ] **8.1 Optik**: Übergänge, Auswahlzustände, Launcher-Icon, dunkel/hell.
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
-- [ ] **8.2 README + Screenshots** im Repo. Fertig: Außenstehender versteht App
-      und Installation in zwei Minuten.
+- [x] **8.2 README + Screenshots** DE/EN (0.31.0, `README-de.md`) — erledigt.
+- [x] **8.4 Automatisches GitHub-Release** bei Tag-Push — erledigt (0.22.0).
+- [ ] **8.5 Tempo-Regler (Speed 0–255)** statt fest 128 für Firmware-Effekt
+      (`0xFC/0x06` Byte speed) und Software-Engine (`SoftwareEffect.SPEED`).
+- [ ] **8.6 Hinweis-Satz im Muster-Tab** unter der Farbwahl: eigenes Preset = App
+      rechnet (läuft, solange App/Dienst aktiv), Standard = Tastatur selbst.
+- [ ] **8.7 Bottom-Navigation `labelVisibilityMode="labeled"`** (alle vier Namen).
+- [ ] **8.8 Non-Root-USB-Host** (`UsbManager.requestPermission` + `claimInterface`)
+      für reine LED-Steuerung ohne Shizuku — **vor v1.0** (smilez 22.12.);
+      am Gerät messen, ob `usbhid` der Tastatur unberührt bleibt; Root bleibt für
+      `pinctrl`-Flash und `/dev/input/event*`.
+- [ ] **8.9 Lokale Java-Kompilierprüfung** in `ci/lokal.sh` (`javac` gegen `android.jar`
+      + generierter R-Stub), damit Compile-Fehler nicht erst GitHub Actions sieht.
 - [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
+      **Vorher**: letzte 0.x (0.32.0 mit 7b + 8.5–8.7) als **Pre-Release** taggen
+      (`isPrerelease=true`) und stehen lassen; alte `v0.*`-Releases erst **nach**
+      `v1.0.0` löschen.
+
 ### Etappe 9 — Weg zu KonstaKANG (Endziel)
 
 - [ ] **9.1 Issue bei KonstaKANG** (`KonstaKANG`, LineageOS/AOSP für Raspberry Pi 5)

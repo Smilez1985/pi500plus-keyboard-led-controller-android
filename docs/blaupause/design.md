@@ -312,6 +312,33 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 - **Ein Bildschirm pro Absicht**: Licht = „wie hell/welche Farbe", Muster = „welches
   Muster", Firmware = „Update". Kein Menübaum, keine Einstellungen, die man suchen muss.
 
+### 3.6 Stand 0.31.0 und Anforderungen vom 22.12. (gültig, ersetzt die Abschnitte 3.3/3.3a wo sie abweichen)
+
+**Gebaut in 0.14–0.31** (frühere Abschnitte 3.3/3.3a/3.3b bleiben als Historie stehen):
+Druckfarben (pro LED eine zweite Farbe beim Halten, ≥ 250 ms Mindestanzeige, Kürzel in der
+Vorschau fett/unterstrichen in der Druckfarbe), Firmware-Update im Tab Firmware
+(Manifest 1.20/1.11/1.10 mit sha256 + `requires`-Planer, Download mit App-Weg → eigenem
+DNS → Root-curl-Helfer → Prüfung, Flash über `pinctrl`/BOOTSEL, `Erneut flashen`,
+Dropdown mit „empfohlen"/„Werkszustand" = erste erkannte Firmware), Licht an/aus,
+Rückgängig/Abbrechen, Kürzel Strg+Alt+F6 (änderbar), Hintergrunddienst
+(`LightingService`, Foreground + `BOOT_COMPLETED`, Software-Mix), Effekt-Galerie mit
+gemalten Vorschaubildern (44 Kacheln), Sprachwahl im Überlaufmenü (`AppLanguage`,
+Systemsprache als Vorgabe), Tastenbeschriftung aus der `KeyCharacterMap` des Geräts,
+Standard-Preset `assets/presets/Bunt.json` (85 Farben + 61 Druckfarben), Schutz der
+Standard-Presets, eigene Presets und **Druckfarben im Preset-JSON** (`"press"`),
+Preset-Auswahl als **Dropdown oben über der Tastatur** („Preset:"), „Preset laden"-Knopf
+entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).
+
+**Anforderungen 22.12. (umzusetzen, in Roadmap 7b und 8):**
+- Preset laden = **nur was im Preset steht**: kein „Nicht löschen" mehr; Preset ohne
+  Druckfarben leert die Druckfarben.
+- **Leeres Preset „blank"** in der Auswahl.
+- **Übergang beim Preset-Wechsel**: erst blank, dann Ziel — in der Vorschau fällt
+  „blank" von oben über das Bild, danach materialisiert sich das Preset (Fade-in oder
+  Tasten ploppen in Presetfarbe). Sparsam (nur Vorschau-Animation).
+- **Tempo-Regler** (Speed 0–255), **Hinweis-Satz** unter der Farbwahl im Muster-Tab,
+  **Bottom-Nav labeled**, **Non-Root-USB-Host** vor v1.0, lokale `javac`-Prüfung.
+
 ## 4. Firmware-Update
 
 ### 4.1 Wann
