@@ -76,7 +76,7 @@ Aufnahmen direkt vom Pi 500+ (0.32.1, deutsche Oberfläche). Englische Screensho
   ersten Start hatte. Ein Downgrade fragt vorher nach. Nach dem Flashen stellt die
   App den zuletzt gespeicherten Beleuchtungszustand wieder her.
 - **Info** — Logo, Shizuku-/Root-Status mit Testknopf, Tastatur-Identität,
-  Protokollversionen, Eingabetest der Tastatur (zeigt Tastendrücke 8 s lang).
+  Protokollversionen, Eingabetest der Tastatur (8-s-Countdown, zeigt Tastendrücke nur am Bildschirm).
 - **Geplant** — Feinschliff (8.1), Veröffentlichungstexte (9.x), AppFunction-/Broadcast-Anbindung für Statusleuchten (10.8), Upstream-Issue zu `key_colors` (10.7).
 
 ## Bedienung

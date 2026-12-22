@@ -16,6 +16,16 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.4] - 2026-12-22
+
+Second countdown in the keyboard input test.
+
+### Added
+
+- **Info tab "Test keyboard input (8 s)"**: now shows a second-by-second countdown from 8 to 0 ("7 s remaining …") with the pressed keys below; at the end "Input test finished". Still screen-only — no log, no file.
+
+[0.32.4]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.4
+
 ## [0.32.3] - 2026-12-22
 
 Shortcut capture and stuck press colours fixed.

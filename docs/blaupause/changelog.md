@@ -17,6 +17,16 @@
 
 ---
 
+## [0.32.4] - 2026-12-22
+
+Sekunden-Countdown im Tastatur-Eingabetest.
+
+### Added
+
+- **Info-Tab „Tastatur-Eingabe testen (8 s)“**: zeigt jetzt einen Sekunden-Countdown von 8 auf 0 („noch 7 s …“), die gedrückten Tasten darunter; am Ende „Eingabetest beendet“. Weiterhin nur Bildschirmanzeige — kein Log, keine Datei.
+
+[0.32.4]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.4
+
 ## [0.32.3] - 2026-12-22
 
 Kürzel-Aufnahme und hängende Druckfarben behoben.

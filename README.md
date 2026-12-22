@@ -69,7 +69,7 @@ Screenshots from the Pi 500+ itself (0.32.1, English UI). German screenshots: [R
   start. A downgrade asks first. After flashing the app re-applies the
   last saved lighting state.
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
-  versions, keyboard input test (shows key presses for 8 s).
+  versions, keyboard input test (8 s countdown, shows key presses on screen only).
 - **Planned** — polish (8.1), distribution texts (9.x), AppFunction/Broadcast hook for
   status lights (10.8), upstream issue about `key_colors` (10.7).
 

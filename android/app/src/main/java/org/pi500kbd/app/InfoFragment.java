@@ -25,6 +25,8 @@ public class InfoFragment extends Fragment {
     private TextView protocolView;
     private TextView output;
     private InputHub.Listener inputTestListener;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private Runnable inputTestTick;
 
     private final Shizuku.OnRequestPermissionResultListener permissionListener =
             (requestCode, grantResult) -> refresh();
@@ -59,36 +61,7 @@ public class InfoFragment extends Fragment {
         });
 
         MaterialButton inputButton = view.findViewById(R.id.info_test_input);
-        inputButton.setOnClickListener(v -> {
-            output.setText(R.string.info_input_listening);
-            // Live display only (8 s on screen): uses the shared reader, writes no log/file
-            if (inputTestListener != null) {
-                InputHub.get().remove(inputTestListener);
-            }
-            final InputHub.Listener l = new InputHub.Listener() {
-                @Override
-                public void onKey(int code, boolean down) {
-                    if (getActivity() == null) {
-                        return;
-                    }
-                    getActivity().runOnUiThread(() -> {
-                        if (output != null) {
-                            output.append((down ? "down " : "up   ") + InputListener.name(code)
-                                    + " (" + code + ")\n");
-                        }
-                    });
-                }
-            };
-            inputTestListener = l;
-            InputHub.get().add(l);
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                InputHub.get().remove(l);
-                if (inputTestListener == l) {
-                    inputTestListener = null;
-                }
-            }, 8000);
-        });
-
+        inputButton.setOnClickListener(v -> startInputTest());
         MaterialButton testButton = view.findViewById(R.id.info_test_button);
         testButton.setOnClickListener(v -> {
             output.setText(R.string.info_testing);
@@ -97,6 +70,72 @@ public class InfoFragment extends Fragment {
 
         refresh();
         return view;
+    }
+
+    /** Live-only key test (8 s): shows a 1 s countdown and the pressed keys on screen. No log, no file. */
+    private void startInputTest() {
+        if (output == null) {
+            return;
+        }
+        if (inputTestListener != null) {
+            InputHub.get().remove(inputTestListener);
+            inputTestListener = null;
+        }
+        if (inputTestTick != null) {
+            uiHandler.removeCallbacks(inputTestTick);
+            inputTestTick = null;
+        }
+        final StringBuilder keys = new StringBuilder();
+        final int[] left = {8};
+        output.setText(getString(R.string.info_input_countdown, left[0]));
+        final InputHub.Listener l = new InputHub.Listener() {
+            @Override
+            public void onKey(int code, boolean down) {
+                String line = (down ? "down " : "up   ") + InputListener.name(code)
+                        + " (" + code + ")\n";
+                keys.append(line);
+                if (getActivity() == null) {
+                    return;
+                }
+                getActivity().runOnUiThread(() -> {
+                    if (output != null && left[0] > 0) {
+                        output.setText(getString(R.string.info_input_countdown, left[0]) + "\n" + keys);
+                    }
+                });
+            }
+        };
+        inputTestListener = l;
+        InputHub.get().add(l);
+        inputTestTick = new Runnable() {
+            @Override
+            public void run() {
+                if (left[0] > 0) {
+                    left[0]--;
+                }
+                if (left[0] > 0) {
+                    if (output != null) {
+                        output.setText(getString(R.string.info_input_countdown, left[0]) + "\n" + keys);
+                    }
+                    uiHandler.postDelayed(this, 1000);
+                } else {
+                    // 0 s): wait one last second at "0" so the end is visible, then finish
+                    if (output != null) {
+                        output.setText(getString(R.string.info_input_countdown, 0) + "\n" + keys);
+                    }
+                    uiHandler.postDelayed(() -> {
+                        InputHub.get().remove(l);
+                        if (inputTestListener == l) {
+                            inputTestListener = null;
+                        }
+                        if (output != null) {
+                            output.setText(getString(R.string.info_input_done) + "\n" + keys);
+                        }
+                        inputTestTick = null;
+                    }, 1000);
+                }
+            }
+        };
+        uiHandler.postDelayed(inputTestTick, 1000);
     }
 
     private void refresh() {
