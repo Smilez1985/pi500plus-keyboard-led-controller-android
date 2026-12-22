@@ -106,6 +106,7 @@
     <string name="patterns_color_hint">Farbe: eigenes Preset = die App rechnet die Animation — läuft nur, solange App/Dienst aktiv sind. Standard (Firmware) = die Tastatur läuft von selbst.</string>
     <string name="patterns_speed">Tempo</string>
     <string name="patterns_patterns_title">Farbmuster</string>
+    <string name="patterns_effects_title">Effekte</string>
     <string name="patterns_pattern_duplicate">Duplizieren</string>
     <string name="pattern_editor_loaded">Muster „%1$s“ im Editor — bearbeiten und als Preset speichern</string>
     <string name="light_press_off">Druckfarbe: aus</string>

@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-22 — 0.32.0 in code (pre-release candidate, not tagged; 0.14–0.31 released, 0.30.0/0.31.0 still without tag/release); done: 7.1/7.3 gallery, 7b.1–7b.3 presets, 8.2 README+screenshots DE/EN, 8.4 auto release, 8.5–8.7 tempo/hint/bottom nav, 8.9 javac check, 10.3–10.6, language switch/preset dropdown; open: 8.1/8.3/8.8, 9, 10.7/10.8
+## Status: 2026-12-22 — 0.32.0 released as pre-release (7.3, 7b.1–3, 8.5–8.7, 8.9; 0.30.0/0.31.0 without own tag); open: 8.1 look, 8.8 non-root USB host, 8.3 release 1.0.0, 9, 10.7/10.8; afterwards delete old v0.* releases
 
 ### Stage 4 — Light V1 (brightness, colour, effect)
 

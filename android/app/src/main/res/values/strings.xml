@@ -106,6 +106,7 @@
     <string name="patterns_color_hint">Own preset colour: the app computes the animation — it only runs while the app/service is active. Firmware default: the keyboard runs the effect by itself.</string>
     <string name="patterns_speed">Tempo</string>
     <string name="patterns_patterns_title">Colour patterns</string>
+    <string name="patterns_effects_title">Effects</string>
     <string name="patterns_pattern_duplicate">Duplicate</string>
     <string name="pattern_editor_loaded">Pattern "%1$s" in the editor — edit and save as preset</string>
     <string name="light_press_off">Press colour: off</string>

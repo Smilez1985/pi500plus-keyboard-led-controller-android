@@ -30,6 +30,8 @@ import com.google.android.material.button.MaterialButton;
 public class PatternsFragment extends Fragment {
 
     private LinearLayout list;
+    private com.google.android.material.tabs.TabLayout tabs;
+    private int subTab = 0;                       // 0 = Farbmuster, 1 = Effekte
     private TextView caption;
     private MaterialButton keepButton;
     private MaterialButton revertButton;
@@ -94,6 +96,26 @@ public class PatternsFragment extends Fragment {
         keepButton.setOnClickListener(v -> keepPreview());
         revertButton.setOnClickListener(v -> revertPreview());
         buildColorRow(view.findViewById(R.id.patterns_color_list));
+        tabs = view.findViewById(R.id.patterns_tabs);
+        if (tabs != null) {
+            tabs.addTab(tabs.newTab().setText(R.string.patterns_patterns_title));
+            tabs.addTab(tabs.newTab().setText(R.string.patterns_effects_title));
+            tabs.addOnTabSelectedListener(new com.google.android.material.tabs.TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(com.google.android.material.tabs.TabLayout.Tab tab) {
+                    subTab = tab.getPosition();
+                    buildList();
+                }
+
+                @Override
+                public void onTabUnselected(com.google.android.material.tabs.TabLayout.Tab tab) {
+                }
+
+                @Override
+                public void onTabReselected(com.google.android.material.tabs.TabLayout.Tab tab) {
+                }
+            });
+        }
         speedSeek = view.findViewById(R.id.patterns_speed_seek);
         speedValue = view.findViewById(R.id.patterns_speed_value);
         tempo = EffectTempo.get(requireContext());
@@ -249,19 +271,21 @@ public class PatternsFragment extends Fragment {
     }
 
     private void buildList() {
-        if (getContext() == null) {
+        if (getContext() == null || list == null) {
             return;
         }
         float dens = getResources().getDisplayMetrics().density;
+        list.removeAllViews();
+        if (subTab == 0) {
+            buildPatternTiles(dens);
+        } else {
+            buildEffectTiles(dens);
+        }
+    }
+
+    /** Sub-tab "Farbmuster": built-in colour patterns — tap = colour source, "Duplizieren" = editor. */
+    private void buildPatternTiles(float dens) {
         // 7.3: built-in colour patterns as tiles — tap = colour source, "Duplizieren" = editor
-        LinearLayout patternHeader = new LinearLayout(requireContext());
-        patternHeader.setOrientation(LinearLayout.VERTICAL);
-        TextView ph = new TextView(requireContext());
-        ph.setText(R.string.patterns_patterns_title);
-        ph.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
-        ph.setPadding(0, Math.round(6 * dens), 0, Math.round(2 * dens));
-        patternHeader.addView(ph);
-        list.addView(patternHeader);
         LinearLayout prow = null;
         int pcol = 0;
         for (int index = 0; index < PatternLibrary.NAMES.length; index++) {
@@ -318,6 +342,21 @@ public class PatternsFragment extends Fragment {
             prow.addView(ptile);
             pcol++;
         }
+    }
+
+    /** Sub-tab "Effekte": 44 firmware effects as tiles plus "No effect — only the colours". */
+    private void buildEffectTiles(float dens) {
+        MaterialButton none = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        none.setText(R.string.patterns_effect_none);
+        none.setAllCaps(false);
+        none.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        nlp.setMargins(0, 0, 0, Math.round(4 * dens));
+        none.setLayoutParams(nlp);
+        list.addView(none);
         // 7.1: grid of tiles, each with a small drawn preview picture of the effect
         LinearLayout row = null;
         int col = 0;
@@ -376,15 +415,6 @@ public class PatternsFragment extends Fragment {
         if (getContext() == null || row == null) {
             return;
         }
-        // "No effect — only the colours": short, first left of the colour buttons
-        MaterialButton none = new MaterialButton(requireContext(), null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        none.setText(R.string.patterns_effect_none);
-        none.setAllCaps(false);
-        none.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        row.addView(none);
-        none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
-
         stdButton = new MaterialButton(requireContext(), null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         stdButton.setText(R.string.patterns_color_default);
