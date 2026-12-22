@@ -183,9 +183,11 @@ public final class UsbHid {
         System.arraycopy(report, 1, out, 0, 32);
         byte[] buf = new byte[32];
         try {
-            // drop stale replies
-            while (conn.bulkTransfer(epIn, buf, 32, 0) >= 0) {
-                // drain
+            // drop stale replies (short timeout, at most a few; timeout 0 would block forever)
+            for (int i = 0; i < 4; i++) {
+                if (conn.bulkTransfer(epIn, buf, 32, 5) < 0) {
+                    break;
+                }
             }
             int w = conn.bulkTransfer(epOut, out, 32, 200);
             if (w < 0) {
