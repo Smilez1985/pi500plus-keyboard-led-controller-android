@@ -1,5 +1,7 @@
 # Pi 500+ Keyboard LED Controller for Android
 
+**Language:** English · [Deutsch](README-de.md)
+
 <p align="center">
   <img src="tools/logo/logo-1024.png" width="144" height="144" alt="Pi 500+ Keyboard LED Controller app icon: a glowing RGB keycap above a white glowing keyboard" />
 </p>
@@ -13,16 +15,17 @@ It is the Android counterpart to the Linux tools
 and [`wobbo/rpi500plus-led`](https://github.com/wobbo/rpi500plus-led) — with a touch-first
 UI instead of a terminal.
 
-> **Status:** 0.31.0 — keyboard detection, KeyboardView preview with physical ISO key
-> shapes and DE/EN captions, light page with palette, paint-style picker, live preview
-> on the real keyboard, apply & save, global on/off, undo/cancel, own presets with
-> JSON export/import, colour history and pipette, firmware effects in the Patterns tab
-> with preview/keep/reset and default-or-own colour, global keyboard shortcut
-> (Ctrl+Alt+F6, changeable); four tabs (Firmware is still a placeholder), English and
-> German, signed release APK, trademark-free app icon.
-> Still missing: brightness/global hue, firmware update inside the app, the pattern
-> gallery; the plan lives in [`docs/blaupause/`](docs/blaupause) (design and roadmap are
-> in German; the app itself is multilingual: English and German at least).
+> **Status:** 0.31.0 — keyboard detection, per-key colour preview, light page with
+> palette and paint-style picker, live preview on the real keyboard, apply & save,
+> global on/off, undo/cancel, own presets as JSON (with press colours) incl.
+> export/import, built-in default preset "Bunt", colour history, pipette,
+> press colours, all 45 firmware effects (gallery with previews, preview/keep/reset,
+> default or own-preset colour, speed setting), global keyboard shortcut
+> (Ctrl+Alt+F6, changeable), background service, **in-app firmware update and
+> downgrade** (1.20 / 1.11 / 1.10, sha256-checked), four tabs, English and German
+> (switchable in the menu), signed release APK, trademark-free app icon.
+> The plan lives in [`docs/blaupause/`](docs/blaupause) (design and roadmap are
+> in German and English: `*.md` German, `*.en.md` English).
 
 ## Screenshots
 
@@ -30,11 +33,11 @@ UI instead of a terminal.
 |---|---|
 | ![Light tab](docs/screenshots/light.png) | ![Patterns tab](docs/screenshots/patterns.png) |
 
-| Info | Firmware (placeholder) |
+| Info | Firmware |
 |---|---|
 | ![Info tab](docs/screenshots/info.png) | ![Firmware tab](docs/screenshots/firmware.png) |
 
-Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has an English UI too).
+Screenshots from the Pi 500+ itself (0.31.0, English UI). German screenshots: [README-de.md](README-de.md).
 
 ## What it does today (0.31.0)
 
@@ -62,9 +65,8 @@ Screenshots from the Pi 500+ itself (0.7.0 screenshots, German UI; the app has a
   last saved lighting state.
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
   versions, keyboard input test (shows key presses for 8 s).
-- **Planned** — pattern gallery (stage 7), polish (8.1), distribution texts (9.x),
-  AppFunction/Broadcast hook for status lights (10.8), upstream issue for `key_colors`
-  (10.7).
+- **Planned** — polish (8.1), distribution texts (9.x), AppFunction/Broadcast hook for
+  status lights (10.8), upstream issue about `key_colors` (10.7).
 
 ## How to use
 
@@ -178,10 +180,10 @@ prerequisite for LED control — which is why the updater is built into the app.
 - Raspberry Pi 500+ running Android 7+ (minSdk 24; tested on LineageOS with Android 17,
   kernel 6.18)
 - **Shizuku** running (as root via Magisk) or `su` — needed for `/dev/hidraw*`,
-  `/dev/input/event*` (shortcut listener) and later `/vendor/bin/pinctrl` for the
-  firmware update; grant the Shizuku permission when the app asks for it
-- Keyboard firmware 1.20+ (1.11 has no raw-HID interface; the updater inside the app is
-  still on the roadmap)
+  `/dev/input/event*` (shortcut listener) and `/vendor/bin/pinctrl` (firmware update);
+  grant the Shizuku permission when the app asks for it
+- Keyboard firmware 1.20+ for RGB control (older firmware 1.11/1.10 has no raw-HID
+  interface — the app offers the in-app update on first start)
 
 ## Documentation
 
