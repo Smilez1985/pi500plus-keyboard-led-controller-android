@@ -190,7 +190,6 @@ public class LightFragment extends Fragment {
             }
         });
         view.findViewById(R.id.preset_save_button).setOnClickListener(v -> promptSavePreset());
-        view.findViewById(R.id.preset_load_button).setOnClickListener(v -> promptLoadPreset());
         view.findViewById(R.id.preset_export_button).setOnClickListener(v -> promptExportPreset());
         view.findViewById(R.id.preset_import_button)
                 .setOnClickListener(v -> importLauncher.launch(new String[]{"application/json", "*/*"}));
@@ -597,9 +596,24 @@ public class LightFragment extends Fragment {
                 .setTitle(R.string.preset_save_title)
                 .setView(input)
                 .setPositiveButton(android.R.string.ok, (d, w) ->
-                        savePreset(ctx, input.getText().toString()))
+                        savePreset(ctx, uniquePresetName(input.getText().toString())))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** "Bunt" -> "Bunt(1)" -> "Bunt(2)" if the name is already taken (own or built-in). */
+    private String uniquePresetName(String wanted) {
+        String base = PatternStore.sanitize(wanted);
+        java.util.List<String> names = store.list();
+        if (!names.contains(base)) {
+            return base;
+        }
+        for (int i = 1; ; i++) {
+            String n = base + "(" + i + ")";
+            if (!names.contains(n)) {
+                return n;
+            }
+        }
     }
 
     private void savePreset(Context ctx, String name) {
@@ -642,7 +656,7 @@ public class LightFragment extends Fragment {
         System.arraycopy(hsv, 0, state, 0, state.length);
         keyboardView.setHsvState(state);
         if (getContext() != null) {
-            PressColours.replaceAll(getContext(), store.loadPress(name));
+            { java.util.Map<Integer,int[]> pr = store.loadPress(name); if (pr != null && !pr.isEmpty()) PressColours.replaceAll(getContext(), pr); }
             refreshPressColours();
         }
         caption.setText(getString(R.string.preset_loaded, name));
@@ -720,7 +734,7 @@ public class LightFragment extends Fragment {
                 }
                 refreshPresetSpinner();
                 if (getContext() != null) {
-                    PressColours.replaceAll(getContext(), store.loadPress(name));
+                    { java.util.Map<Integer,int[]> pr = store.loadPress(name); if (pr != null && !pr.isEmpty()) PressColours.replaceAll(getContext(), pr); }
                     refreshPressColours();
                 }
                 int[] hsv = store.load(name);
