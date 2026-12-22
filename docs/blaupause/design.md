@@ -354,6 +354,10 @@ entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).
   Speed-Byte), `SoftwareEffect.Engine(leds, base, speed)` und den Dienst-Mix.
 - **Hinweis-Satz** unter der Farbwahl im Muster-Tab (8.6, gebaut),
   **Bottom-Nav labeled** (8.7, gebaut), lokale `javac`-Prüfung (8.9, gebaut).
+- **Muster-Tab mit zwei Unterreitern** (0.32.1): `TabLayout` „Farbmuster“ (Kacheln
+  der 5 Muster, Tippen = Farbe, „Duplizieren“ = Editor) und „Effekte“ (44 Effekt-Kacheln
+  + kurzer Knopf „Kein Effekt — nur die Farben“); Vorschau, Behalten/Zurücksetzen,
+  Farbwahl, Hinweis und Tempo-Regler stehen für beide Reiter oben.
 - **Offen: Non-Root-USB-Host** (8.8) vor v1.0.
 
 ## 4. Firmware-Update

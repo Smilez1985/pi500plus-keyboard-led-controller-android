@@ -16,6 +16,16 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.1] - 2026-12-22
+
+Clearer Patterns tab: two sub-tabs.
+
+### Changed
+
+- **Patterns tab split into two sub-tabs**: **Colour patterns** (the 5 pattern tiles with "Duplicate") and **Effects** (44 effect tiles plus "No effect — only the colours" as a short button top left). The colour row now holds only "Colour: firmware default" and "Colour: own preset…"; preview, keep/reset, hint and tempo slider stay above for both sub-tabs.
+
+[0.32.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.1
+
 ## [0.32.0] - 2026-12-22
 
 Duplicate colour patterns, preset "blank" with transition, tempo slider, hint, pre-release.

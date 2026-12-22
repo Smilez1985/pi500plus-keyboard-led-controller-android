@@ -17,6 +17,16 @@
 
 ---
 
+## [0.32.1] - 2026-12-22
+
+Muster-Tab übersichtlicher: zwei Unterreiter.
+
+### Changed
+
+- **Muster-Tab in zwei Unterreiter geteilt**: **Farbmuster** (die 5 Muster-Kacheln mit „Duplizieren“) und **Effekte** (44 Effekt-Kacheln plus „Kein Effekt — nur die Farben“ kompakt links oben). Die Farbwahl-Reihe enthält nur noch „Farbe: Standard (Firmware)“ und „Farbe: eigenes Preset…“; Vorschau, Behalten/Zurücksetzen, Hinweis und Tempo-Regler bleiben für beide Reiter oben.
+
+[0.32.1]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.1
+
 ## [0.32.0] - 2026-12-22
 
 Farbmuster duplizieren, Preset „blank" mit Übergang, Tempo-Regler, Hinweis, Vorabfassung.

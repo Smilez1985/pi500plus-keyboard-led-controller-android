@@ -346,6 +346,10 @@ the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)
   (`0xFC/0x06` speed byte), `SoftwareEffect.Engine(leds, base, speed)` and the service mix.
 - **Hint sentence** under the colour choice in the Patterns tab (8.6, built),
   **bottom nav labeled** (8.7, built), local `javac` check (8.9, built).
+- **Patterns tab with two sub-tabs** (0.32.1): `TabLayout` "Colour patterns" (tiles of
+  the 5 patterns, tap = colour, "Duplicate" = editor) and "Effects" (44 effect tiles +
+  short button "No effect — only the colours"); preview, keep/reset, colour choice,
+  hint and tempo slider stay above for both.
 - **Open: non-root USB host** (8.8) before v1.0.
 
 ## 4. Firmware update
