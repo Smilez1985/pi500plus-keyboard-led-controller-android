@@ -16,6 +16,17 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.5] - 2026-12-22
+
+Dev logging removed completely (8.10) — the app writes no system logs any more.
+
+### Removed
+
+- **All logging from the app code**: `DevLog` including its input-path callers (`InputListener`, `InputRuntime`) and all diagnostic `Log.*` in `Keyboard` and `FirmwareFetch` are gone; `app/src/main` contains no `android.util.Log` and no `DevLog`. No key logging, no log strings, no helper methods — no feature lost (`javac` and device test green). `buildFeatures.buildConfig` removed again.
+- Roadmap cleaned up: everything done has left `roadmap.md`/`roadmap.en.md` and is recorded in the changelog.
+
+[0.32.5]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.5
+
 ## [0.32.4] - 2026-12-22
 
 Second countdown in the keyboard input test.

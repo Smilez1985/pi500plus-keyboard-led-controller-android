@@ -469,7 +469,6 @@ The reply is checked against the command bytes (like `_send_check_command`).
   configurable shortcut (light on/off) and the per-key press colours; a press is mapped
   to its LED and discarded immediately — no text, no history, no files, no network. The
   input test on the Info page shows keys on screen for 8 s only (no log, no file).
-- **Dev logging (8.10, before 1.0.0)**: `DevLog` and its callers in the input path
-  (`InputListener`, `InputRuntime`) are limited to `BuildConfig.DEBUG` so release builds
-  stay silent; before 1.0.0 the log code including helper methods and strings is
-  **removed completely** (not merely switched off), without losing any feature.
+- **Log code removed (8.10, 0.32.5)**: `DevLog`, its input-path callers and all
+  `Log.*` calls are deleted from `app/src/main` — the app writes no system log any
+  more, not even in debug builds; no key logging, no log strings.

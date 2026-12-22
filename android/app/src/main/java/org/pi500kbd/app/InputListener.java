@@ -94,7 +94,6 @@ public final class InputListener {
         if (!running) {
             return;
         }
-        DevLog.debug("input listener an " + path);
         while (running) {
             long ev = ShizukuShell.inputRead(path, 250);
             if (ev == -1) {
@@ -141,8 +140,6 @@ public final class InputListener {
                 lastDown = down;
                 lastMs = now;
             }
-            DevLog.key("key " + name(code) + " (" + code + ") " + (down ? "down" : "up")
-                    + " [" + path + "]");
             if (callback != null) {
                 callback.onKey(code, down);
             }

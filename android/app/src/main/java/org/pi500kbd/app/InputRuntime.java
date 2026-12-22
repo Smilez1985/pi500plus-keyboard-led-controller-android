@@ -199,7 +199,6 @@ public final class InputRuntime implements InputHub.Listener {
                     pressDownAt.put(led, downAt);
                     Keyboard.ensureDirect();
                     Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
-                    DevLog.debug("press latency " + (downAt - pressStart) + " ms");
                     // Security net for a lost key-up (fast typing, dropped event): if the key
                     // shows neither a key-up nor auto-repeat for STUCK_MS, put its base colour back.
                     final int ledW = led;
@@ -217,7 +216,6 @@ public final class InputRuntime implements InputHub.Listener {
                         if (b != null && !Keyboard.isLightingOff()) {
                             Keyboard.sendSingleLed(ledW, b[0], b[1], b[2]);
                         }
-                        DevLog.debug("press colour restored by watchdog, led " + ledW);
                     }), STUCK_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
                 } else {
                     Long t0 = pressDownAt.remove(led);

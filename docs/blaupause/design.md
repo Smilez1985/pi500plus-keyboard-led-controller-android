@@ -478,7 +478,6 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
   wird sofort seiner LED zugeordnet und verworfen — kein Text, kein Verlauf, keine
   Dateien, kein Netz. Der Eingabetest auf der Info-Seite zeigt Tasten 8 s lang nur auf
   dem Bildschirm an (kein Log, keine Datei).
-- **Dev-Logging (8.10, vor 1.0.0)**: `DevLog` und die Aufrufe im Eingabepfad
-  (`InputListener`, `InputRuntime`) sind auf `BuildConfig.DEBUG` begrenzt, damit
-  Release-Builds still sind; vor der 1.0.0 wird der Log-Code samt Hilfsmethoden und
-  Strings **komplett entfernt** (nicht nur abgeschaltet), ohne Funktionseinbuße.
+- **Log-Code entfernt (8.10, 0.32.5)**: `DevLog` samt Aufrufen im Eingabepfad und
+  alle `Log.*` sind aus `app/src/main` gelöscht — die App schreibt kein System-Log
+  mehr, auch nicht im Debug-Build; kein Tasten-Logging, keine Log-Strings.

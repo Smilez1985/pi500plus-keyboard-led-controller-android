@@ -3,7 +3,6 @@ package org.pi500kbd.app;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
-import android.util.Log;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -83,7 +82,6 @@ public final class FirmwareFetch {
             return;
         } catch (Exception e) {
             systemError = e;
-            Log.w("Pi500Kbd", "Download mit System-DNS fehlgeschlagen: " + e);
         }
         // System/DNS of the app failed (measured on the Pi 500+: app uid cannot resolve while
         // root can). Resolve with our own DNS query to the network's DNS servers and speak
@@ -97,7 +95,6 @@ public final class FirmwareFetch {
             }
             throw systemError;
         }
-        Log.i("Pi500Kbd", "eigener DNS: " + host + " -> " + ip);
         downloadWithSocket(ip, host, u.getFile(), tmp, p);
     }
 
@@ -148,7 +145,6 @@ public final class FirmwareFetch {
                 }
             }
         } catch (Exception e) {
-            Log.w("Pi500Kbd", "DNS-Server nicht lesbar: " + e);
         }
         if (servers.isEmpty()) {
             // public fallback resolvers; the network's own DNS servers (read above) come first
@@ -193,7 +189,6 @@ public final class FirmwareFetch {
                 pos += rdlen;
             }
         } catch (Exception e) {
-            Log.w("Pi500Kbd", "DNS-Abfrage an " + server + " fehlgeschlagen: " + e);
         }
         return null;
     }
@@ -343,7 +338,6 @@ public final class FirmwareFetch {
         boolean ok = false;
         for (String u : urls) {
             if (!isSafeUrl(u)) {
-                Log.w("Pi500Kbd", "URL mit unerlaubten Zeichen verworfen: " + u);
                 continue;
             }
             ShizukuShell.Result r = ShizukuShell.exec(
@@ -431,7 +425,6 @@ public final class FirmwareFetch {
             // 3rd path: some devices block network for the app uid (restricted networking
             // mode); the Shizuku root shell is not blocked. Download with /system/bin/curl
             // there, then copy into the app cache and verify as usual.
-            Log.w("Pi500Kbd", "App-Download blockiert, versuche Root-Helfer (curl)");
             try {
                 rootCurl(ctx, urls, out);
                 done = true;

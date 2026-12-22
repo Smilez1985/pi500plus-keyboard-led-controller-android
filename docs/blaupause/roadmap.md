@@ -17,61 +17,19 @@
 
 ---
 
-## Stand: 2026-12-22 — 0.32.0 als Pre-Release veröffentlicht (7.3, 7b.1–3, 8.5–8.7, 8.9; 0.30.0/0.31.0 ohne eigenen Tag); offen: 8.1 Optik, 8.8 Non-Root-USB-Host, 8.3 Release 1.0.0, 9, 10.7/10.8; danach alte v0.*-Releases löschen
-
-### Etappe 4 — Licht V1 (hell, Farbe, Effekt)
-
-
-### Etappe 5 — Firmware-Update
-
-### Etappe 7 — Galerie (alles Fertige mitnehmen)
-
-- [x] **7.1** Effekt-Galerie: 44 Kacheln mit gemaltem Vorschaubild (0.29.1).
-- [x] **7.3** Farbmuster-Kacheln in der Galerie, „Duplizieren" öffnet den Editor
-      mit den Farben (0.32.0).
-
-### Etappe 7b — Presets (Anforderungen smilez 22.12. 19:51)
-
-- [x] **7b.1** Preset laden = nur was im Preset steht: hat ein Preset keine
-      Druckfarben, werden die Druckfarben geleert (das „nicht löschen" aus 0.31.0
-      zurücknehmen). Fertig: Wechsel von Preset mit Druckfarben auf eines ohne →
-      Druckfarben weg.
-- [x] **7b.2** Leeres Preset „blank" steht in der Preset-Auswahl und leert alles (0.32.0).
-- [x] **7b.3** Übergang beim Preset-Wechsel: erst kurz blank, dann das Ziel-Preset;
-      in der Vorschau fällt „blank" von oben über das Bild, danach materialisiert
-      sich das Preset (Fade-in oder Tasten ploppen in Presetfarbe). Klein, hübsch,
-      sparsam — nur Vorschau-Animation, Tastatur bekommt den Endzustand (oder wenige
-      Frames).
+## Stand: 2026-12-22 — 0.32.5 als Pre-Release veröffentlicht (8.10: Log-Code restlos entfernt); offen: 8.1 Optik, 8.8 Non-Root-USB-Host, 8.3 Release 1.0.0, Etappe 9, 10.7/10.8; danach alte v0.*-Releases löschen
 
 ### Etappe 8 — Feinschliff und erste Fassung
 
 - [ ] **8.1 Optik**: Übergänge, Auswahlzustände, Launcher-Icon, dunkel/hell.
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
-- [x] **8.2 README + Screenshots** DE/EN (0.31.0, `README-de.md`) — erledigt.
-- [x] **8.4 Automatisches GitHub-Release** bei Tag-Push — erledigt (0.22.0).
-- [x] **8.5** Tempo-Regler (Speed 0–255) (0.32.0) statt fest 128 für Firmware-Effekt
-      (`0xFC/0x06` Byte speed) und Software-Engine (`SoftwareEffect.SPEED`).
-- [x] **8.6** Hinweis-Satz im Muster-Tab unter der Farbwahl: eigenes Preset = App
-      rechnet (läuft, solange App/Dienst aktiv), Standard = Tastatur selbst.
-- [x] **8.7** Bottom-Navigation `labelVisibilityMode="labeled"` (alle vier Namen).
 - [ ] **8.8 Non-Root-USB-Host** (`UsbManager.requestPermission` + `claimInterface`)
       für reine LED-Steuerung ohne Shizuku — **vor v1.0** (smilez 22.12.);
       am Gerät messen, ob `usbhid` der Tastatur unberührt bleibt; Root bleibt für
       `pinctrl`-Flash und `/dev/input/event*`.
-- [ ] **8.10 Dev-Logging restlos entfernen** (vor 1.0.0): `DevLog` samt Aufrufen im
-      Eingabepfad (`InputListener`, `InputRuntime`) und alle übrigen Diagnose-`Log.*`
-      löschen — kein Tasten-Logging im Release; App bleibt ohne Log funktionsfähig.
-      Fertig: kein `android.util.Log`/`DevLog` mehr in `app/src/main` (auch keine
-      ungenutzte Hilfsmethode/Log-Strings), `javac`- und Gerätetest grün; Eingabetest
-      im Info-Tab zeigt nur live am Bildschirm, nichts in Log/Datei.
-- [x] **8.9** Lokale Java-Kompilierprüfung in `ci/lokal.sh`
-      (`ci/javac_pruefen.py`, javac gegen `android.jar` + Gradle-Caches + R-Stubs;
-      0.32.0).
 - [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
-      **Vorher**: letzte 0.x (0.32.0 mit 7b + 8.5–8.7) als **Pre-Release** taggen
-      (`isPrerelease=true`) und stehen lassen; alte `v0.*`-Releases erst **nach**
-      `v1.0.0` löschen.
+      **Vorher**: alte `v0.*`-Pre-Releases erst **nach** `v1.0.0` löschen.
 
 ### Etappe 9 — Weg zu KonstaKANG (Endziel)
 
@@ -113,7 +71,9 @@
 - [ ] **10.8 AppFunction/Broadcast-Hook fürs Agenten-Mesh** (Hinweis Admin, 21.12.):
       Die App nimmt per Broadcast/AppFunction Statusmeldungen an (z. B. „CI grün/rot“,
       „DeepSeek-Peak/Off-Peak“) und zeigt sie auf einer Tastenreihe (F1–F12) an.
-      Fertig: ein Broadcast setzt die Reihe farbig, ein zweiter nimmt sie zurück.### Später (nach V1, nicht Teil einer Etappe)
+      Fertig: ein Broadcast setzt die Reihe farbig, ein zweiter nimmt sie zurück.
+
+### Später (nach V1, nicht Teil einer Etappe)
 
 - Keymap-Bearbeitung (VIA/Vial) und Unlock/Lock auf Nutzeraktion.
 - Presets (Fn+F4-Zyklus) lesen/schreiben/umsortieren.
