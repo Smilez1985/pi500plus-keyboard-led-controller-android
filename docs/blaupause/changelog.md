@@ -17,6 +17,19 @@
 
 ---
 
+## [0.32.7] - 2026-12-23
+
+Tastenreaktive Software-Effekte (Splash & Co.) laufen jetzt auch im Dienst weiter.
+
+### Fixed
+
+- **Dienst-Mix reagiert auf echte Tastendrücke**: `LightingService` meldet sich am `InputHub` und gibt Key-Hits an den Software-Engine weiter (evdev-Code → Keycode → LED, im Main-Handler serialisiert). Vorher bekam der Engine nur die Vorschau im Muster-Tab Hits; nach „Behalten“ blieben Splash/Solid Splash (39–42), Heatmap, Reactive, Pixel Rain & Co. dunkel — sichtbar waren nur noch die Druckfarben.
+- **Muster-Tab am gemeinsamen Leser**: die Effekt-Vorschau nutzt jetzt ebenfalls `InputHub` statt eines eigenen `InputListener` (zwei Leser stahlen sich gegenseitig die Tastenereignisse) und gibt Hits über den Main-Handler an den Engine.
+- **Tastatur-Vorschau zeigt wieder QWERTZ** bei deutscher Oberfläche: liefert Androids physische Tastaturbelegung noch das US-QWERTY (keine deutsche Hardware-Keymap eingestellt, `KEYCODE_Y` → „y“), fällt `OsKeyLabels` auf die eingebaute deutsche Tabelle zurück, statt QWERTY anzuzeigen.
+- **Druckfarben-Basis bei Software-Mix geschützt**: Animations-/Mix-Frames (`sendDirectLeds(frame, false)`) überschreiben nicht mehr die Basisfarben (`cachedDirect`). Vorher wurde ein dunkles Splash-Frame zur „Basisfarbe“; wer danach eine Taste drückte, bekam sie nach dem Loslassen schwarz zurück (z. B. „7“ und „Z“) — obwohl das Preset sie farbig hat.
+
+[0.32.7]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.7
+
 ## [0.32.6] - 2026-12-22
 
 Non-Root-USB-Host (8.8): LED-Steuerung ohne Shizuku/Root über `UsbManager`.

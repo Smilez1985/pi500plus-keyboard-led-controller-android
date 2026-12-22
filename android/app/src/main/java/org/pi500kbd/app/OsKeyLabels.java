@@ -64,6 +64,16 @@ public final class OsKeyLabels {
         }
     }
 
+    /** True when the OS keymap is a plain US/QWERTY layout (KEYCODE_Y yields 'y'). */
+    private static boolean isQwerty(KeyCharacterMap m) {
+        try {
+            int c = m.get(KeyEvent.KEYCODE_Y, 0);
+            return c == 'y' || c == 'Y';
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public static String label(Context ctx, int kc, boolean german) {
         String fallback = KeyLabels.label(kc, german);
         if (ctx == null) {
@@ -76,6 +86,11 @@ public final class OsKeyLabels {
         try {
             KeyCharacterMap m = map(ctx);
             if (m == null) {
+                return fallback;
+            }
+            // German UI, but Android's physical keymap is still the default US layout (the
+            // system has no German hw keymap configured): use the built-in QWERTZ table.
+            if (german && isQwerty(m)) {
                 return fallback;
             }
             char d = m.getDisplayLabel(ak);

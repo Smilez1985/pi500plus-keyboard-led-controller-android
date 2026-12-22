@@ -363,6 +363,15 @@ public final class Keyboard {
 
     /** Sends direct LED colours to the keyboard (VialRGB 0x07/0x42, 9 LEDs per packet). */
     public static synchronized boolean sendDirectLeds(int[] hsv) {
+        return sendDirectLeds(hsv, true);
+    }
+
+    /**
+     * Sends direct LED colours. updateBase=false for animation/mix frames: they must not
+     * replace the base colours used to restore press colours (otherwise a dark splash
+     * frame becomes the "base" and a typed key stays dark after release).
+     */
+    public static synchronized boolean sendDirectLeds(int[] hsv, boolean updateBase) {
         List<Led> leds = cachedLeds;
         if (leds == null || hsv == null || hsv.length < leds.size() * 3) {
             return false;
@@ -383,7 +392,9 @@ public final class Keyboard {
             }
             sent += count;
         }
-        cachedDirect = hsv.clone();
+        if (updateBase) {
+            cachedDirect = hsv.clone();
+        }
         return true;
     }
 

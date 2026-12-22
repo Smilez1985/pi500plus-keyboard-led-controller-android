@@ -43,6 +43,34 @@ public class LightingService extends Service {
     private SoftwareEffect.Engine mixEngine;
     private List<Keyboard.Led> mixLeds;
     private long mixStart;
+    /** Key hits for key-reactive software effects (splash, heatmap, reactive …) in the service mix. */
+    private final InputHub.Listener mixKeyListener = new InputHub.Listener() {
+        @Override
+        public void onKey(int code, boolean down) {
+            if (!down || !mixRunning) {
+                return;
+            }
+            final int kc = KeyLabels.linuxToKeycode(code);
+            if (kc < 0) {
+                return;
+            }
+            handler.post(() -> {
+                if (!mixRunning || mixEngine == null || mixLeds == null) {
+                    return;
+                }
+                int[] kcs = Keyboard.getKeycodes();
+                if (kcs == null) {
+                    return;
+                }
+                for (int i = 0; i < kcs.length && i < mixLeds.size(); i++) {
+                    if (kcs[i] == kc) {
+                        mixEngine.hit(i, SystemClock.elapsedRealtime() - mixStart);
+                        break;
+                    }
+                }
+            });
+        }
+    };
 
     public static void start(Context ctx) {
         Intent i = new Intent(ctx, LightingService.class).setAction(ACTION_START);
@@ -138,12 +166,14 @@ public class LightingService extends Service {
         mixEngine = null;
         mixLeds = null;
         mixStart = SystemClock.elapsedRealtime();
+        InputHub.get().add(mixKeyListener);
         handler.postDelayed(mixTick, 100);
     }
 
     private void stopMixLoop() {
         mixRunning = false;
         handler.removeCallbacks(mixTick);
+        InputHub.get().remove(mixKeyListener);
     }
 
     private final Runnable mixTick = new Runnable() {
@@ -176,7 +206,7 @@ public class LightingService extends Service {
             mixBusy = true;
             new Thread(() -> {
                 Keyboard.ensureDirect();
-                Keyboard.sendDirectLeds(frame);
+                Keyboard.sendDirectLeds(frame, false);
                 mixBusy = false;
                 handler.postDelayed(mixTick, 20);
             }).start();

@@ -16,6 +16,19 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.7] - 2026-12-23
+
+Key-reactive software effects (Splash & co.) now keep working in the service.
+
+### Fixed
+
+- **Service mix reacts to real key presses**: `LightingService` subscribes to `InputHub` and feeds key hits into the software engine (evdev code → keycode → LED, serialised on the main handler). Before, the engine only got hits from the preview in the Patterns tab; after "Keep", splash/solid splash (39–42), heatmap, reactive, pixel rain & co. stayed dark — only the press colours were visible.
+- **Patterns tab on the shared reader**: the effect preview now uses `InputHub` as well instead of its own `InputListener` (two readers stole key events from each other) and posts hits to the engine via the main handler.
+- **Keyboard preview shows QWERTZ again** with the German UI: when Android's physical keymap is still US QWERTY (no German hw keymap configured, `KEYCODE_Y` → "y"), `OsKeyLabels` falls back to the built-in German table instead of showing QWERTY.
+- **Press-colour base protected during software mix**: animation/mix frames (`sendDirectLeds(frame, false)`) no longer overwrite the base colours (`cachedDirect`). Before, a dark splash frame became the "base"; typing that key afterwards restored it to black (e.g. "7" and "Z") although the preset has them coloured.
+
+[0.32.7]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.7
+
 ## [0.32.6] - 2026-12-22
 
 Non-root USB host (8.8): LED control without Shizuku/root via `UsbManager`.

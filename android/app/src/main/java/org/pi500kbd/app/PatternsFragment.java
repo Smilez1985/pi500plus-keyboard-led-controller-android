@@ -52,7 +52,7 @@ public class PatternsFragment extends Fragment {
     private boolean softwareBusy;
     private SoftwareEffect.Engine engine;
     private int softwareGen = 0;
-    private final InputListener keyListener = new InputListener();
+    private InputHub.Listener keyListener;
     private int[] keycodesCache;
     private KeyboardView keyboardView;
     private List<Keyboard.Led> ledList;
@@ -228,7 +228,10 @@ public class PatternsFragment extends Fragment {
         softwareRunning = false;
         softwareGen++;
         animHandler.removeCallbacks(softwareTick);
-        keyListener.stop();
+        if (keyListener != null) {
+            InputHub.get().remove(keyListener);
+            keyListener = null;
+        }
     }
 
     /** Uniform base colour for the firmware-default preview (global hue, brightness 255). */
@@ -249,25 +252,39 @@ public class PatternsFragment extends Fragment {
         }
         engine = new SoftwareEffect.Engine(ledList, ownPreset ? customPresetHsv : customBase(), tempo);
         keycodesCache = Keyboard.getKeycodes();
-        keyListener.start((code, down) -> {
-            if (!down || engine == null) {
-                return;
-            }
-            int kc = KeyLabels.linuxToKeycode(code);
-            if (kc < 0 || keycodesCache == null) {
-                return;
-            }
-            int led = -1;
-            for (int i = 0; i < keycodesCache.length && i < ledList.size(); i++) {
-                if (keycodesCache[i] == kc) {
-                    led = i;
-                    break;
+        if (keyListener != null) {
+            InputHub.get().remove(keyListener);
+        }
+        InputHub.Listener l = new InputHub.Listener() {
+            @Override
+            public void onKey(int code, boolean down) {
+                if (!down) {
+                    return;
+                }
+                int kc = KeyLabels.linuxToKeycode(code);
+                if (kc < 0 || keycodesCache == null || ledList == null) {
+                    return;
+                }
+                int led = -1;
+                for (int i = 0; i < keycodesCache.length && i < ledList.size(); i++) {
+                    if (keycodesCache[i] == kc) {
+                        led = i;
+                        break;
+                    }
+                }
+                if (led >= 0) {
+                    final int idx = led;
+                    // hits and renders both run on the main looper: one thread touches the engine
+                    animHandler.post(() -> {
+                        if (engine != null) {
+                            engine.hit(idx, SystemClock.elapsedRealtime() - previewStart);
+                        }
+                    });
                 }
             }
-            if (led >= 0) {
-                engine.hit(led, SystemClock.elapsedRealtime() - previewStart);
-            }
-        });
+        };
+        keyListener = l;
+        InputHub.get().add(l);
     }
 
     private void buildList() {
@@ -633,7 +650,7 @@ public class PatternsFragment extends Fragment {
             softwareBusy = true;
             new Thread(() -> {
                 if (gen == softwareGen) {
-                    Keyboard.sendDirectLeds(frame);
+                    Keyboard.sendDirectLeds(frame, false);
                 }
                 softwareBusy = false;
                 animHandler.post(() -> {
