@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
             fragment = new LightFragment();
         }
         getSupportFragmentManager().beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.fragment_container, fragment)
                 .commit();
     }
