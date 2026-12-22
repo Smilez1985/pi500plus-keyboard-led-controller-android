@@ -16,6 +16,28 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.31.0] - 2026-12-22
+
+Press colours in presets, built-in preset "Bunt", preset dropdown, README DE/EN.
+
+### Added
+
+- **Press colours in preset JSON** (`"press":[[idx,h,s,v],…]`): saved/exported, applied on load/import; own presets no longer shadow the built-in one (names get "(1)", "(2)" …).
+- **Built-in preset "Bunt"** as app asset (`assets/presets/Bunt.json`); built-in presets are read-only.
+- **Preset dropdown** above the keyboard; "Load preset" button removed.
+- **README** cleaned up for 0.31.0, `README-de.md`, fresh EN/DE screenshots.
+
+### Fixed
+
+- Press colours are not wiped when loading a preset without press colours.
+
+## [0.30.0] - 2026-12-22
+
+- **Key labels from the OS layout** (`KeyCharacterMap`): preview shows QWERTZ/QWERTY/Cyrillic etc. as Android does.
+
+[0.31.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.31.0
+[0.30.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.30.0
+
 ## [0.20.0] - 2026-12-21
 
 Flashing firmware from the app (5.5, 5.6) and re-flashing the same version.

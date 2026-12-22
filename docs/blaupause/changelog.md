@@ -17,6 +17,28 @@
 
 ---
 
+## [0.31.0] - 2026-12-22
+
+Druckfarben im Preset, Standard-Preset „Bunt“, Preset-Dropdown, README DE/EN.
+
+### Added
+
+- **Druckfarben im Preset-JSON** (`"press":[[idx,h,s,v],…]`): beim Speichern/Export mitgeschrieben, beim Laden/Import übernommen; eigenes Preset, das `Bunt` verdeckt, überdeckt das Standard-Preset nicht mehr (Namen erhalten „(1)“, „(2)“ …).
+- **Standard-Preset „Bunt“** als App-Asset (`assets/presets/Bunt.json`, 85 Farben + Druckfarben); Standard-Presets sind schreibgeschützt.
+- **Preset-Dropdown** über der Tastatur (unter „Licht“); Knopf „Preset laden“ entfernt.
+- **README** auf 0.31.0 bereinigt, `README-de.md`, frische Screenshots EN/DE (0.31.0).
+
+### Fixed
+
+- Druckfarben werden beim Laden eines Presets ohne Druckfarben nicht mehr gelöscht.
+
+## [0.30.0] - 2026-12-22
+
+- **Tastatur-Beschriftung aus dem OS-Layout** (`KeyCharacterMap`): die Vorschau zeigt QWERTZ/QWERTY/kyrillisch usw. wie Android selbst; Sonderzeichen aus der eingebauten Tabelle.
+
+[0.31.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.31.0
+[0.30.0]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.30.0
+
 ## [0.29.0] - 2026-12-21
 
 Hinweis bei alter Firmware, Doppel-Animation behoben.
