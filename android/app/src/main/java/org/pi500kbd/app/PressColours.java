@@ -53,6 +53,23 @@ public final class PressColours {
         save(ctx, m);
     }
 
+    /** Copy of all press colours (for saving them into a preset). */
+    public static Map<Integer, int[]> all(Context ctx) {
+        return new HashMap<>(cached(ctx));
+    }
+
+    /** Replaces all press colours at once (loading a preset / importing a file). */
+    public static void replaceAll(Context ctx, Map<Integer, int[]> m) {
+        Map<Integer, int[]> c = cached(ctx);
+        c.clear();
+        if (m != null) {
+            for (Map.Entry<Integer, int[]> e : m.entrySet()) {
+                c.put(e.getKey(), e.getValue().clone());
+            }
+        }
+        save(ctx, c);
+    }
+
     public static void clear(Context ctx) {
         cached(ctx).clear();
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply();

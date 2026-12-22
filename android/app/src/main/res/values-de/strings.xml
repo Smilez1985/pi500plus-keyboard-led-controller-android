@@ -153,4 +153,5 @@
     <string name="fw_old_text">Die RGB-Beleuchtung lässt sich erst ab Firmware 1.20 steuern (dort kommt die Vial-Schnittstelle, mit der die App spricht). Deine Tastatur läuft auf %1$s — die App kann sie in wenigen Sekunden aktualisieren, ohne den Pi neu zu starten.</string>
     <string name="fw_old_update">Firmware jetzt aktualisieren</string>
     <string name="fw_old_later">Später</string>
+    <string name="preset_builtin_readonly">Das ist ein Standard-Preset — bitte einen anderen Namen zum Speichern wählen.</string>
 </resources>

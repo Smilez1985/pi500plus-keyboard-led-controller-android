@@ -562,7 +562,7 @@ public class LightFragment extends Fragment {
         if (ctx == null || state == null) {
             return;
         }
-        final List<String> names = store.list();
+        final List<String> names = store.listUser();
         if (names.isEmpty()) {
             promptSavePresetName(ctx);
             return;
@@ -603,7 +603,13 @@ public class LightFragment extends Fragment {
     }
 
     private void savePreset(Context ctx, String name) {
-        boolean ok = store.save(name, state);
+        if (store.isBuiltin(PatternStore.sanitize(name))) {
+            if (caption != null) {
+                caption.setText(R.string.preset_builtin_readonly);
+            }
+            return;
+        }
+        boolean ok = store.save(name, state, PressColours.all(ctx));
         refreshPresetSpinner();
         if (caption != null) {
             caption.setText(ok ? getString(R.string.preset_saved, PatternStore.sanitize(name))
@@ -635,6 +641,10 @@ public class LightFragment extends Fragment {
         }
         System.arraycopy(hsv, 0, state, 0, state.length);
         keyboardView.setHsvState(state);
+        if (getContext() != null) {
+            PressColours.replaceAll(getContext(), store.loadPress(name));
+            refreshPressColours();
+        }
         caption.setText(getString(R.string.preset_loaded, name));
         sendPreview();
     }
@@ -709,6 +719,10 @@ public class LightFragment extends Fragment {
                     return;
                 }
                 refreshPresetSpinner();
+                if (getContext() != null) {
+                    PressColours.replaceAll(getContext(), store.loadPress(name));
+                    refreshPressColours();
+                }
                 int[] hsv = store.load(name);
                 if (hsv != null && state != null && hsv.length >= state.length) {
                     System.arraycopy(hsv, 0, state, 0, state.length);
