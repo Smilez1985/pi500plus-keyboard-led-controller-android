@@ -142,7 +142,7 @@ public class PatternsFragment extends Fragment {
                 String[] labels = new String[finalLeds.size()];
                 for (int i = 0; i < finalLeds.size(); i++) {
                     int kc = (kcs != null && i < kcs.length) ? kcs[i] : 0;
-                    labels[i] = KeyLabels.label(kc, german);
+                    labels[i] = OsKeyLabels.label(getContext(), kc, german);
                 }
                 keyboardView.setLabels(labels);
                 if (!previewActive && getContext() != null
