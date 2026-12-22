@@ -81,9 +81,9 @@ public final class OsKeyLabels {
             char d = m.getDisplayLabel(ak);
             String s = d == 0 ? null : String.valueOf(d);
             if (s == null || s.trim().isEmpty()) {
-                char c = m.get(ak, 0);
+                int c = m.get(ak, 0);      // returns int (UTF-16 code point), 0 = none
                 if (c != 0) {
-                    s = String.valueOf(c);
+                    s = new String(Character.toChars(c));
                 }
             }
             if (s != null && !s.trim().isEmpty() && s.codePointAt(0) >= 32) {
