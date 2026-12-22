@@ -18,19 +18,19 @@ public final class PatternLibrary {
     public static int[] build(int index, List<Keyboard.Led> leds) {
         int n = leds == null ? 0 : leds.size();
         int[] hsv = new int[n * 3];
-        int minX = 255, maxX = 0, minY = 255, maxY = 0;
+        int minX = 255, maxX = 0, minRow = 255, maxRow = 0;
         for (Keyboard.Led l : leds) {
             minX = Math.min(minX, l.x);
             maxX = Math.max(maxX, l.x);
-            minY = Math.min(minY, l.y);
-            maxY = Math.max(maxY, l.y);
+            minRow = Math.min(minRow, l.row);
+            maxRow = Math.max(maxRow, l.row);
         }
         int spanX = Math.max(1, maxX - minX);
-        int spanY = Math.max(1, maxY - minY);
+        int spanRow = Math.max(1, maxRow - minRow);
         for (int i = 0; i < n; i++) {
             Keyboard.Led l = leds.get(i);
             int fx = (l.x - minX) * 255 / spanX;
-            int fy = (l.y - minY) * 255 / spanY;
+            int fy = (l.row - minRow) * 255 / spanRow;
             int h, s = 255, v = 255;
             switch (index) {
                 case 0:                                  // Regenbogen: hue along x

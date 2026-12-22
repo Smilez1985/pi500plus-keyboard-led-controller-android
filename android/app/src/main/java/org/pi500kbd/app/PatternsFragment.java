@@ -253,19 +253,6 @@ public class PatternsFragment extends Fragment {
             return;
         }
         float dens = getResources().getDisplayMetrics().density;
-        // first entry: no effect at all -> only the per-key colours (direct / preset)
-        MaterialButton none = new MaterialButton(requireContext(), null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        none.setText(R.string.patterns_effect_none);
-        none.setAllCaps(false);
-        none.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        nlp.setMargins(0, 0, 0, Math.round(2 * dens));
-        none.setLayoutParams(nlp);
-        none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
-        list.addView(none);
         // 7.3: built-in colour patterns as tiles — tap = colour source, "Duplizieren" = editor
         LinearLayout patternHeader = new LinearLayout(requireContext());
         patternHeader.setOrientation(LinearLayout.VERTICAL);
@@ -389,6 +376,15 @@ public class PatternsFragment extends Fragment {
         if (getContext() == null || row == null) {
             return;
         }
+        // "No effect — only the colours": short, first left of the colour buttons
+        MaterialButton none = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        none.setText(R.string.patterns_effect_none);
+        none.setAllCaps(false);
+        none.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        row.addView(none);
+        none.setOnClickListener(v -> preview(1));    // effect 1 = DIRECT (per-key colours only)
+
         stdButton = new MaterialButton(requireContext(), null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         stdButton.setText(R.string.patterns_color_default);

@@ -74,6 +74,7 @@ public class LightFragment extends Fragment {
     private List<Keyboard.Led> ledGeo;
     private final Handler animHandler = new Handler(Looper.getMainLooper());
     private int animGen;
+    private String previewCaptionOverride;
     /** 7.3: colours handed over from the gallery ("Duplizieren"); applied once the LEDs are loaded. */
     private static volatile int[] pendingPatternHsv;
     private static volatile String pendingPatternName;
@@ -578,8 +579,16 @@ public class LightFragment extends Fragment {
                 return;
             }
             getActivity().runOnUiThread(() -> {
+                String override = previewCaptionOverride;
+                previewCaptionOverride = null;
                 if (caption != null) {
-                    caption.setText(ok ? R.string.light_preview_applied : R.string.light_send_failed);
+                    if (!ok) {
+                        caption.setText(R.string.light_send_failed);
+                    } else if (override != null) {
+                        caption.setText(override);
+                    } else {
+                        caption.setText(R.string.light_preview_applied);
+                    }
                 }
             });
         }).start();
@@ -724,13 +733,15 @@ public class LightFragment extends Fragment {
                     ? new java.util.HashMap<Integer, int[]>() : pr);
             refreshPressColours();
         }
-        caption.setText(blank ? getString(R.string.preset_blank_loaded)
-                : getString(R.string.preset_loaded, name));
-        animatePresetChange(old, target, blank);
+        final String done = blank ? getString(R.string.preset_blank_loaded)
+                : getString(R.string.preset_loaded, name);
+        caption.setText(done);
+        animatePresetChange(old, target, blank, done);
     }
 
     /** 7b.3: blank falls from above over the old picture, then the preset materialises (keys pop in). */
-    private void animatePresetChange(final int[] old, final int[] target, final boolean blank) {
+    private void animatePresetChange(final int[] old, final int[] target, final boolean blank,
+                                     final String doneCaption) {
         final List<Keyboard.Led> leds = (ledGeo != null && !ledGeo.isEmpty())
                 ? ledGeo : Keyboard.getLeds();
         if (keyboardView == null || old == null || target == null || leds == null
@@ -738,6 +749,7 @@ public class LightFragment extends Fragment {
                 || leds.size() * 3 != target.length) {
             if (keyboardView != null && target != null) {
                 keyboardView.setHsvState(target);
+                previewCaptionOverride = doneCaption;
                 sendPreview();
             }
             return;
@@ -803,6 +815,7 @@ public class LightFragment extends Fragment {
                 if (t < total) {
                     animHandler.postDelayed(this, 33);
                 } else {
+                    previewCaptionOverride = doneCaption;
                     sendPreview();
                 }
             }

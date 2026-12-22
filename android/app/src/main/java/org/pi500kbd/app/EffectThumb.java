@@ -81,15 +81,15 @@ public final class EffectThumb {
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bm);
         cv.drawColor(0xFF12131A);
-        int minX = 255, maxX = 0, minY = 255, maxY = 0;
+        int minX = 255, maxX = 0, minRow = 255, maxRow = 0;
         for (Keyboard.Led l : leds) {
             minX = Math.min(minX, l.x);
             maxX = Math.max(maxX, l.x);
-            minY = Math.min(minY, l.y);
-            maxY = Math.max(maxY, l.y);
+            minRow = Math.min(minRow, l.row);
+            maxRow = Math.max(maxRow, l.row);
         }
         int spanX = Math.max(1, maxX - minX);
-        int spanY = Math.max(1, maxY - minY);
+        int spanRows = Math.max(1, maxRow - minRow + 1);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float pad = 6f;
         float sx = (w - 2 * pad) / 16f * 15f;   // world units: 15 per key
@@ -97,7 +97,8 @@ public final class EffectThumb {
         for (int i = 0; i < leds.size() && i * 3 + 2 < hsv.length; i++) {
             Keyboard.Led l = leds.get(i);
             float cx = pad + (l.x - minX) / (float) spanX * (w - 2 * pad);
-            float cy = pad + (l.y - minY) / (float) spanY * (h - 2 * pad);
+            // rows come from the keymap (l.row), not from the raw y coordinate
+            float cy = pad + (l.row - minRow + 0.5f) / spanRows * (h - 2 * pad);
             int v = hsv[i * 3 + 2];
             if (v <= 0) {
                 continue;
