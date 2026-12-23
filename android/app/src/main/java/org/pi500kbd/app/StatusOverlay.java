@@ -26,6 +26,7 @@ public final class StatusOverlay {
     public static final String EXTRA_COLORS = "colors";
 
     private static final String PREFS = "pi500prefs";
+    private static final String K_ALLOWED = "status_allowed";
     private static final String K_ACTIVE = "status_active";
     private static final String K_BASE = "status_base";
     private static final String K_PREV_INDEX = "status_prev_index";
@@ -39,6 +40,16 @@ public final class StatusOverlay {
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_ACTIVE, false);
     }
 
+    /** The Info-tab switch: may broadcasts colour the status row? Default on (0.32.11). */
+    public static synchronized boolean isAllowed(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_ALLOWED, true);
+    }
+
+    public static synchronized void setAllowed(Context ctx, boolean allowed) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(K_ALLOWED, allowed).apply();
+    }
+
     /**
      * Shows the status colours on the F1-F12 row.
      *
@@ -46,6 +57,9 @@ public final class StatusOverlay {
      */
     public static synchronized String set(Context ctx, String color, String colors) {
         try {
+            if (!isAllowed(ctx)) {
+                return "fehler: Status-Zeile ist aus (Info-Tab)";
+            }
             int[][] slots;
             try {
                 slots = StatusRow.slots(color, colors);

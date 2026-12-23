@@ -16,6 +16,17 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.12] - 2026-12-23
+
+Switch for the status row and a skill in the repo (10.8 addendum).
+
+### Added
+
+- **Switch in the Info tab**: "Allow F1–F12 status row by broadcast" (default: on). When off, `STATUS_SET` is refused (`fehler: Status-Zeile ist aus (Info-Tab)`) and an active row is taken back.
+- **Skill `skills/broadcast/SKILL.md`** in the repo: explains for agents/LLMs how to set and take back the F1–F12 row via broadcast (call, extras, answers, error cases, limits).
+
+[0.32.12]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.12
+
 ## [0.32.11] - 2026-12-23
 
 Status row on F1–F12 for the agent mesh (10.8).

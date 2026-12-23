@@ -71,7 +71,9 @@ Screenshots from the Pi 500+ itself (0.32.1, English UI). German screenshots: [R
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
   versions, keyboard input test (8 s countdown, shows key presses on screen only).
 - **Status row** (10.8) — one broadcast colours the F1–F12 row (e.g. green/red for CI), a
-  second takes it back and restores the previous colours plus the effect.
+  second takes it back and restores the previous colours plus the effect. Can be switched
+  off in the Info tab ("Allow F1–F12 status row by broadcast"); agent guide in
+  `skills/broadcast/SKILL.md`.
 - **Planned** — polish (8.1), distribution texts (9.x), upstream issue about
   `key_colors` (10.7).
 

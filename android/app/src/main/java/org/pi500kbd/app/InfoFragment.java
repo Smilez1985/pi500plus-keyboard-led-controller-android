@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import rikka.shizuku.Shizuku;
 
@@ -25,6 +26,7 @@ public class InfoFragment extends Fragment {
     private TextView rootStatus;
     private TextView protocolView;
     private TextView output;
+    private MaterialSwitch statusSwitch;
     private InputHub.Listener inputTestListener;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private Runnable inputTestTick;
@@ -55,6 +57,17 @@ public class InfoFragment extends Fragment {
         rootStatus = view.findViewById(R.id.info_root_status);
         protocolView = view.findViewById(R.id.info_protocol);
         output = view.findViewById(R.id.info_output);
+
+        statusSwitch = view.findViewById(R.id.info_status_switch);
+        final Context statusCtx = requireContext().getApplicationContext();
+        statusSwitch.setChecked(StatusOverlay.isAllowed(statusCtx));
+        statusSwitch.setOnCheckedChangeListener((button, checked) -> {
+            StatusOverlay.setAllowed(statusCtx, checked);
+            if (!checked && StatusOverlay.isActive(statusCtx)) {
+                // switching the feature off takes an active status row back
+                new Thread(() -> StatusOverlay.clear(statusCtx)).start();
+            }
+        });
 
         UsbHid.init(requireContext());
         MaterialButton usbButton = view.findViewById(R.id.info_usb_button);

@@ -77,7 +77,7 @@ Aufnahmen direkt vom Pi 500+ (0.32.1, deutsche Oberfläche). Englische Screensho
   App den zuletzt gespeicherten Beleuchtungszustand wieder her.
 - **Info** — Logo, Shizuku-/Root-Status mit Testknopf, Tastatur-Identität,
   Protokollversionen, Eingabetest der Tastatur (8-s-Countdown, zeigt Tastendrücke nur am Bildschirm).
-- **Status-Zeile** (10.8) — ein Broadcast färbt die F1–F12-Reihe (z. B. grün/rot für CI), ein zweiter nimmt sie zurück und stellt die vorherigen Farben samt Effekt wieder her.
+- **Status-Zeile** (10.8) — ein Broadcast färbt die F1–F12-Reihe (z. B. grün/rot für CI), ein zweiter nimmt sie zurück und stellt die vorherigen Farben samt Effekt wieder her. Abschaltbar im Inforeiter („Status-Zeile F1–F12 per Broadcast erlauben“); Anleitung für Agenten unter `skills/broadcast/SKILL.md`.
 - **Geplant** — Feinschliff (8.1), Veröffentlichungstexte (9.x), Upstream-Issue zu `key_colors` (10.7).
 
 ## Bedienung

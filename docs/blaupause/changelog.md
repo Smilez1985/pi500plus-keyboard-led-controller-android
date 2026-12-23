@@ -17,6 +17,17 @@
 
 ---
 
+## [0.32.12] - 2026-12-23
+
+Schalter für die Status-Zeile und ein Skill im Repo (10.8-Nachtrag).
+
+### Added
+
+- **Schalter im Info-Tab**: „Status-Zeile F1–F12 per Broadcast erlauben“ (Standard: an). Ausgeschaltet wird ein `STATUS_SET` abgelehnt (`fehler: Status-Zeile ist aus (Info-Tab)`) und eine gerade aktive Zeile zurückgenommen.
+- **Skill `skills/broadcast/SKILL.md`** im Repo: beschreibt für Agenten/LLMs, wie die F1–F12-Reihe per Broadcast gesetzt und zurückgenommen wird (Aufruf, Extras, Antworten, Fehlerfälle, Grenzen).
+
+[0.32.12]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.12
+
 ## [0.32.11] - 2026-12-23
 
 Status-Zeile auf F1–F12 für das Agenten-Mesh (10.8).

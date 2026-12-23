@@ -535,6 +535,12 @@ The reply is checked against the command bytes (like `_send_check_command`).
 - **Ends by itself**: every app action that writes colours (light editor "Apply", pattern
   preview) calls `StatusOverlay.discard()` — the UI takes the colours over and the saved
   original state is dropped.
+- **Switch (0.32.12)**: the Info tab has "Allow F1–F12 status row by broadcast"
+  (`pi500prefs.status_allowed`, default on). Off → `STATUS_SET` answers
+  `fehler: Status-Zeile ist aus (Info-Tab)`; an active row is taken back when switched
+  off (`StatusOverlay.clear`). `STATUS_CLEAR` stays allowed.
+- **Skill in the repo**: `skills/broadcast/SKILL.md` describes call, extras, answers,
+  error cases and limits for agents/LLMs (not installed — part of the repo).
 - **Limit**: exported receiver without its own permission — any app and `am broadcast`
   (shell) may set the row. Acceptable for the own device in the agent mesh; an own
   permission (`protectionLevel=normal` or signature) is listed under Open.

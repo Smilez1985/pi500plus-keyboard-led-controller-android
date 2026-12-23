@@ -546,6 +546,12 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - **Endet von selbst**: Jede Aktion der App, die Farben schreibt (Licht-Editor
   „Übernehmen“, Muster-Effekt-Vorschau), ruft `StatusOverlay.discard()` — die Oberfläche
   übernimmt die Farben, der gemerkte Ausgangszustand wird verworfen.
+- **Schalter (0.32.12)**: Im Inforeiter steht „Status-Zeile F1–F12 per Broadcast
+  erlauben“ (`pi500prefs.status_allowed`, Vorgabe an). Aus → `STATUS_SET` antwortet
+  `fehler: Status-Zeile ist aus (Info-Tab)`; eine gerade aktive Zeile wird beim
+  Ausschalten zurückgenommen (`StatusOverlay.clear`). `STATUS_CLEAR` bleibt erlaubt.
+- **Skill im Repo**: `skills/broadcast/SKILL.md` beschreibt Aufruf, Extras, Antworten,
+  Fehlerfälle und Grenzen für Agenten/LLMs (nicht installiert — Teil des Repos).
 - **Grenze**: exportierter Receiver ohne eigene Berechtigung — jede App und `am broadcast`
   (Shell) darf die Reihe setzen. Für das eigene Gerät im Agenten-Mesh vertretbar; eine
   eigene Berechtigung (`protectionLevel=normal` oder Signatur) steht unter Offen.

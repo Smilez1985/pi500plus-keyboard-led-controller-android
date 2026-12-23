@@ -65,6 +65,23 @@
             android:gravity="center_horizontal"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/info_status_switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:text="@string/info_status_switch" />
+
+        <TextView
+            android:id="@+id/info_status_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_horizontal"
+            android:text="@string/info_status_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/info_request_button"
             android:layout_width="wrap_content"

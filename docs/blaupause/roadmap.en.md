@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-23 — 0.32.11 released as pre-release (10.8 status row F1–F12 via broadcast); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7; afterwards delete old v0.* releases
+## Status: 2026-12-23 — 0.32.12 released as pre-release (10.8 status row F1–F12 via broadcast + Info switch, skill in repo); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7; afterwards delete old v0.* releases
 
 ### Stage 8 — Polish and first version
 

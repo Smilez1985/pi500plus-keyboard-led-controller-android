@@ -29,6 +29,8 @@
     <string name="info_usb_missing">USB: keyboard not found</string>
     <string name="info_request_permission">Request Shizuku permission</string>
     <string name="info_test_root">Test root command (id)</string>
+    <string name="info_status_switch">Allow F1–F12 status row by broadcast</string>
+    <string name="info_status_hint">Other apps and the shell may paint the function-key row via broadcast (org.pi500kbd.action.STATUS_SET / STATUS_CLEAR).</string>
     <string name="info_testing">Testing…</string>
     <string name="firmware_none">No keyboard data yet — press Detect keyboard</string>
     <string name="firmware_detect_button">Detect keyboard</string>

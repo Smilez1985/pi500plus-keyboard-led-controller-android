@@ -29,6 +29,8 @@
     <string name="info_usb_missing">USB: Tastatur nicht gefunden</string>
     <string name="info_request_permission">Shizuku-Berechtigung anfordern</string>
     <string name="info_test_root">Root-Befehl testen (id)</string>
+    <string name="info_status_switch">Status-Zeile F1–F12 per Broadcast erlauben</string>
+    <string name="info_status_hint">Andere Apps und die Shell dürfen per Broadcast Farben auf die F-Tasten-Reihe legen (org.pi500kbd.action.STATUS_SET / STATUS_CLEAR).</string>
     <string name="info_testing">Prüfe…</string>
     <string name="firmware_none">Noch keine Tastaturdaten — „Tastatur erkennen“ drücken</string>
     <string name="firmware_detect_button">Tastatur erkennen</string>

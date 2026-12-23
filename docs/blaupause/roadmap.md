@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-23 — 0.32.11 als Pre-Release veröffentlicht (10.8 Status-Zeile F1–F12 per Broadcast); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7; danach alte v0.*-Releases löschen
+## Stand: 2026-12-23 — 0.32.12 als Pre-Release veröffentlicht (10.8 Status-Zeile F1–F12 per Broadcast + Info-Schalter, Skill im Repo); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7; danach alte v0.*-Releases löschen
 
 ### Etappe 8 — Feinschliff und erste Fassung
 
