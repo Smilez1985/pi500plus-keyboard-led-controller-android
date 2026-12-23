@@ -250,6 +250,11 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
   aktuellen Zustand/Muster; die Druckfarbe wird pro ausgewählter Taste gesetzt.
   Damit bleibt es bei Per-Tasten-Farben (Direct-Modus), Effekte der Firmware sind die
   Alternative ohne Software-Loop.
+  **Korrektur 0.32.13**: Die Druckfarbe wirkt nur, wenn die Tastatur im DIRECT-Effekt
+  steht (`Keyboard.isDirectEffect()`); vorher rief sie bei jedem Tastendruck
+  `ensureDirect()` und beendete damit einen laufenden Firmware-Effekt (Tastatur wechselte
+  auf die Preset-Farben). Effekte (Alphas Mods, Gradient Up Down, Solid Reactive …)
+  gingen dadurch beim ersten Tastendruck „aus“.
 - **Gebaut in 0.7.0:** Eingabe-Listener auf `/dev/input/event5` und `event8` (beide
   Keyboard-Geräte; `event5` liefert die Tasten, ohne `EVIOCGRAB`, dedupliziert);
   Muster-Tab mit Effekt-Liste, Vorschau/Behalten/Zurücksetzen und Farbwahl
@@ -289,6 +294,14 @@ jederzeit von jedem Bildschirm aus aufrufbar, ändert nichts, zeigt nur das Erge
 - Am Gerät geprüft: Preset „Bunt“ + Gradient Left Right → Vorschau und Direct-Puffer
   wandern (Chunk 0: 00 0d 1a 28 35 …), Zurücksetzen → Puffer wieder Preset-Farben
   (00 ff ff …), Behalten → Prefs `mix_effect=5, mix_preset=Bunt`.
+- **Korrekturen 0.32.13** (gegen `vial-qmk` geprüft, `SoftwareEffectTest`):
+  ALPHAS_MODS verschiebt die Modifier-Farbe um `speed` (nicht +255 ≈ unverändert);
+  GRADIENT_UP_DOWN rechnet `scale * (y >> 4)` (QMK), nicht `(scale * y) >> 5`;
+  DIGITAL_RAIN-Takt folgt dem Tempo (`digitalRainTickMs`: 16 ms bei 128, 8 ms bei 255,
+  min. 4 ms — QMK selbst ignoriert `speed` bei diesem Effekt, die Firmware bleibt also
+  unverändert); im Software-Vorschau-Pfad wird der Ausgangszustand (Preset 7/Index) im
+  selben Thread gelesen, der auf DIRECT umschaltet (vorher Race beim Zurücksetzen), und
+  `Zurücksetzen` startet einen vorher behaltenen Software-Mix wieder.
 
 ### 3.4 App-Symbol und Logo
 

@@ -601,12 +601,9 @@ public class PatternsFragment extends Fragment {
 
     /** Effect laid over the user's preset colours: the app animates it and sends Direct frames. */
     private void startSoftwarePreview(int effectId, String name) {
+        final boolean capture = !previewActive;
         if (!previewActive) {
             previewActive = true;
-            new Thread(() -> {
-                savedIndex = Keyboard.currentIndex();
-                savedPreset7 = Keyboard.getPresetRaw(7);
-            }).start();
         }
         previewName = name;
         if (caption != null) {
@@ -620,12 +617,19 @@ public class PatternsFragment extends Fragment {
         prepareEngine(true);
         softwareRunning = true;
         previewStart = SystemClock.elapsedRealtime();
+        // Save the state before the preview in the SAME thread that switches to
+        // DIRECT: two threads raced here and could capture preset 7 after
+        // setDirectMode had already overwritten it (revert then restored DIRECT).
         new Thread(() -> {
+            if (capture) {
+                savedIndex = Keyboard.currentIndex();
+                savedPreset7 = Keyboard.getPresetRaw(7);
+            }
             if (gen == softwareGen) {
                 Keyboard.setDirectMode(false);
+                animHandler.postDelayed(softwareTick, 30);
             }
         }).start();
-        animHandler.postDelayed(softwareTick, 30);
     }
 
     private void stopSoftwarePreview() {
@@ -746,6 +750,13 @@ public class PatternsFragment extends Fragment {
                 return;
             }
             final int[] direct = (result && !previewActive && customPresetHsv != null) ? null : (result ? Keyboard.readDirectLeds() : null);
+            if (result && getContext() != null
+                    && LastState.MODE_MIX.equals(LastState.mode(getContext()))) {
+                // the preview stopped the kept software mix; taking the preview back
+                // restores the state before it, so the mix runs again
+                LightingService.startMix(getContext(), LastState.effect(getContext()),
+                        LastState.preset(getContext()));
+            }
             getActivity().runOnUiThread(() -> {
                 previewActive = false;
                 stopAnimation();

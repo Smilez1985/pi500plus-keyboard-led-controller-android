@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-23 — 0.32.12 als Pre-Release veröffentlicht (10.8 Status-Zeile F1–F12 per Broadcast + Info-Schalter, Skill im Repo); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7; danach alte v0.*-Releases löschen
+## Stand: 2026-12-23 — 0.32.13 als Pre-Release veröffentlicht (Effekt-Fehler behoben: Druckfarben, Alphas Mods, Gradients, Digital-Rain-Tempo, Vorschau-Race); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7; danach alte v0.*-Releases löschen
 
 ### Etappe 8 — Feinschliff und erste Fassung
 
@@ -72,3 +72,8 @@
 - USB-Host-API-Weg ohne Root (sobald `claimInterface` mit `usbhid` gemessen ist).
 - Upstream-Prüfung: gibt es bei `raspberrypi/keyboard-firmware` eine neuere
   Firmware als das Manifest kennt?
+- **Funktionale Effekte** (Idee smilez, 23.12.): eigener Reiter, in dem ein Effekt
+  (z. B. Breathing, Verlauf warm, Gradient Up/Down) an eine Aktion gebunden wird — CPU-Temp,
+  CPU-Last, RAM-Auslastung, dB-Meter/Mikrofon, Bass/Höhen, Oszilloskop — und per
+  Tastenkombination (z. B. Shift+Tab) durchgeschaltet wird. Erst nach 1.0 prüfen:
+  sinnvoll? machbar (Sensoren/Zugriff)? dann planen.

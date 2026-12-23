@@ -177,6 +177,13 @@ public final class InputRuntime implements InputHub.Listener {
                 if (press == null) {
                     return;
                 }
+                if (!Keyboard.isDirectEffect()) {
+                    // A firmware effect is showing: a press colour would switch the
+                    // keyboard to DIRECT (ensureDirect) and end the effect.
+                    pressBase.remove(led);
+                    pressDownAt.remove(led);
+                    return;
+                }
                 if (down) {
                     // a pending restore of this key must not race with the new press
                     java.util.concurrent.ScheduledFuture<?> pending = pressPending.remove(led);

@@ -594,6 +594,22 @@ public final class Keyboard {
         return setDirectMode(false);
     }
 
+    /**
+     * True when the keyboard is showing DIRECT (the per-key colours). An unknown
+     * state is asked once (currentEffect); a firmware effect answers false, so the
+     * press-colour runtime can leave it alone instead of switching it to DIRECT.
+     */
+    public static synchronized boolean isDirectEffect() {
+        if (directKnown) {
+            return true;
+        }
+        if (currentEffect() == 1) {
+            directKnown = true;
+            return true;
+        }
+        return false;
+    }
+
     public static synchronized boolean setCurrentPresetIndex(int index, boolean saveIndex) {
         return checked(0xFC, 0x04, new byte[]{(byte) index, (byte) (saveIndex ? 1 : 0)}) != null;
     }

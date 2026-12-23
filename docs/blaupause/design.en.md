@@ -250,6 +250,11 @@ callable at any time from any screen, changes nothing, only shows the result
   current state/pattern; the press colour is set per selected key.
   So it stays with per-key colours (direct mode); firmware effects are the
   alternative without a software loop.
+  **Fix 0.32.13**: a press colour only applies while the keyboard shows the DIRECT
+  effect (`Keyboard.isDirectEffect()`); before, it called `ensureDirect()` on every key
+  press and so ended a running firmware effect (keyboard fell back to the preset
+  colours). Effects (Alphas Mods, Gradient Up Down, Solid Reactive …) "went out" on the
+  first key press because of this.
 - **Built in 0.7.0:** input listener on `/dev/input/event5` and `event8` (both
   keyboard devices; `event5` supplies the keys, without `EVIOCGRAB`, deduplicated);
   pattern tab with effect list, preview/keep/reset and colour selection
@@ -281,6 +286,13 @@ callable at any time from any screen, changes nothing, only shows the result
 - Checked on the device: preset "Bunt" + Gradient Left Right → preview and direct buffer
   move (chunk 0: 00 0d 1a 28 35 …), reset → buffer back to preset colours
   (00 ff ff …), keep → prefs `mix_effect=5, mix_preset=Bunt`.
+- **Fixes 0.32.13** (checked against `vial-qmk`, `SoftwareEffectTest`):
+  ALPHAS_MODS shifts the modifier hue by `speed` (not +255 ≈ unchanged); GRADIENT_UP_DOWN
+  uses `scale * (y >> 4)` (QMK), not `(scale * y) >> 5`; the DIGITAL_RAIN tick follows the
+  tempo (`digitalRainTickMs`: 16 ms at 128, 8 ms at 255, min 4 ms — QMK itself ignores
+  `speed` for this effect, so the firmware stays as it is); the software preview reads
+  the saved state (preset 7/index) in the same thread that switches to DIRECT (a race
+  broke reset before), and "Reset" restarts a previously kept software mix.
 
 ### 3.4 App icon and logo
 

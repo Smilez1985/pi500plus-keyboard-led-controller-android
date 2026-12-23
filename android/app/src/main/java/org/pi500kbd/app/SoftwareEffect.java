@@ -170,14 +170,14 @@ public final class SoftwareEffect {
                     copyBase();
                     for (int i = 0; i < n; i++) {
                         if ((leds.get(i).flags & 1) != 0) {
-                            cur[i * 3] = (base[i * 3] + 255) & 0xFF;
+                            cur[i * 3] = (base[i * 3] + speed) & 0xFF;
                         }
                     }
                     break;
                 }
-                case 4: { // GRADIENT_UP_DOWN
+                case 4: { // GRADIENT_UP_DOWN: h += scale * (y >> 4) (QMK)
                     for (int i = 0; i < n; i++) {
-                        int h = base[i * 3] + ((gradScale() * leds.get(i).y) >> 5);
+                        int h = base[i * 3] + gradScale() * (leds.get(i).y >> 4);
                         set(i, h, base[i * 3 + 1], base[i * 3 + 2]);
                     }
                     break;
@@ -448,6 +448,11 @@ public final class SoftwareEffect {
             return qadd8(speed, 1);
         }
 
+        /** DIGITAL_RAIN tick: 16 ms at speed 128, faster with a higher tempo (min 4 ms). */
+        static int digitalRainTickMs(int speed) {
+            return Math.max(4, (16 * 128) / Math.max(4, speed));
+        }
+
         private static int qadd8(int a, int b) {
             int r = a + b;
             return r > 255 ? 255 : r;
@@ -564,7 +569,11 @@ public final class SoftwareEffect {
             int maxIntensity = 255;
             int pureGreen = 191;
             int decayTicks = 255 / maxIntensity + 1;
-            if (tMs - dropNext >= 16) {
+            // QMK's DIGITAL_RAIN ignores rgb_matrix_config.speed (the firmware falls
+            // as fast as the matrix task runs); the software effect honours the tempo
+            // slider: 128 = 16 ms tick (as before), 255 = 8 ms, lower = slower.
+            int tickMs = digitalRainTickMs(speed);
+            if (tMs - dropNext >= tickMs) {
                 dropNext = tMs;
                 decay++;
                 int rows = matrix.length;

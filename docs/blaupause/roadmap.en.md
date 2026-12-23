@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-23 — 0.32.12 released as pre-release (10.8 status row F1–F12 via broadcast + Info switch, skill in repo); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7; afterwards delete old v0.* releases
+## Status: 2026-12-23 — 0.32.13 released as pre-release (effect fixes: press colours, Alphas Mods, gradients, Digital Rain tempo, preview race); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7; afterwards delete old v0.* releases
 
 ### Stage 8 — Polish and first version
 
@@ -70,3 +70,8 @@
 - USB host API path without root (once `claimInterface` with `usbhid` is measured).
 - Upstream check: is there a newer firmware at `raspberrypi/keyboard-firmware` than
   the manifest knows?
+- **Functional effects** (idea by smilez, 23.12.): own tab where an effect (e.g.
+  Breathing, warm gradient, Gradient Up/Down) is bound to an action — CPU temperature,
+  CPU load, RAM usage, dB meter/microphone, bass/treble, oscilloscope — cycled through
+  by a key combination (e.g. Shift+Tab). Check after 1.0 first: sensible? feasible
+  (sensors/access)? then plan.

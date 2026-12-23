@@ -16,6 +16,20 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.13] - 2026-12-23
+
+Effect fixes: press colours, formulas, tempo.
+
+### Fixed
+
+- **Press colours no longer end a firmware effect**: a key press with a press colour switched the keyboard to DIRECT mode (preset colours) via `ensureDirect()` — Alphas Mods, Gradient Up Down, Solid Reactive & co. "went out" on the first key press. Press colours now apply only while the keyboard shows the DIRECT effect.
+- **Alphas Mods over own preset**: modifier keys got `h + 255` (practically the same colour, no visible effect) instead of `h + tempo` as in QMK.
+- **Gradient Up Down**: QMK formula `scale * (y >> 4)` instead of `(scale * y) >> 5`.
+- **Digital Rain**: the drop tick follows the tempo slider (16 ms at 128, 8 ms at 255, slower below). QMK itself ignores `speed` for DIGITAL_RAIN — the firmware stays unchanged, the software animation (preview, own preset) honours the slider.
+- **Preview over own preset**: the saved state (preset 7/index) is read in the same thread that switches to DIRECT (race on reset fixed); "Reset" / leaving the tab restarts a previously kept software mix.
+
+[0.32.13]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.13
+
 ## [0.32.12] - 2026-12-23
 
 Switch for the status row and a skill in the repo (10.8 addendum).

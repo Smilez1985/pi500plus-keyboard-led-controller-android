@@ -17,6 +17,20 @@
 
 ---
 
+## [0.32.13] - 2026-12-23
+
+Effekt-Fehler behoben: Druckfarben, Formeln, Tempo.
+
+### Fixed
+
+- **Druckfarben beenden keinen Firmware-Effekt mehr**: Ein Tastendruck mit Druckfarbe schaltete die Tastatur per `ensureDirect()` in den DIRECT-Modus (Preset-Farben) — Alphas Mods, Gradient Up Down, Solid Reactive & Co. „gingen beim ersten Tastendruck aus“. Druckfarben wirken jetzt nur, wenn die Tastatur im DIRECT-Effekt steht.
+- **Alphas Mods über eigenes Preset**: Die Modifier-Tasten bekamen `h + 255` (praktisch dieselbe Farbe, kein sichtbarer Effekt) statt `h + Tempo` wie in QMK.
+- **Gradient Up Down**: QMK-Formel `scale * (y >> 4)` statt `(scale * y) >> 5`.
+- **Digital Rain**: Der Tropfen-Takt folgt dem Tempo-Regler (16 ms bei 128, 8 ms bei 255, langsamer bei kleinerem Wert). QMK selbst ignoriert `speed` bei DIGITAL_RAIN — die Firmware bleibt unverändert, die Software-Animation (Vorschau, eigenes Preset) gehorcht dem Regler.
+- **Vorschau über eigenes Preset**: Ausgangszustand (Preset 7/Index) wird im selben Thread gelesen, der auf DIRECT umschaltet (vorher Race beim Zurücksetzen); „Zurücksetzen“ / Tab-Verlassen startet einen zuvor behaltenen Software-Mix wieder.
+
+[0.32.13]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.13
+
 ## [0.32.12] - 2026-12-23
 
 Schalter für die Status-Zeile und ein Skill im Repo (10.8-Nachtrag).
