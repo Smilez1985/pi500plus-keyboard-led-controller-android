@@ -163,6 +163,7 @@
     <string name="language_system">System default</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
+    <string name="light_preset_reload">Reload</string>
     <string name="light_preset_label">Preset:</string>
     <string name="fw_old_title">Keyboard firmware %1$s is too old</string>
     <string name="fw_old_text">The RGB lighting can only be controlled from firmware 1.20 on (it brings the Vial interface the app talks to). Your keyboard runs %1$s — the app can update it for you in a few seconds, without rebooting the Pi.</string>

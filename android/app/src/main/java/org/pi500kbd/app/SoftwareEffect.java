@@ -611,50 +611,117 @@ public final class SoftwareEffect {
             }
         }
 
-        /** SOLID_REACTIVE family: base colour at rest; a key hit brightens / shifts hue nearby. */
+        /**
+         * SOLID_REACTIVE family, faithful to vial-qmk:
+         * 32 SOLID_REACTIVE — base colour at rest, a hit shifts its hue by up to 64 (effect_runner_reactive);
+         * 33/34 WIDE/MULTIWIDE, 35/36 CROSS/MULTICROSS, 37/38 NEXUS/MULTINEXUS are splash-style
+         * (effect_runner_reactive_splash): dark at rest, a hit lights the neighbourhood with a
+         * variant-specific falloff: wide = dist*5, cross = cross distance, nexus = radius 72 + dy/4 hue.
+         */
         private void solidReactive(int effectId, long tMs) {
-            for (int i = 0; i < n; i++) {
-                int h = base[i * 3];
-                int v = base[i * 3 + 2];
-                long best = -1;
-                int bestDist = 0;
-                for (int k = 0; k < Math.min(hitCount, MAX_HITS); k++) {
-                    int slot = (hitCount - 1 - k);
-                    if (slot < 0) {
-                        continue;
+            final int count = Math.min(hitCount, MAX_HITS);
+            if (effectId == 31) {
+                // SOLID_REACTIVE_SIMPLE: dark at rest, brightens the hit key and decays
+                for (int i = 0; i < n; i++) {
+                    long best = -1;
+                    int bestDist = 0;
+                    for (int k = 0; k < count; k++) {
+                        int slot = hitCount - 1 - k;
+                        int led = hitLed[slot % MAX_HITS];
+                        long dt = tMs - hitMs[slot % MAX_HITS];
+                        if (dt > 255) {
+                            continue;
+                        }
+                        int dx = leds.get(i).x - leds.get(led).x;
+                        int dy = leds.get(i).y - leds.get(led).y;
+                        int dist = (int) Math.sqrt(dx * dx + dy * dy);
+                        if (best < 0 || dt < best) {
+                            best = dt;
+                            bestDist = dist;
+                        }
                     }
-                    int led = hitLed[slot % MAX_HITS];
-                    long t = hitMs[slot % MAX_HITS];
-                    int dx = leds.get(i).x - leds.get(led).x;
-                    int dy = leds.get(i).y - leds.get(led).y;
-                    int dist = (int) Math.sqrt(dx * dx + dy * dy);
-                    long dt = tMs - t;
-                    if (dt > 255) {
-                        continue;
-                    }
-                    if (best < 0 || dist < bestDist) {
-                        best = dt;
-                        bestDist = dist;
-                    }
-                }
-                if (effectId == 31) {
-                    // SOLID_REACTIVE_SIMPLE: dark at rest, brightens the hit key and decays
                     int lv = 0;
                     if (best >= 0) {
                         long off = scale16by8(best, speedPlus1());
-                        int d = bestDist == 0 ? 0 : bestDist;
-                        lv = (int) Math.max(0, 255 - off - d);
+                        lv = (int) Math.max(0, 255 - off - bestDist);
                     }
-                    set(i, h, base[i * 3 + 1], scale8(lv, v));
-                } else {
+                    set(i, base[i * 3], base[i * 3 + 1],
+                            scale8(lv, base[i * 3 + 2]));
+                }
+                return;
+            }
+            if (effectId == 32) {
+                // SOLID_REACTIVE: effect_runner_reactive. Only the LED's own last hit counts;
+                // at rest offset = 255 -> add = 0 -> base colour stays.
+                for (int i = 0; i < n; i++) {
+                    long dt = -1;
+                    for (int k = 0; k < count; k++) {
+                        int slot = hitCount - 1 - k;
+                        if (hitLed[slot % MAX_HITS] == i) {
+                            dt = tMs - hitMs[slot % MAX_HITS];
+                            break;
+                        }
+                    }
                     int offset = 255;
-                    if (best >= 0) {
-                        int o = (int) Math.min(255, scale16by8(best + bestDist / 2, speedPlus1()));
-                        offset = o;
+                    if (dt >= 0) {
+                        offset = (int) Math.min(255, scale16by8(dt, speedPlus1()));
                     }
                     int add = scale8(255 - offset, 64);
-                    set(i, h + add, base[i * 3 + 1], v);
+                    set(i, base[i * 3] + add, base[i * 3 + 1], base[i * 3 + 2]);
                 }
+                return;
+            }
+            // 33..38: effect_runner_reactive_splash. Multi variants take all tracked hits,
+            // the plain ones only the most recent one. Dark at rest.
+            final boolean multi = (effectId == 34 || effectId == 36 || effectId == 38);
+            final int start = multi ? (hitCount - count) : (hitCount - 1);
+            if (count <= 0) {
+                for (int i = 0; i < n; i++) {
+                    set(i, base[i * 3], base[i * 3 + 1], 0);
+                }
+                return;
+            }
+            for (int i = 0; i < n; i++) {
+                int h = base[i * 3];
+                int sAcc = base[i * 3 + 1];
+                int vAcc = 0;
+                for (int slotAll = start; slotAll < hitCount; slotAll++) {
+                    int slot = ((slotAll % MAX_HITS) + MAX_HITS) % MAX_HITS;
+                    int led = hitLed[slot];
+                    long dt = tMs - hitMs[slot];
+                    if (dt < 0) {
+                        dt = 0;
+                    }
+                    int dx = leds.get(i).x - leds.get(led).x;
+                    int dy = leds.get(i).y - leds.get(led).y;
+                    int dist = (int) Math.min(255, Math.sqrt(dx * dx + dy * dy));
+                    int tick = scale16by8(dt, speedPlus1()) & 0xFFFF;
+                    long effect;
+                    if (effectId == 33 || effectId == 34) {          // WIDE / MULTIWIDE
+                        effect = tick + dist * 5;
+                    } else if (effectId == 35 || effectId == 36) {   // CROSS / MULTICROSS
+                        int ax = Math.min(255, Math.abs(dx) * 16);
+                        int ay = Math.min(255, Math.abs(dy) * 16);
+                        effect = tick + dist + Math.min(ax, ay);
+                    } else {                                         // NEXUS / MULTINEXUS
+                        effect = tick - dist;
+                        if (effect < 0) {
+                            effect += 65536;       // uint16 underflow -> clamped to 255 below
+                        }
+                        if (dist > 72) {
+                            effect = 255;
+                        }
+                        if ((dx > 8 || dx < -8) && (dy > 8 || dy < -8)) {
+                            effect = 255;
+                        }
+                        h = base[i * 3] + dy / 4;
+                    }
+                    if (effect > 255) {
+                        effect = 255;
+                    }
+                    vAcc = qadd8(vAcc, (int) (255 - effect));
+                }
+                set(i, h, sAcc, scale8(vAcc, base[i * 3 + 2]));
             }
         }
 

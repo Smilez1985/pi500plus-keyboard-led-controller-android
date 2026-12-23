@@ -204,6 +204,12 @@ public class LightFragment extends Fragment {
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
             }
         });
+        view.findViewById(R.id.light_preset_reload).setOnClickListener(v -> {
+            if (presetSpinner != null && !spinnerPresets.isEmpty()) {
+                int pos = Math.max(0, presetSpinner.getSelectedItemPosition());
+                loadPreset(spinnerPresets.get(pos));
+            }
+        });
         view.findViewById(R.id.preset_save_button).setOnClickListener(v -> promptSavePreset());
         view.findViewById(R.id.preset_export_button).setOnClickListener(v -> promptExportPreset());
         view.findViewById(R.id.preset_import_button)

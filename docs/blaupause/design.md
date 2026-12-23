@@ -337,7 +337,7 @@ Rückgängig/Abbrechen, Kürzel Strg+Alt+F6 (änderbar), Hintergrunddienst
 (`LightingService`, Foreground + `BOOT_COMPLETED`, Software-Mix), Effekt-Galerie mit
 gemalten Vorschaubildern (44 Kacheln), Sprachwahl im Überlaufmenü (`AppLanguage`,
 Systemsprache als Vorgabe), Tastenbeschriftung aus der `KeyCharacterMap` des Geräts,
-Standard-Preset `assets/presets/Colors.json` (85 Farben + 70 Druckfarben, 0.32.8 — ersetzt „Bunt“), Schutz der
+Standard-Preset `assets/presets/Colors.json` (85 Farben + 72 Druckfarben, 0.32.8 — ersetzt „Bunt“), Schutz der
 Standard-Presets, eigene Presets und **Druckfarben im Preset-JSON** (`"press"`),
 Preset-Auswahl als **Dropdown oben über der Tastatur** („Preset:"), „Preset laden"-Knopf
 entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).
@@ -493,6 +493,11 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - **Berechtigung**: `MainActivity` fragt beim Start über `UsbManager.requestPermission`
   (PendingIntent auf `org.pi500kbd.USB_PERMISSION`, nicht exportierter Receiver) und
   öffnet danach Interface + `Keyboard.detect()`; im Info-Tab Knopf „USB-Zugriff erlauben“.
+- **Farbpreset `Colors` pflegen**: Das eingebaute `assets/presets/Colors.json` wird vor
+  jedem Build mit dem neuesten Stand vom Arbeitsgerät
+  (`/data/data/org.pi500kbd.app/files/presets/Colors.json`) aktualisiert — sonst gehen
+  Farbanpassungen verloren. Für Endnutzer ist das eingebaute Preset schreibgeschützt
+  (`PatternStore.isBuiltin`); eigene Änderungen landen als „Colors(1)“ usw.
 - **Weiche**: `Keyboard` versucht USB zuerst (`UsbHid.open()`), sonst Root-hidraw über
   Shizuku; `canControl()` = USB-Berechtigung oder Shizuku-Berechtigung.
 - **Gemessen 22.12.2026**: Nach dem Claim ist `usbhid` weiter an `3-2:1.0` (Boot-Tastatur)

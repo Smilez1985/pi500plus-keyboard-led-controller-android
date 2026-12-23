@@ -161,7 +161,12 @@ public class PatternsFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
-        stopAnimation();
+        // leaving the tab without "Keep": discard the preview so the keyboard keeps the saved preset
+        if (previewActive) {
+            revertPreview();
+        } else {
+            stopAnimation();
+        }
     }
 
     /** Shows the current direct-LED colours in the preview until an effect is tested. */
@@ -716,6 +721,7 @@ public class PatternsFragment extends Fragment {
     }
 
     private void revertPreview() {
+        final int[] restoreDirect = customPresetHsv != null ? Keyboard.getCachedDirect() : null;
         if (softwareRunning) {
             stopSoftwarePreview();
         }
@@ -729,6 +735,10 @@ public class PatternsFragment extends Fragment {
             }
             if (savedIndex >= 0) {
                 ok &= Keyboard.setCurrentPresetIndex(savedIndex, false);
+            }
+            if (restoreDirect != null) {
+                Keyboard.setDirectMode(false);
+                Keyboard.sendDirectLeds(restoreDirect, false);
             }
             final boolean result = ok;
             if (getActivity() == null) {

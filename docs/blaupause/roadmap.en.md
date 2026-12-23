@@ -23,7 +23,8 @@
 
 - [ ] **8.1 Look**: transitions, selection states, launcher icon, dark/light.
       Done: clicking through without dead corners; nothing looks like a terminal.
-- [ ] **8.3 Release 1.0.0**: version, tag, changelog section.
+- [ ] **8.3 Release 1.0.0**: version, tag, changelog section. **Before**: copy the latest
+      `Colors.json` from the device into `assets/presets/Colors.json`.
       Done: changelog has `## [1.0.0] - date`, roadmap is emptied.
       **Before**: delete old `v0.*` pre-releases only **after** `v1.0.0`.
 

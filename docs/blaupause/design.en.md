@@ -328,7 +328,7 @@ with "recommended"/"factory" = first detected firmware), light on/off, undo/canc
 shortcut Ctrl+Alt+F6 (changeable), background service (`LightingService`, foreground +
 `BOOT_COMPLETED`, software mix), effect gallery with drawn preview pictures (44 tiles),
 language choice in the overflow menu (`AppLanguage`, system language by default), key
-labels from the device's `KeyCharacterMap`, built-in preset `assets/presets/Colors.json` (85 colours + 70 press colours, 0.32.8 — replaces "Bunt")
+labels from the device's `KeyCharacterMap`, built-in preset `assets/presets/Colors.json` (85 colours + 72 press colours, 0.32.8 — replaces "Bunt")
 (85 colours + 61 press colours), protection of built-in presets, own presets and
 **press colours in the preset JSON** (`"press"`), preset choice as a **dropdown above
 the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)`,
@@ -484,6 +484,10 @@ The reply is checked against the command bytes (like `_send_check_command`).
 - **Permission**: `MainActivity` asks at start via `UsbManager.requestPermission`
   (PendingIntent to `org.pi500kbd.USB_PERMISSION`, non-exported receiver) and then opens
   interface + `Keyboard.detect()`; Info tab has the button "Allow USB access".
+- **Maintaining the `Colors` preset**: the built-in `assets/presets/Colors.json` is
+  updated from the work device (`/data/data/org.pi500kbd.app/files/presets/Colors.json`)
+  before every build — otherwise colour tweaks are lost. For end users the built-in
+  preset is read-only (`PatternStore.isBuiltin`); own changes land as "Colors(1)" etc.
 - **Switch**: `Keyboard` tries USB first (`UsbHid.open()`), otherwise root hidraw via
   Shizuku; `canControl()` = USB permission or Shizuku permission.
 - **Measured 22.12.2026**: after the claim `usbhid` stays bound to `3-2:1.0` (boot

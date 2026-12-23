@@ -16,13 +16,30 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.9] - 2026-12-23
+
+Reactive variants distinguishable, preview leaves the preset alone, "#" labelled.
+
+### Fixed
+
+- **Solid reactive family separated per QMK** (32–38): 32 `SOLID_REACTIVE` stays base colour at rest and only shifts hue (±64) on a hit. 33/34 WIDE/MULTIWIDE, 35/36 CROSS/MULTICROSS and 37/38 NEXUS/MULTINEXUS are now splash-style (dark at rest, a hit lights the neighbourhood): WIDE with `dist*5`, CROSS with cross distance (`min(|dx|,|dy|)*16`), NEXUS with radius 72, `dy/4` hue offset, multi variants with all hits at once. Before, 32–38 were identical.
+- **Preview no longer changes the saved preset**: leaving the Patterns tab without "Keep" discards the preview automatically (including the direct buffer from `cachedDirect`); before, the last animation frame stayed on the keyboard.
+- **Reload preset**: button "Reload" next to the preset selection reloads the chosen preset (previously only possible via blank → preset, because the spinner emits no event for the same entry).
+- **"#" key labelled**: HID 0x32 (ISO key next to Enter) now shows the German "#" (was missing from the QWERTZ table).
+
+### Changed
+
+- **`Colors.json` asset updated to the latest state** from the work device (72 press colours). Design rule: copy the latest `Colors.json` from the device into the asset before every build; end users cannot change the built-in preset.
+
+[0.32.9]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.9
+
 ## [0.32.8] - 2026-12-23
 
 CapsLock and mute indicators use the press colour.
 
 ### Added
 
-- **New built-in default preset "Colors"** (replaces "Bunt"): similar colours but with **70 press colours** instead of 61 (asset `assets/presets/Colors.json`; `Bunt.json` removed as asset). Own saved presets are untouched.
+- **New built-in default preset "Colors"** (replaces "Bunt"): similar colours but with **72 press colours** instead of 61 (asset `assets/presets/Colors.json`; `Bunt.json` removed as asset). Own saved presets are untouched.
 - **CapsLock/mute state in press colour**: while CapsLock is active the Caps key is held in its press colour (instead of the fixed white firmware indicator), likewise the mute key (Fn+F10, `KEY_MUTE` from the consumer-control interface) while muted. Switching off restores the base colour; without a press colour the previous behaviour stays. For this the key listener also reads the consumer-control interface (`event7`); system control stays excluded.
 
 [0.32.8]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.8

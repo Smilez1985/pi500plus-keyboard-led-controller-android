@@ -38,6 +38,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:minWidth="120dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/light_preset_reload"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:minHeight="40dp"
+                android:text="@string/light_preset_reload" />
         </LinearLayout>
         <org.pi500kbd.app.KeyboardView
             android:id="@+id/keyboard_view"

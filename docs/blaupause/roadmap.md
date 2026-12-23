@@ -23,7 +23,8 @@
 
 - [ ] **8.1 Optik**: Übergänge, Auswahlzustände, Launcher-Icon, dunkel/hell.
       Fertig: durchklicken ohne tote Ecken; nichts sieht nach Terminal aus.
-- [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt.
+- [ ] **8.3 Release 1.0.0**: Version, Tag, Changelog-Abschnitt. **Vorher**: neuestes
+      `Colors.json` vom Gerät ins Asset `assets/presets/Colors.json` übernehmen.
       Fertig: Changelog hat `## [1.0.0] - Datum`, Roadmap ist geleert.
       **Vorher**: alte `v0.*`-Pre-Releases erst **nach** `v1.0.0` löschen.
 

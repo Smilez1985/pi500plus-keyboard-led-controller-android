@@ -55,6 +55,8 @@ public final class KeyLabels {
                 return german ? "+" : "]";
             case 0x31:
                 return german ? "#" : "\\";
+            case 0x32:                 // ISO key next to Enter (German: #)
+                return "#";
             case 0x33:
                 return german ? "\u00D6" : ";";
             case 0x34:
