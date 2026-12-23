@@ -17,6 +17,17 @@
 
 ---
 
+## [0.32.8] - 2026-12-23
+
+CapsLock- und Mute-Anzeige nutzen die Druckfarbe.
+
+### Added
+
+- **Neues eingebautes Standard-Preset „Colors“** (ersetzt „Bunt“): ähnliche Farben, aber mit **70 Druckfarben** statt 61 (Asset `assets/presets/Colors.json`; `Bunt.json` als Asset entfernt). Eigene gespeicherte Presets bleiben unberührt.
+- **CapsLock-/Mute-Zustand in Druckfarbe**: Solange CapsLock aktiv ist, wird die Caps-Taste in ihrer Druckfarbe gehalten (statt der festen weißen Firmware-Anzeige), ebenso die Mute-Taste (Fn+F10, `KEY_MUTE` vom Consumer-Control-Interface) solange Stummgeschaltet ist. Beim Ausschalten kehrt die Basisfarbe zurück; ohne gesetzte Druckfarbe bleibt das bisherige Verhalten. Der Tastatur-Listener liest dafür zusätzlich das Consumer-Control-Interface (`event7`), System-Control bleibt außen vor.
+
+[0.32.8]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.8
+
 ## [0.32.7] - 2026-12-23
 
 Tastenreaktive Software-Effekte (Splash & Co.) laufen jetzt auch im Dienst weiter.

@@ -337,7 +337,7 @@ Rückgängig/Abbrechen, Kürzel Strg+Alt+F6 (änderbar), Hintergrunddienst
 (`LightingService`, Foreground + `BOOT_COMPLETED`, Software-Mix), Effekt-Galerie mit
 gemalten Vorschaubildern (44 Kacheln), Sprachwahl im Überlaufmenü (`AppLanguage`,
 Systemsprache als Vorgabe), Tastenbeschriftung aus der `KeyCharacterMap` des Geräts,
-Standard-Preset `assets/presets/Bunt.json` (85 Farben + 61 Druckfarben), Schutz der
+Standard-Preset `assets/presets/Colors.json` (85 Farben + 70 Druckfarben, 0.32.8 — ersetzt „Bunt“), Schutz der
 Standard-Presets, eigene Presets und **Druckfarben im Preset-JSON** (`"press"`),
 Preset-Auswahl als **Dropdown oben über der Tastatur** („Preset:"), „Preset laden"-Knopf
 entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).

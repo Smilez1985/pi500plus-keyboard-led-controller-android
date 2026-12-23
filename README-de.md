@@ -18,7 +18,7 @@ auf Berührung ausgelegten Oberfläche statt eines Terminals.
 > **Stand:** 0.32.1 — Tastaturerkennung, Farbvorschau pro Taste, Lichtseite mit
 > Palette und Farbmischung wie im Malprogramm, Live-Vorschau auf der echten Tastatur,
 > Übernehmen & speichern, globales Ein/Aus, Rückgängig/Abbrechen, eigene Presets als
-> JSON (mit Druckfarben) inkl. Export/Import, eingebautes Standard-Preset „Bunt“,
+> JSON (mit Druckfarben) inkl. Export/Import, eingebautes Standard-Preset „Colors“,
 > Farbverlauf der zuletzt gemischten Farben, Pipette, Druckfarben, alle 45
 > Firmware-Effekte (Galerie mit Vorschauen, Vorschau/Behalten/Zurücksetzen, Farbe
 > nach Firmware-Standard oder eigenem Preset, Geschwindigkeit einstellbar), globales

@@ -18,7 +18,7 @@ UI instead of a terminal.
 > **Status:** 0.32.1 — keyboard detection, per-key colour preview, light page with
 > palette and paint-style picker, live preview on the real keyboard, apply & save,
 > global on/off, undo/cancel, own presets as JSON (with press colours) incl.
-> export/import, built-in default preset "Bunt", colour history, pipette,
+> export/import, built-in default preset "Colors", colour history, pipette,
 > press colours, all 45 firmware effects (gallery with previews, preview/keep/reset,
 > default or own-preset colour, speed setting), global keyboard shortcut
 > (Ctrl+Alt+F6, changeable), background service, **in-app firmware update and

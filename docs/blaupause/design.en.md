@@ -328,7 +328,7 @@ with "recommended"/"factory" = first detected firmware), light on/off, undo/canc
 shortcut Ctrl+Alt+F6 (changeable), background service (`LightingService`, foreground +
 `BOOT_COMPLETED`, software mix), effect gallery with drawn preview pictures (44 tiles),
 language choice in the overflow menu (`AppLanguage`, system language by default), key
-labels from the device's `KeyCharacterMap`, built-in preset `assets/presets/Bunt.json`
+labels from the device's `KeyCharacterMap`, built-in preset `assets/presets/Colors.json` (85 colours + 70 press colours, 0.32.8 — replaces "Bunt")
 (85 colours + 61 press colours), protection of built-in presets, own presets and
 **press colours in the preset JSON** (`"press"`), preset choice as a **dropdown above
 the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)`,
