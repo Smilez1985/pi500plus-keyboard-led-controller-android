@@ -504,7 +504,11 @@ The reply is checked against the command bytes (like `_send_check_command`).
 - **Path**: a broadcast, not an AppFunction — Android 16 AppFunctions require SDK 36
   and `androidx.appfunctions`; `compileSdk` is 35. `StatusReceiver` is declared in the
   manifest for two actions: `org.pi500kbd.action.STATUS_SET` (extras `color` and/or
-  `colors`) and `org.pi500kbd.action.STATUS_CLEAR`.
+  `colors`) and `org.pi500kbd.action.STATUS_CLEAR`. Because Android 8+ no longer delivers
+  implicit broadcasts to manifest receivers (measured 23.12.2026: `am broadcast -a …`
+  without `-n` arrived with `result=0` and no data, explicit `-n org.pi500kbd.app/.StatusReceiver`
+  with `data="gesetzt"`), `LightingService` also registers the same receiver dynamically
+  (`RECEIVER_EXPORTED`); the manifest entry stays for explicit calls.
 - **Colour**: `color=#RRGGBB` colours the whole row; `colors=#RRGGBB,#RRGGBB,…` gives up
   to twelve colours for F1…F12 (an empty item, `-` or `_` keeps that key unchanged; both
   forms can be mixed). Short form `#RGB` is accepted. Conversion hex → HSV 0..255 (hue

@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
@@ -35,6 +36,9 @@ public class LightingService extends Service {
 
     private final InputRuntime inputRuntime = new InputRuntime();
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** 10.8: implicit status broadcasts only reach a registered receiver (Android 8+). */
+    private final StatusReceiver statusReceiver = new StatusReceiver();
+    private boolean statusReceiverRegistered;
 
     private boolean mixRunning;
     private boolean mixBusy;
@@ -123,6 +127,22 @@ public class LightingService extends Service {
             startForeground(NOTIF_ID, n);
         }
         inputRuntime.start(this);
+        registerStatusReceiver();
+    }
+
+    private void registerStatusReceiver() {
+        if (statusReceiverRegistered) {
+            return;
+        }
+        IntentFilter f = new IntentFilter();
+        f.addAction(StatusOverlay.ACTION_SET);
+        f.addAction(StatusOverlay.ACTION_CLEAR);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(statusReceiver, f, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(statusReceiver, f);
+        }
+        statusReceiverRegistered = true;
     }
 
     @Override
@@ -147,6 +167,13 @@ public class LightingService extends Service {
     public void onDestroy() {
         stopMixLoop();
         inputRuntime.stop();
+        if (statusReceiverRegistered) {
+            try {
+                unregisterReceiver(statusReceiver);
+            } catch (Throwable ignored) {
+            }
+            statusReceiverRegistered = false;
+        }
         super.onDestroy();
     }
 

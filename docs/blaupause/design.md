@@ -514,7 +514,11 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - **Weg**: ein Broadcast, kein AppFunction — Android-16-AppFunctions verlangen SDK 36
   und `androidx.appfunctions`; `compileSdk` ist 35. `StatusReceiver` ist im Manifest für
   zwei Actions eingetragen: `org.pi500kbd.action.STATUS_SET` (Extras `color` und/oder
-  `colors`) und `org.pi500kbd.action.STATUS_CLEAR`.
+  `colors`) und `org.pi500kbd.action.STATUS_CLEAR`. Weil Android 8+ implizite Broadcasts
+  nicht mehr an Manifest-Empfänger zustellt (gemessen 23.12.2026: `am broadcast -a …`
+  ohne `-n` kam mit `result=0` ohne Data an, explizit `-n org.pi500kbd.app/.StatusReceiver`
+  mit `data="gesetzt"`), registriert `LightingService` denselben Receiver zusätzlich
+  dynamisch (`RECEIVER_EXPORTED`); der Manifest-Eintrag bleibt für explizite Aufrufe.
 - **Farbe**: `color=#RRGGBB` färbt die ganze Reihe; `colors=#RRGGBB,#RRGGBB,…` gibt bis
   zwölf Farben für F1…F12 (leere Stelle, `-` oder `_` lässt die Taste unverändert; die
   beiden Formen lassen sich mischen). Kurzform `#RGB` wird akzeptiert. Umrechnung Hex →
