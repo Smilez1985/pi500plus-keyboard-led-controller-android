@@ -17,6 +17,16 @@
 
 ---
 
+## [0.32.10] - 2026-12-23
+
+Kurze Schnellanleitung im Licht-Tab.
+
+### Added
+
+- **Quickguide über der Tastatur** (Licht-Tab): zwei Zeilen für LED-Farben (Taste/n markieren > Farbe wählen > Übernehmen > weiter) und Druckfarben (Druckfarben einschalten > markieren > Farbe wählen > Übernehmen > weiter … >> Druckfarben ausschalten) plus Hinweis, das Preset zu speichern. Deutsch und Englisch.
+
+[0.32.10]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.10
+
 ## [0.32.9] - 2026-12-23
 
 Reactive-Varianten unterscheidbar, Vorschau lässt das Preset in Ruhe, „#“ beschriftet.

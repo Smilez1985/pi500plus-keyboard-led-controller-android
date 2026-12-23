@@ -16,6 +16,16 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.10] - 2026-12-23
+
+Short quick guide in the Light tab.
+
+### Added
+
+- **Quick guide above the keyboard** (Light tab): two lines for LED colours (select key(s) > pick a colour > Apply & save > next) and press colours (switch Press colour on > select key(s) > pick a colour > Apply & save > next … >> switch Press colour off), plus the reminder to save the preset. German and English.
+
+[0.32.10]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.10
+
 ## [0.32.9] - 2026-12-23
 
 Reactive variants distinguishable, preview leaves the preset alone, "#" labelled.

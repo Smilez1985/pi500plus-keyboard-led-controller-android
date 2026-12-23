@@ -164,6 +164,7 @@
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
     <string name="light_preset_reload">Neu laden</string>
+    <string name="light_quickguide">- LED-Farben: Taste/n markieren > Farbe wählen > Übernehmen > weiter.\n- Druckfarben: Druckfarben einschalten, Taste/n markieren > Farbe wählen > Übernehmen > weiter … >> Druckfarben ausschalten.\nNicht vergessen, das Preset zu speichern!</string>
     <string name="light_preset_label">Preset:</string>
     <string name="fw_old_title">Tastatur-Firmware %1$s ist zu alt</string>
     <string name="fw_old_text">Die RGB-Beleuchtung lässt sich erst ab Firmware 1.20 steuern (dort kommt die Vial-Schnittstelle, mit der die App spricht). Deine Tastatur läuft auf %1$s — die App kann sie in wenigen Sekunden aktualisieren, ohne den Pi neu zu starten.</string>

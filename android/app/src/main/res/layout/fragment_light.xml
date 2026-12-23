@@ -48,6 +48,14 @@
                 android:minHeight="40dp"
                 android:text="@string/light_preset_reload" />
         </LinearLayout>
+        <TextView
+            android:id="@+id/light_quickguide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/light_quickguide"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
         <org.pi500kbd.app.KeyboardView
             android:id="@+id/keyboard_view"
             android:layout_width="match_parent"
