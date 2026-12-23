@@ -562,6 +562,7 @@ public class PatternsFragment extends Fragment {
         // a mix that "Keep" started in the background service must stop: two running
         // animations at once make the LEDs flicker wildly
         if (getContext() != null) {
+            StatusOverlay.discard(getContext());      // 10.8: an effect preview takes the colours over
             LightingService.stopMix(getContext());
         }
         if (customColor && customPresetHsv != null) {

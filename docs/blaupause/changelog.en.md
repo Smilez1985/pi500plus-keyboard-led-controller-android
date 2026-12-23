@@ -16,6 +16,16 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.11] - 2026-12-23
+
+Status row on F1–F12 for the agent mesh (10.8).
+
+### Added
+
+- **Status row via broadcast** (10.8): `am broadcast -a org.pi500kbd.action.STATUS_SET --es color '#22CC22'` colours F1–F12 (also `colors=#RRGGBB,…` for up to twelve keys individually); `am broadcast -a org.pi500kbd.action.STATUS_CLEAR` takes the row back and restores the previous colours plus the firmware effect or software mix. The light stays off if it was off; app UI actions (Apply, effect preview) end the row.
+
+[0.32.11]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.11
+
 ## [0.32.10] - 2026-12-23
 
 Short quick guide in the Light tab.

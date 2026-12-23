@@ -17,7 +17,7 @@
 
 ---
 
-## Stand: 2026-12-22 — 0.32.6 als Pre-Release veröffentlicht (8.8 Non-Root-USB-Host, 8.10 Log-Code entfernt); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7/10.8; danach alte v0.*-Releases löschen
+## Stand: 2026-12-23 — 0.32.11 als Pre-Release veröffentlicht (10.8 Status-Zeile F1–F12 per Broadcast); offen: 8.1 Optik, 8.3 Release 1.0.0, Etappe 9, 10.7; danach alte v0.*-Releases löschen
 
 ### Etappe 8 — Feinschliff und erste Fassung
 
@@ -64,11 +64,6 @@
 - [ ] **10.7 Firmware-Wunsch `key_colors` abschicken**: Issue-Text liegt bereit unter
       `docs/issues/key_colors-upstream.md` — bei `raspberrypi/vial-qmk` einstellen.
       Fertig: Issue ist online (Link hier notiert).
-
-- [ ] **10.8 AppFunction/Broadcast-Hook fürs Agenten-Mesh** (Hinweis Admin, 21.12.):
-      Die App nimmt per Broadcast/AppFunction Statusmeldungen an (z. B. „CI grün/rot“,
-      „DeepSeek-Peak/Off-Peak“) und zeigt sie auf einer Tastenreihe (F1–F12) an.
-      Fertig: ein Broadcast setzt die Reihe farbig, ein zweiter nimmt sie zurück.
 
 ### Später (nach V1, nicht Teil einer Etappe)
 

@@ -77,7 +77,8 @@ Aufnahmen direkt vom Pi 500+ (0.32.1, deutsche Oberfläche). Englische Screensho
   App den zuletzt gespeicherten Beleuchtungszustand wieder her.
 - **Info** — Logo, Shizuku-/Root-Status mit Testknopf, Tastatur-Identität,
   Protokollversionen, Eingabetest der Tastatur (8-s-Countdown, zeigt Tastendrücke nur am Bildschirm).
-- **Geplant** — Feinschliff (8.1), Veröffentlichungstexte (9.x), AppFunction-/Broadcast-Anbindung für Statusleuchten (10.8), Upstream-Issue zu `key_colors` (10.7).
+- **Status-Zeile** (10.8) — ein Broadcast färbt die F1–F12-Reihe (z. B. grün/rot für CI), ein zweiter nimmt sie zurück und stellt die vorherigen Farben samt Effekt wieder her.
+- **Geplant** — Feinschliff (8.1), Veröffentlichungstexte (9.x), Upstream-Issue zu `key_colors` (10.7).
 
 ## Bedienung
 
@@ -162,6 +163,25 @@ geschrieben wird erst, wenn der Speicherknopf des jeweiligen Tabs gedrückt wird
 - Licht, Druckfarben und Kürzel lassen sich auch dann umschalten bzw. nutzen, wenn die
   App geschlossen ist: ein kleiner Vordergrunddienst hält sie am Leben (Meldung
   „Pi 500+ LED-Controller aktiv“). Nach einem Neustart startet der Dienst wieder.
+
+### Status-Zeile auf F1–F12 (Broadcast, 10.8)
+
+Für Automatisierung (z. B. CI- oder Agenten-Status) lässt sich die F-Tasten-Reihe per
+Broadcast einfärben — ohne die App zu öffnen:
+
+```sh
+# ganze Reihe grün
+am broadcast -a org.pi500kbd.action.STATUS_SET --es color '#22CC22'
+# einzelne Tasten: F1 grün, F2 rot, Rest wie zuvor (leere Stelle = unverändert)
+am broadcast -a org.pi500kbd.action.STATUS_SET --es colors '#22CC22,#CC2222,,,,,,,,,,'
+# zurücknehmen (vorherige Farben und Effekt/Mix kommen wieder)
+am broadcast -a org.pi500kbd.action.STATUS_CLEAR
+```
+
+Die Antwort steht in der Ausgabe von `am broadcast` (`result=0, data="gesetzt"` /
+`"zurueck"`; `result=1, data="fehler: …"` bei Problemen). Ist das Licht aus, bleibt es
+aus. Eine Aktion im Licht-Editor oder eine Effekt-Vorschau in der App beendet die
+Status-Zeile.
 
 ### Tastatur-Firmware aktualisieren (Tab Firmware)
 

@@ -17,7 +17,7 @@
 
 ---
 
-## Status: 2026-12-22 — 0.32.6 released as pre-release (8.8 non-root USB host, 8.10 log code removed); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7/10.8; afterwards delete old v0.* releases
+## Status: 2026-12-23 — 0.32.11 released as pre-release (10.8 status row F1–F12 via broadcast); open: 8.1 look, 8.3 release 1.0.0, stage 9, 10.7; afterwards delete old v0.* releases
 
 ### Stage 8 — Polish and first version
 
@@ -62,11 +62,6 @@
 - [ ] **10.7 File the `key_colors` firmware wish**: issue text is ready in
       `docs/issues/key_colors-upstream.md` — file it at `raspberrypi/vial-qmk`.
       Done: issue is online (link noted here).
-
-- [ ] **10.8 AppFunction/Broadcast hook for the agent mesh** (admin hint, 21.12.):
-      the app accepts status messages via broadcast/AppFunction (e.g. "CI green/red",
-      "DeepSeek peak/off-peak") and shows them on a row of keys (F1–F12).
-      Done: one broadcast colours the row, a second takes it back.
 
 ### Later (after V1, not part of a stage)
 

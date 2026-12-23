@@ -70,8 +70,10 @@ Screenshots from the Pi 500+ itself (0.32.1, English UI). German screenshots: [R
   last saved lighting state.
 - **Info** — logo, Shizuku/root status with test button, keyboard identity, protocol
   versions, keyboard input test (8 s countdown, shows key presses on screen only).
-- **Planned** — polish (8.1), distribution texts (9.x), AppFunction/Broadcast hook for
-  status lights (10.8), upstream issue about `key_colors` (10.7).
+- **Status row** (10.8) — one broadcast colours the F1–F12 row (e.g. green/red for CI), a
+  second takes it back and restores the previous colours plus the effect.
+- **Planned** — polish (8.1), distribution texts (9.x), upstream issue about
+  `key_colors` (10.7).
 
 ## How to use
 
@@ -151,6 +153,24 @@ until you press the save button of that tab.
 - You can also toggle light, keep working with press colours and the shortcut when the
   app is closed: a small foreground service keeps them alive (notification "Pi 500+
   LED controller active"). After a reboot the service starts again.
+
+### Status row on F1–F12 (broadcast, 10.8)
+
+For automation (e.g. CI or agent status) the function-key row can be coloured by
+broadcast — without opening the app:
+
+```sh
+# whole row green
+am broadcast -a org.pi500kbd.action.STATUS_SET --es color '#22CC22'
+# single keys: F1 green, F2 red, the rest unchanged (empty item = unchanged)
+am broadcast -a org.pi500kbd.action.STATUS_SET --es colors '#22CC22,#CC2222,,,,,,,,,,'
+# take it back (previous colours and effect/mix return)
+am broadcast -a org.pi500kbd.action.STATUS_CLEAR
+```
+
+The answer is in the output of `am broadcast` (`result=0, data="gesetzt"` /
+`"zurueck"`; `result=1, data="fehler: …"` on problems). If the light is off it stays
+off. An action in the light editor or an effect preview in the app ends the status row.
 
 ### Updating the keyboard firmware (Firmware tab)
 

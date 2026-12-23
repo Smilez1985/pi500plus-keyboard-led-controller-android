@@ -469,6 +469,8 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
 - USB-Host-API-Weg ohne Root (eigenes Interface 1.1 claimen; ob `usbhid`-Detach auf
   diesem Kernel sauber funktioniert, ist nicht gemessen).
 - Verhalten, wenn mehrere Tastaturen/500+ am selben Host hängen.
+- Ob der Status-Receiver (10.8) eine eigene Berechtigung bekommen soll, statt offen für
+  jede App auf dem Gerät zu sein (dann muss der Aufrufer sie erteilt bekommen).
 
 
 ## 7. Datenschutz
@@ -506,3 +508,40 @@ Antwort wird auf die Befehlsbytes geprüft (wie `_send_check_command`).
   VIA/Vial über USB antwortet (VIA 9 · Vial 6 · VialRGB 1 · 85 LEDs); Farb-Schreibtest OK.
   Nach App-Ende bindet der Kernel `usbhid` an Interface 1 nicht von selbst neu
   (`echo -n "3-2:1.1" > /sys/bus/usb/drivers/usbhid/bind` als Root oder Replug).
+
+## 9. Status-Zeile auf F1–F12 per Broadcast (10.8, 0.32.11)
+
+- **Weg**: ein Broadcast, kein AppFunction — Android-16-AppFunctions verlangen SDK 36
+  und `androidx.appfunctions`; `compileSdk` ist 35. `StatusReceiver` ist im Manifest für
+  zwei Actions eingetragen: `org.pi500kbd.action.STATUS_SET` (Extras `color` und/oder
+  `colors`) und `org.pi500kbd.action.STATUS_CLEAR`.
+- **Farbe**: `color=#RRGGBB` färbt die ganze Reihe; `colors=#RRGGBB,#RRGGBB,…` gibt bis
+  zwölf Farben für F1…F12 (leere Stelle, `-` oder `_` lässt die Taste unverändert; die
+  beiden Formen lassen sich mischen). Kurzform `#RGB` wird akzeptiert. Umrechnung Hex →
+  HSV 0..255 (Hue 0..255 über 360°), also die Skala des VialRGB-Protokolls. `StatusRow`
+  ist reine Java-Logik (kein Android) und unit-getestet: Farbumrechnung, Parsen und die
+  Zuordnung F1…F12 → LED-Index über die VIA-Keycodes `0x3A`–`0x45` aus der Keymap.
+- **Setzen** (`StatusOverlay.set`): beim ersten Setzen merkt sich die App die zwölf
+  LED-Farben (`readDirectLeds`) und den Preset-Rohwert samt Index, auf dem die Tastatur
+  stand (`getPresetRaw`/`currentIndex`), in `pi500prefs` (`status_active`, `status_base`,
+  `status_prev_index`, `status_prev_raw`). Ist das Licht aus (`currentEffect()==0`),
+  bleibt die Reihe dunkel — sie schaltet das Licht nicht an. Dann `ensureDirect()`, die
+  Farben in das volle Bild schreiben (`sendDirectLeds(arr, true)`, damit der
+  `cachedDirect`-Basispuffer der Druckfarben mitzieht). Läuft ein Software-Mix im Dienst
+  (`LastState.mode == mix`), wird er vorher gestoppt — sonst überschriebe jeder 20-ms-Frame
+  die Reihe. Ein zweiter `STATUS_SET` bei aktiver Reihe ändert nur die Farben, der
+  gemerkte Ausgangszustand bleibt.
+- **Zurücknehmen** (`StatusOverlay.clear`): schreibt die gemerkten LED-Farben zurück,
+  stellt Preset-Rohwert und Preset-Index wieder her (`setPresetRaw` +
+  `setCurrentPresetIndex`; war es ein Firmware-Effekt ≠ DIRECT, `Keyboard.forgetDirect()`,
+  damit das nächste `ensureDirect()` wieder umschaltet) und startet einen Mix des Dienstes
+  wieder, wenn `LastState.mode == mix`. Ohne aktive Reihe: „zurueck“ ohne Änderung.
+- **Antwort**: `am broadcast` zeigt Ergebnis-Code (0 = ok, 1 = Fehler) und Result-Data
+  (`gesetzt`, `zurueck`, `fehler: <Grund>`) — der Receiver setzt beides über
+  `PendingResult` nach `goAsync()`.
+- **Endet von selbst**: Jede Aktion der App, die Farben schreibt (Licht-Editor
+  „Übernehmen“, Muster-Effekt-Vorschau), ruft `StatusOverlay.discard()` — die Oberfläche
+  übernimmt die Farben, der gemerkte Ausgangszustand wird verworfen.
+- **Grenze**: exportierter Receiver ohne eigene Berechtigung — jede App und `am broadcast`
+  (Shell) darf die Reihe setzen. Für das eigene Gerät im Agenten-Mesh vertretbar; eine
+  eigene Berechtigung (`protectionLevel=normal` oder Signatur) steht unter Offen.

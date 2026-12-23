@@ -17,6 +17,15 @@
 
 ---
 
+## [0.32.11] - 2026-12-23
+
+Status-Zeile auf F1–F12 für das Agenten-Mesh (10.8).
+
+### Added
+
+- **Status-Zeile per Broadcast** (10.8): `am broadcast -a org.pi500kbd.action.STATUS_SET --es color '#22CC22'` färbt F1–F12 (auch `colors=#RRGGBB,…` für bis zu zwölf Tasten einzeln); `am broadcast -a org.pi500kbd.action.STATUS_CLEAR` nimmt die Reihe zurück und stellt die vorherigen Farben samt Firmware-Effekt bzw. Software-Mix wieder her. Das Licht bleibt aus, wenn es aus war; Oberflächen-Aktionen der App (Übernehmen, Effekt-Vorschau) beenden die Zeile.
+[0.32.11]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.11
+
 ## [0.32.10] - 2026-12-23
 
 Kurze Schnellanleitung im Licht-Tab.

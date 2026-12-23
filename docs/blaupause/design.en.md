@@ -461,6 +461,8 @@ The reply is checked against the command bytes (like `_send_check_command`).
 - USB host API path without root (claiming own interface 1.1; whether `usbhid` detach
   works cleanly on this kernel has not been measured).
 - Behaviour when several keyboards/500+ are attached to the same host.
+- Whether the status receiver (10.8) should get its own permission instead of being
+  open to every app on the device (then the caller has to be granted it).
 
 
 ## 7. Privacy
@@ -496,3 +498,39 @@ The reply is checked against the command bytes (like `_send_check_command`).
   VIA/Vial over USB answers (VIA 9 · Vial 6 · VialRGB 1 · 85 LEDs); colour write test OK.
   After the app ends the kernel does not rebind `usbhid` to interface 1 by itself
   (`echo -n "3-2:1.1" > /sys/bus/usb/drivers/usbhid/bind` as root, or replug).
+
+## 9. Status row on F1–F12 via broadcast (10.8, 0.32.11)
+
+- **Path**: a broadcast, not an AppFunction — Android 16 AppFunctions require SDK 36
+  and `androidx.appfunctions`; `compileSdk` is 35. `StatusReceiver` is declared in the
+  manifest for two actions: `org.pi500kbd.action.STATUS_SET` (extras `color` and/or
+  `colors`) and `org.pi500kbd.action.STATUS_CLEAR`.
+- **Colour**: `color=#RRGGBB` colours the whole row; `colors=#RRGGBB,#RRGGBB,…` gives up
+  to twelve colours for F1…F12 (an empty item, `-` or `_` keeps that key unchanged; both
+  forms can be mixed). Short form `#RGB` is accepted. Conversion hex → HSV 0..255 (hue
+  0..255 over 360°), the VialRGB scale. `StatusRow` is pure Java (no Android) and
+  unit-tested: colour conversion, parsing and the mapping F1…F12 → LED index via the VIA
+  keycodes `0x3A`–`0x45` from the keymap.
+- **Setting** (`StatusOverlay.set`): on the first set the app remembers the twelve LED
+  colours (`readDirectLeds`) and the preset raw value plus index the keyboard was on
+  (`getPresetRaw`/`currentIndex`) in `pi500prefs` (`status_active`, `status_base`,
+  `status_prev_index`, `status_prev_raw`). If the light is off (`currentEffect()==0`) the
+  row stays dark — it never switches the light on. Then `ensureDirect()`, write the colours
+  into the full frame (`sendDirectLeds(arr, true)`, so the `cachedDirect` base buffer for
+  press colours follows). A running software mix in the service (`LastState.mode == mix`)
+  is stopped first — otherwise every 20-ms frame would overwrite the row. A second
+  `STATUS_SET` while active only changes the colours; the saved original state stays.
+- **Taking it back** (`StatusOverlay.clear`): writes the remembered LED colours back,
+  restores preset raw value and index (`setPresetRaw` + `setCurrentPresetIndex`; if it was
+  a firmware effect ≠ DIRECT, `Keyboard.forgetDirect()` so the next `ensureDirect()`
+  switches again) and restarts a service mix if `LastState.mode == mix`. Without an active
+  row: "zurueck" with no change.
+- **Answer**: `am broadcast` shows result code (0 = ok, 1 = error) and result data
+  (`gesetzt`, `zurueck`, `fehler: <Grund>`) — the receiver sets both via `PendingResult`
+  after `goAsync()`.
+- **Ends by itself**: every app action that writes colours (light editor "Apply", pattern
+  preview) calls `StatusOverlay.discard()` — the UI takes the colours over and the saved
+  original state is dropped.
+- **Limit**: exported receiver without its own permission — any app and `am broadcast`
+  (shell) may set the row. Acceptable for the own device in the agent mesh; an own
+  permission (`protectionLevel=normal` or signature) is listed under Open.

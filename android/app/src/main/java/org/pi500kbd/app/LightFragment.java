@@ -348,6 +348,9 @@ public class LightFragment extends Fragment {
         keyboardView.setHsvState(state);
         keyboardView.clearSelection();
         final int[] snapshot = state.clone();
+        if (getContext() != null) {
+            StatusOverlay.discard(getContext());      // 10.8: the editor takes the colours over
+        }
         new Thread(() -> {
             boolean ok = Keyboard.setDirectMode(false) && Keyboard.sendDirectLeds(snapshot);
             if (getActivity() == null) {
@@ -576,6 +579,9 @@ public class LightFragment extends Fragment {
             return;
         }
         busy = true;
+        if (getContext() != null) {
+            StatusOverlay.discard(getContext());      // 10.8: the editor takes the colours over
+        }
         final int[] snapshot = state.clone();
         new Thread(() -> {
             boolean ok = Keyboard.setDirectMode(false) && Keyboard.sendDirectLeds(snapshot);

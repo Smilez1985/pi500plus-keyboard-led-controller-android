@@ -42,6 +42,16 @@
             </intent-filter>
         </receiver>
 
+        <!-- 10.8: agent-mesh status row on F1-F12 (one broadcast sets it, one clears it) -->
+        <receiver
+            android:name=".StatusReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.pi500kbd.action.STATUS_SET" />
+                <action android:name="org.pi500kbd.action.STATUS_CLEAR" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

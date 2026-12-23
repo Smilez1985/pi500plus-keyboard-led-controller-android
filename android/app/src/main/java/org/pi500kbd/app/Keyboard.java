@@ -578,6 +578,11 @@ public final class Keyboard {
         return checked(0x07, 0x42, data) != null;
     }
 
+    /** Drops the cached "keyboard is in Direct mode" knowledge (a preset was put back). */
+    static synchronized void forgetDirect() {
+        directKnown = false;
+    }
+
     /** Makes sure the keyboard is in Direct mode (skips the two commands when already known). */
     public static synchronized boolean ensureDirect() {
         if (lightingOff) {
