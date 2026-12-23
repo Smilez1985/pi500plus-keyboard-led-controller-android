@@ -43,6 +43,24 @@ for x in xmls:
         bad.append(f"{x}: {e}")
 ok("alle XML-Dateien", not bad, f"{len(xmls)} Dateien" if not bad else "; ".join(bad))
 
+print("== String-Escapes (aapt2)")
+esc_bad = []
+for sf in RES.glob("values*/strings.xml"):
+    txt = sf.read_text(encoding="utf-8")
+    for m in re.finditer(r'<string name="([^"]+)">(.*?)</string>', txt, re.S):
+        name, body = m.group(1), m.group(2)
+        for i, ch in enumerate(body):
+            if ch == "'" and (i == 0 or body[i - 1] != "\\"):
+                esc_bad.append(f"{sf.name}:{name}: unescaped apostrophe")
+            if ch == "\\":
+                nxt = body[i + 1] if i + 1 < len(body) else ""
+                if nxt == "u":
+                    if not re.match(r"[0-9a-fA-F]{4}", body[i + 2:i + 6]):
+                        esc_bad.append(f"{sf.name}:{name}: bad \\u escape")
+                elif nxt not in ("n", "t", "r", "'", '"', "\\", "@", "?", " "):
+                    esc_bad.append(f"{sf.name}:{name}: bad escape \\{nxt}")
+ok("aapt2-Strings heil (Apostroph/Escapes)", not esc_bad, "; ".join(esc_bad[:4]) if esc_bad else "")
+
 print("== i18n-Parität (EN <-> DE)")
 en = ET.parse(RES / "values/strings.xml").getroot()
 de = ET.parse(RES / "values-de/strings.xml").getroot()

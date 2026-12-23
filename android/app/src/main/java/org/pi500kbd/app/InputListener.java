@@ -53,7 +53,7 @@ public final class InputListener {
             ShizukuShell.Result r = ShizukuShell.exec(
                     "for d in /sys/class/input/event*; do "
                     + "n=$(cat $d/device/name 2>/dev/null); "
-                    + "case \"$n\" in *System*) ;; *Consumer*) basename $d;; *Keyboard*) basename $d;; esac; done");
+                    + "case \"$n\" in *Control*) ;; *Keyboard*) basename $d;; esac; done");
             java.util.List<String> found = new java.util.ArrayList<>();
             if (r != null && r.stdout != null) {
                 for (String line : r.stdout.split("\\s+")) {

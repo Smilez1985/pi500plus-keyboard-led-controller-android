@@ -24,6 +24,10 @@ Short quick guide in the Light tab.
 
 - **Quick guide above the keyboard** (Light tab): two lines for LED colours (select key(s) > pick a colour > Apply & save > next) and press colours (switch Press colour on > select key(s) > pick a colour > Apply & save > next … >> switch Press colour off), plus the reminder to save the preset. German and English.
 
+### Removed
+
+- **CapsLock/mute press-colour indicator (from 0.32.8) removed again**: the firmware repaints its CapsLock indicator (white) every frame and overwrites the press colour right after the key is released; same for mute (Fn+F10). Periodically re-sending the single LED would be effort without clean benefit (flicker, USB load) — reverted; the listener reads only the keyboard interfaces again (not consumer control). White while CapsLock is on stays.
+
 [0.32.10]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.10
 
 ## [0.32.9] - 2026-12-23

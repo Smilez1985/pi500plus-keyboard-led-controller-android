@@ -37,11 +37,6 @@ public final class InputRuntime implements InputHub.Listener {
             Executors.newSingleThreadScheduledExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    /** Toggle states shown on a key: CapsLock (own key) and Mute on F10 (consumer key). */
-    private static final int[] STATE_KEY_CODES = {58, 113};        // evdev KEY_CAPSLOCK, KEY_MUTE
-    private static final int[] STATE_LED_KEYCODES = {0x39, 0x43};  // HID CapsLock, F10
-    private final boolean[] stateOn = new boolean[STATE_KEY_CODES.length];
-
     private Context appContext;
     private boolean comboFired;
     private int[] keycodes;
@@ -69,7 +64,6 @@ public final class InputRuntime implements InputHub.Listener {
 
     @Override
     public void onKey(int code, boolean down) {
-        handleIndicator(code, down);
         handlePressColour(code, down);
         if (down) {
             pressedKeys.add(code);
@@ -117,84 +111,6 @@ public final class InputRuntime implements InputHub.Listener {
                 handler.post(() -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show());
             }
         });
-    }
-
-    /** CapsLock / Mute toggle: the active state is shown on the key in its press colour (if set). */
-    private void handleIndicator(int code, boolean down) {
-        if (!down) {
-            return;
-        }
-        int idx = -1;
-        for (int i = 0; i < STATE_KEY_CODES.length; i++) {
-            if (STATE_KEY_CODES[i] == code) {
-                idx = i;
-                break;
-            }
-        }
-        if (idx < 0) {
-            return;
-        }
-        stateOn[idx] = !stateOn[idx];
-        final int state = idx;
-        pressExec.execute(() -> applyIndicator(state));
-    }
-
-    private int ledForKeycode(int kc) {
-        if (keycodes == null || keycodes.length == 0) {
-            keycodes = Keyboard.getKeycodes();
-            if (keycodes == null || keycodes.length == 0) {
-                Keyboard.detect();
-                keycodes = Keyboard.getKeycodes();
-            }
-        }
-        if (keycodes == null) {
-            return -1;
-        }
-        for (int i = 0; i < keycodes.length; i++) {
-            if (keycodes[i] == kc) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /** Press colour pinned on this LED by an active CapsLock/Mute state, or null. */
-    private int[] pinnedPress(int led) {
-        if (appContext == null || led < 0) {
-            return null;
-        }
-        for (int i = 0; i < STATE_KEY_CODES.length; i++) {
-            if (!stateOn[i]) {
-                continue;
-            }
-            if (ledForKeycode(STATE_LED_KEYCODES[i]) == led) {
-                return PressColours.get(appContext, led);
-            }
-        }
-        return null;
-    }
-
-    private void applyIndicator(int state) {
-        if (appContext == null) {
-            return;
-        }
-        final int led = ledForKeycode(STATE_LED_KEYCODES[state]);
-        if (led < 0 || Keyboard.isLightingOff()) {
-            return;
-        }
-        if (stateOn[state]) {
-            int[] press = PressColours.get(appContext, led);
-            if (press != null) {
-                // active: pin the press colour instead of the firmware's white indicator
-                Keyboard.ensureDirect();
-                Keyboard.sendSingleLed(led, press[0], press[1], press[2]);
-            }
-        } else {
-            int[] cur = Keyboard.getCachedDirect();
-            if (cur != null && led * 3 + 2 < cur.length) {
-                Keyboard.sendSingleLed(led, cur[led * 3], cur[led * 3 + 1], cur[led * 3 + 2]);
-            }
-        }
     }
 
     /** Auto-repeat: the key is still held, so its watchdog must not restore the colour yet. */
@@ -297,10 +213,7 @@ public final class InputRuntime implements InputHub.Listener {
                             pend.cancel(false);
                         }
                         int[] b = pressBase.remove(ledW);
-                        int[] pin = pinnedPress(ledW);
-                        if (pin != null && !Keyboard.isLightingOff()) {
-                            Keyboard.sendSingleLed(ledW, pin[0], pin[1], pin[2]);
-                        } else if (b != null && !Keyboard.isLightingOff()) {
+                        if (b != null && !Keyboard.isLightingOff()) {
                             Keyboard.sendSingleLed(ledW, b[0], b[1], b[2]);
                         }
                     }), STUCK_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -315,10 +228,7 @@ public final class InputRuntime implements InputHub.Listener {
                     final int ledF = led;
                     Runnable restore = () -> pressExec.execute(() -> {
                         int[] b = pressBase.remove(ledF);
-                        int[] pin = pinnedPress(ledF);
-                        if (pin != null && !Keyboard.isLightingOff()) {
-                            Keyboard.sendSingleLed(ledF, pin[0], pin[1], pin[2]);
-                        } else if (b != null && !Keyboard.isLightingOff()) {
+                        if (b != null && !Keyboard.isLightingOff()) {
                             Keyboard.sendSingleLed(ledF, b[0], b[1], b[2]);
                         }
                     });

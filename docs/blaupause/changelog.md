@@ -25,6 +25,10 @@ Kurze Schnellanleitung im Licht-Tab.
 
 - **Quickguide über der Tastatur** (Licht-Tab): zwei Zeilen für LED-Farben (Taste/n markieren > Farbe wählen > Übernehmen > weiter) und Druckfarben (Druckfarben einschalten > markieren > Farbe wählen > Übernehmen > weiter … >> Druckfarben ausschalten) plus Hinweis, das Preset zu speichern. Deutsch und Englisch.
 
+### Removed
+
+- **CapsLock-/Mute-Druckfarben-Anzeige (aus 0.32.8) wieder entfernt**: Die Firmware schreibt ihre CapsLock-Anzeige in jedem Frame neu (weiß) und überschreibt die Druckfarbe sofort nach dem Loslassen der Taste; beim Mute (Fn+F10) ebenso. Das zyklische Nachschieben per Einzel-LED wäre Aufwand ohne sauberen Nutzen (Flackern, USB-Last) — daher zurückgebaut; der Listener liest wieder nur die Tastatur-Interfaces (nicht Consumer-Control). Weiß bei aktivem CapsLock bleibt.
+
 [0.32.10]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.10
 
 ## [0.32.9] - 2026-12-23
