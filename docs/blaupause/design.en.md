@@ -367,6 +367,31 @@ the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)
   hint and tempo slider stay above for both.
 - **Open: non-root USB host** (8.8) before v1.0.
 
+### 3.7 Freeform window layout (8.1b, 26.12.)
+
+- **Finding (measured 26.12.2026, `docs/research/fenster-layout-recon.en.md`):** the
+  two-column Light layout needs ≈ width ≥ 760 dp and height ≥ 960 dp; below that controls
+  are missing (Kürzel/Pipette behind the bottom nav, "Neu laden" wraps, cut off on the
+  left). The window manager allows down to 220 dp — far too small.
+- **Two layouts via resource qualifiers:** default `layout/fragment_light.xml` =
+  **single column** (narrow): keyboard preview → `light_caption` ("Tasten antippen, dann
+  Farbe wählen") → colour palette (6×2) — all visible without scrolling; below that,
+  scrollable: recently mixed, mix own colour (hue bar + SV field), **then brightness and
+  global hue** (smilez 26.12.: sliders below colour mixing), buttons, preset row, quick
+  guide. `layout-w760dp-h960dp/fragment_light.xml` = the previous two-column layout.
+  The switch is a configuration change (Activity rebuilt; tab survives via
+  `onSaveInstanceState`, colours come from `readDirectLeds`).
+- **Width scaling (hybrid of scaling and scrolling):** in the single-column variant the
+  content sits in `ScaledFrame` (custom ViewGroup, design width 480 dp):
+  `s = min(1, window width / 480 dp)` down to **0.875**; below that, no further shrinking.
+  The `KeyboardView` is height-variable in the single-column variant (aspect 16.4:6.4 =
+  width/2.5625) so preview + palette fit "above the fold". Vertical scrolling in a
+  `ScrollView` with an always-visible bar.
+- **Minimum window:** `<layout android:minWidth="420dp" android:minHeight="520dp"/>`
+  under `<activity>` — 420 dp = 480 × 0.875, where the smallest target (a key, 27.8 px at
+  1.0) still holds 24 px (WCAG 2.2 SC 2.5.8, mouse target). Whether the freeform WM
+  enforces the values is measured after the change with `am task resize`.
+
 ## 4. Firmware update
 
 ### 4.1 When

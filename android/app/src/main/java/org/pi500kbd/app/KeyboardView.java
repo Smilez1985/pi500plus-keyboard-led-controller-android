@@ -363,6 +363,20 @@ public class KeyboardView extends View {
     }
 
     @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int heightMode = MeasureSpec.getMode(heightMeasureSpec);
+        if (heightMode != MeasureSpec.EXACTLY) {
+            // 8.1b: wrap_content -> height follows the keyboard's aspect ratio
+            // (16.4 : 6.4), so the preview stays compact in the single-column layout.
+            int width = MeasureSpec.getSize(widthMeasureSpec);
+            int height = width > 0 ? Math.round(width * WORLD_H / WORLD_W) : 0;
+            setMeasuredDimension(width, height);
+            return;
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float w = getWidth();

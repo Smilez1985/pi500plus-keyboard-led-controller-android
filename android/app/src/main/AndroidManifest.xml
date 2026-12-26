@@ -23,6 +23,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 8.1b: minimum freeform window size (single-column stage 480dp x 0.875;
+                 keyboard preview + colour palette stay visible and mouse-usable) -->
+            <layout
+                android:defaultHeight="996dp"
+                android:defaultWidth="1920dp"
+                android:minHeight="520dp"
+                android:minWidth="420dp" />
         </activity>
 
         <service

@@ -376,6 +376,31 @@ entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).
   Farbwahl, Hinweis und Tempo-Regler stehen für beide Reiter oben.
 - **Offen: Non-Root-USB-Host** (8.8) vor v1.0.
 
+### 3.7 Fenster-Layout im Freeform-Betrieb (8.1b, 26.12.)
+
+- **Befund (gemessen 26.12.2026, `docs/research/fenster-layout-recon.md`):** das
+  zweispaltige Licht-Layout braucht ≈ Breite ≥ 760 dp und Höhe ≥ 960 dp; darunter fehlen
+  Bedienelemente (Kürzel/Pipette hinter der Bottom-Nav, „Neu laden“ bricht um, links
+  abgeschnitten). Die Fensterverwaltung erlaubt bis 220 dp — viel zu klein.
+- **Zwei Layouts über Ressourcen-Qualifier:** Standard `layout/fragment_light.xml` =
+  **einspaltig** (schmal): Tastaturvorschau → `light_caption` („Tasten antippen, dann
+  Farbe wählen“) → Farbpalette (6×2) — alles ohne Scrollen sichtbar; darunter scrollbar
+  Zuletzt gemischt, Eigene Farbe mischen (Hue-Bar + SV-Feld), **danach Helligkeit und
+  Farbton global** (Wunsch smilez 26.12.: Regler unter „Farben mischen“), Knöpfe,
+  Preset-Zeile, Quickguide. `layout-w760dp-h960dp/fragment_light.xml` = das bisherige
+  zweispaltige Layout. Der Wechsel ist ein Konfigurationswechsel (Activity wird neu
+  gebaut; Tab bleibt über `onSaveInstanceState`, Farben kommen aus `readDirectLeds`).
+- **Breitenskalierung (Hybrid aus Skalieren und Scrollen):** in der Einspalt-Fassung
+  steckt der Inhalt in `ScaledFrame` (custom ViewGroup, Design-Breite 480 dp):
+  `s = min(1, Fensterbreite / 480 dp)` bis **0,875**; darunter nicht weiter verkleinern.
+  Die `KeyboardView` ist in der Einspalt-Fassung höhenvariabel (Seitenverhältnis
+  16,4:6,4 = Breite/2,5625), damit Vorschau + Palette „above the fold“ passen.
+  Gescrollt wird vertikal im `ScrollView` mit dauerhaft sichtbarem Balken.
+- **Mindestfenster:** `<layout android:minWidth="420dp" android:minHeight="520dp"/>`
+  unter `<activity>` — 420 dp = 480 × 0,875, bei der die kleinste Fläche (Tastenkappe,
+  27,8 px bei 1,0) noch 24 px hält (WCAG 2.2 SC 2.5.8, Maus-Ziel). Ob der Freeform-WM
+  die Werte durchsetzt, wird nach dem Einbau mit `am task resize` gemessen.
+
 ## 4. Firmware-Update
 
 ### 4.1 Wann
