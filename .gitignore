@@ -7,3 +7,7 @@ local.properties
 keystore.p12
 *.jks
 keystore.jks
+
+# Nur lokal (Geraet): Fahrplan/Projektplan — nicht im oeffentlichen Repo
+/docs/blaupause/roadmap.md
+/docs/blaupause/roadmap.en.md

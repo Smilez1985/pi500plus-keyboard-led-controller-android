@@ -24,7 +24,7 @@ UI instead of a terminal.
 > (Ctrl+Alt+F6, changeable), background service, **in-app firmware update and
 > downgrade** (1.20 / 1.11 / 1.10, sha256-checked), four tabs, English and German
 > (switchable in the menu), signed release APK, trademark-free app icon.
-> The plan lives in [`docs/blaupause/`](docs/blaupause) (design and roadmap are
+> The plan lives in [`docs/blaupause/`](docs/blaupause) (design and changelog are
 > in German and English: `*.md` German, `*.en.md` English).
 
 ## Screenshots
@@ -231,7 +231,6 @@ Every document exists in German and English (language line at the top of each fi
 | Document | Language | Content |
 |---|---|---|
 | Blueprint | [Deutsch](docs/blaupause/design.md) · [English](docs/blaupause/design.en.md) | What, how, why |
-| Roadmap | [Deutsch](docs/blaupause/roadmap.md) · [English](docs/blaupause/roadmap.en.md) | What is still missing, in single achievable steps |
 | Changelog | [Deutsch](docs/blaupause/changelog.md) · [English](docs/blaupause/changelog.en.md) | Released versions only (no "Unreleased") |
 | Linux tool & protocol research | [Deutsch](docs/research/linux-treiber-research.md) · [English](docs/research/linux-treiber-research.en.md) | Linux tool and protocol research |
 | Android vs Linux | [Deutsch](docs/research/android-vs-linux.md) · [English](docs/research/android-vs-linux.en.md) | What Android reuses from the Linux side and what had to be built |

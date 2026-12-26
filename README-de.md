@@ -26,7 +26,7 @@ auf Berührung ausgelegten Oberfläche statt eines Terminals.
 > Downgrade direkt in der App** (1.20 / 1.11 / 1.10, mit sha256 geprüft), vier Tabs,
 > Deutsch und Englisch (im Menü umschaltbar), signiertes Release-APK,
 > markenfreies App-Symbol.
-> Der Plan liegt in [`docs/blaupause/`](docs/blaupause) (Entwurf und Fahrplan
+> Der Plan liegt in [`docs/blaupause/`](docs/blaupause) (Entwurf und Änderungsprotokoll
 > auf Deutsch und Englisch: `*.md` deutsch, `*.en.md` englisch).
 
 ## Screenshots
@@ -244,7 +244,6 @@ Jedes Dokument gibt es auf Deutsch und Englisch (Sprachzeile oben in jeder Datei
 | Dokument | Sprache | Inhalt |
 |---|---|---|
 | Blaupause | [Deutsch](docs/blaupause/design.md) · [English](docs/blaupause/design.en.md) | Was, wie, warum |
-| Fahrplan | [Deutsch](docs/blaupause/roadmap.md) · [English](docs/blaupause/roadmap.en.md) | Was noch fehlt, in einzelnen machbaren Schritten |
 | Änderungsprotokoll | [Deutsch](docs/blaupause/changelog.md) · [English](docs/blaupause/changelog.en.md) | Nur veröffentlichte Fassungen (kein „Unreleased“) |
 | Linux-Werkzeug & Protokoll-Recherche | [Deutsch](docs/research/linux-treiber-research.md) · [English](docs/research/linux-treiber-research.en.md) | Untersuchung von Linux-Werkzeug und Protokoll |
 | Android gegen Linux | [Deutsch](docs/research/android-vs-linux.md) · [English](docs/research/android-vs-linux.en.md) | Was Android von der Linux-Seite übernimmt und was neu gebaut werden musste |
