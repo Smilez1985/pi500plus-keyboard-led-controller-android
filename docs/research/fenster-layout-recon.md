@@ -77,3 +77,18 @@ mischen“), dann die Knöpfe — alles scrollbar.
   **zweispaltig** (heute). Umschalten übernimmt das System, kostet aber einen
   Activity-Neubau (Konfigurationswechsel). `layout-land` ist der falsche Qualifier für
   Freeform (Orientierung ändert sich beim Ziehen nicht).
+
+## Gemessen nach dem Einbau (Build b744700, 26.12.2026)
+
+- 700×996: einspaltige Fassung; Tastaturvorschau (Höhe nach Seitenverhältnis, ~264 px
+  bei 676 px Breite), Caption und Farbpalette (6×2) vollständig sichtbar.
+- 420×560: Maßstab 0,875; „above the fold“ Tastatur + Caption + Palette sichtbar,
+  der Rest scrollt (Scrollbalken sichtbar). Farbfelder ~45 px, Knöpfe ~35 px, Tasten
+  ~24 px (Maus).
+- 300×400 (unter der geplanten Mindestgröße): `am task resize` **nimmt es an** — die
+  Manifest-Werte `<layout minWidth/minHeight>` werden über diesen Shell-Weg nicht
+  erzwungen. Die App bleibt benutzbar (Skalierung klemmt bei 0,875, Rest scrollt),
+  aber Palette ist nicht mehr „above the fold“. Ob das **interaktive Ziehen** am
+  Fensterrand die Mindestgröße beachtet, ist offen (von Hand prüfen).
+- Breit (≥ w760dp und h960dp) schaltet das System wieder auf das zweispaltige Layout
+  (`layout-w760dp-h960dp/`).

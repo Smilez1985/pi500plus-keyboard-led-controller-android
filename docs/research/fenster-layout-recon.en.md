@@ -76,3 +76,17 @@ all scrollable.
   **two columns** (today). The system switches automatically, but costs an Activity
   rebuild (configuration change). `layout-land` is the wrong qualifier for freeform
   (orientation does not change while dragging).
+
+## Measured after the change (build b744700, 26.12.2026)
+
+- 700×996: single-column variant; keyboard preview (height from aspect, ~264 px at
+  676 px width), caption and colour palette (6×2) fully visible.
+- 420×560: scale 0.875; "above the fold" keyboard + caption + palette visible, the rest
+  scrolls (scrollbar visible). Swatches ~45 px, buttons ~35 px, keys ~24 px (mouse).
+- 300×400 (below the planned minimum): `am task resize` **accepts it** — the manifest
+  values `<layout minWidth/minHeight>` are not enforced through this shell path. The app
+  stays usable (scale stops at 0.875, rest scrolls), but the palette is no longer
+  "above the fold". Whether **interactive dragging** honours the minimum is open
+  (check by hand).
+- Wide (≥ w760dp and h960dp) the system switches back to the two-column layout
+  (`layout-w760dp-h960dp/`).

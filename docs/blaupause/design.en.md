@@ -389,8 +389,10 @@ the keyboard** ("Preset:"), "Load preset" button removed, unique names (`Bunt(1)
   `ScrollView` with an always-visible bar.
 - **Minimum window:** `<layout android:minWidth="420dp" android:minHeight="520dp"/>`
   under `<activity>` — 420 dp = 480 × 0.875, where the smallest target (a key, 27.8 px at
-  1.0) still holds 24 px (WCAG 2.2 SC 2.5.8, mouse target). Whether the freeform WM
-  enforces the values is measured after the change with `am task resize`.
+  1.0) still holds 24 px (WCAG 2.2 SC 2.5.8, mouse target). **Measured 26.12.2026:**
+  `am task resize` does not enforce the manifest minimum (300×400 accepted; the app
+  scales down to 0.875 and keeps scrolling); whether interactive dragging respects it is
+  open and checked by hand.
 
 ## 4. Firmware update
 

@@ -398,8 +398,10 @@ entfernt, eindeutige Namen (`Bunt(1)`, `Bunt(2)` …).
   Gescrollt wird vertikal im `ScrollView` mit dauerhaft sichtbarem Balken.
 - **Mindestfenster:** `<layout android:minWidth="420dp" android:minHeight="520dp"/>`
   unter `<activity>` — 420 dp = 480 × 0,875, bei der die kleinste Fläche (Tastenkappe,
-  27,8 px bei 1,0) noch 24 px hält (WCAG 2.2 SC 2.5.8, Maus-Ziel). Ob der Freeform-WM
-  die Werte durchsetzt, wird nach dem Einbau mit `am task resize` gemessen.
+  27,8 px bei 1,0) noch 24 px hält (WCAG 2.2 SC 2.5.8, Maus-Ziel). **Gemessen 26.12.2026:**
+  `am task resize` erzwingt die Manifest-Mindestgröße nicht (300×400 werden angenommen;
+  die App skaliert bis 0,875 und scrollt weiter); ob das interaktive Ziehen sie beachtet,
+  ist offen und wird von Hand geprüft.
 
 ## 4. Firmware-Update
 

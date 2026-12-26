@@ -16,6 +16,18 @@
 > - History, reasons and measured values: `design.md`.
 
 
+## [0.32.14] - 2026-12-26
+
+Freeform window layout (8.1b).
+
+### Added
+
+- **Single-column Light layout for narrow or flat windows**: below 760 dp width or 960 dp height (measured) the Light tab switches to a single-column, scrollable variant — keyboard preview (height from aspect ratio), "Tasten antippen, dann Farbe wählen", colour palette 6×2 right below, then recently mixed, mix own colour, and only below that brightness/global hue; the two-column layout only remains from `layout-w760dp-h960dp`.
+- **Width scaling `ScaledFrame`**: below 480 dp window width the content is scaled uniformly down to 0.875 (keys ~24 px, mouse-usable); below that it reflows instead of shrinking further. Scrollbars are always visible.
+- **Manifest minimum size** `<layout minWidth=420dp minHeight=520dp>` for the freeform window (not enforced via `am task resize`; interactive dragging still open).
+
+[0.32.14]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.14
+
 ## [0.32.13] - 2026-12-23
 
 Effect fixes: press colours, formulas, tempo.

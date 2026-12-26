@@ -17,6 +17,18 @@
 
 ---
 
+## [0.32.14] - 2026-12-26
+
+Fenster-Layout für Freeform-Fenster (8.1b).
+
+### Added
+
+- **Einspaltiges Licht-Layout für schmale oder flache Fenster**: unter 760 dp Breite oder 960 dp Höhe (gemessen) wechselt der Licht-Tab auf eine einspaltige, scrollbare Fassung — Tastaturvorschau (Höhe nach Seitenverhältnis), „Tasten antippen, dann Farbe wählen“, Farbpalette 6×2 direkt darunter, danach Zuletzt gemischt, Eigene Farbe mischen und erst darunter Helligkeit/Farbton global; das zweispaltige Layout gilt nur noch ab `layout-w760dp-h960dp`.
+- **Breitenskalierung `ScaledFrame`**: unter 480 dp Fensterbreite wird der Inhalt gleichmäßig bis 0,875 verkleinert (Tastenkappen ~24 px, mit der Maus bedienbar); darunter reflowt er statt weiter zu schrumpfen. Scrollbalken sind dauerhaft sichtbar.
+- **Manifest-Mindestgröße** `<layout minWidth=420dp minHeight=520dp>` fürs Freeform-Fenster (über `am task resize` nicht erzwungen; interaktives Ziehen noch offen).
+
+[0.32.14]: https://github.com/Smilez1985/pi500plus-keyboard-led-controller-android/releases/tag/v0.32.14
+
 ## [0.32.13] - 2026-12-23
 
 Effekt-Fehler behoben: Druckfarben, Formeln, Tempo.
